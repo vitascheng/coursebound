@@ -38,6 +38,7 @@ Students ask private questions, receive source-linked Socratic guidance or expli
 ## User preferences
 
 - Communicate with the creator in Chinese; all website content must be English.
+- Use a low-cost model for CourseBound guidance; do not use GPT Astra. Do not upgrade to a more expensive model without asking.
 - The user selected a self-authored mathematical-induction demo handout as the sole approved course knowledge source, not real faculty-endorsed materials.
 - The user selected online genuine interaction plus offline preset scenarios and branches, not unrestricted offline questions.
 
