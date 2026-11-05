@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "CourseBound"
+description = "A course-bounded Socratic learning space with private reasoning, cited approved materials, consent-based concept sharing, and instructor recitation insights."
+version = "1.0.0"
+id = "artifacts/coursebound"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21288
+
+[services.development]
+run = "pnpm --filter @workspace/coursebound run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/coursebound", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/coursebound/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21288"
+BASE_PATH = "/"

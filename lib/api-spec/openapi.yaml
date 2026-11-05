@@ -11,6 +11,66 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /course:
+    get:
+      operationId: getCourse
+      responses:
+        "200":
+          description: Approved demo course
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Course" }
+  /guidance:
+    post:
+      operationId: sendQuestion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuestionInput" }
+      responses:
+        "200":
+          description: Course grounded guidance
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Guidance" }
+  /contribution:
+    put:
+      operationId: setContribution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContributionInput" }
+      responses:
+        "200":
+          description: Consent updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConsentStatus" }
+  /insights:
+    get:
+      operationId: getInsights
+      responses:
+        "200":
+          description: Aggregated concept themes only
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Insights" }
+  /recitation:
+    post:
+      operationId: createRecitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlanInput" }
+      responses:
+        "200":
+          description: Instructor review draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Plan" }
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +86,115 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    Material:
+      type: object
+      required: [id, title, section, text]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        section: { type: string }
+        text: { type: string }
+    Course:
+      type: object
+      required: [id, code, title, topic, description, materials, demo]
+      properties:
+        id: { type: string }
+        code: { type: string }
+        title: { type: string }
+        topic: { type: string }
+        description: { type: string }
+        demo: { type: boolean }
+        materials:
+          type: array
+          items: { $ref: "#/components/schemas/Material" }
+    Turn:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string, maxLength: 3000 }
+    QuestionInput:
+      type: object
+      required: [message, history]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 3000 }
+        history:
+          type: array
+          maxItems: 20
+          items: { $ref: "#/components/schemas/Turn" }
+    Guidance:
+      type: object
+      required: [content, citations, tags, mode, safeFailure]
+      properties:
+        content: { type: string }
+        citations:
+          type: array
+          items: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        mode: { type: string, enum: [live, fallback] }
+        safeFailure: { type: boolean }
+    ContributionInput:
+      type: object
+      required: [enabled, tags]
+      properties:
+        enabled: { type: boolean }
+        tags:
+          type: array
+          maxItems: 4
+          items: { type: string }
+    ConsentStatus:
+      type: object
+      required: [enabled, tags, message]
+      properties:
+        enabled: { type: boolean }
+        tags:
+          type: array
+          items: { type: string }
+        message: { type: string }
+    Theme:
+      type: object
+      required: [tag, title, count, description]
+      properties:
+        tag: { type: string }
+        title: { type: string }
+        count: { type: integer }
+        description: { type: string }
+    Insights:
+      type: object
+      required: [threshold, themes, demo, note]
+      properties:
+        threshold: { type: integer }
+        demo: { type: boolean }
+        note: { type: string }
+        themes:
+          type: array
+          items: { $ref: "#/components/schemas/Theme" }
+    PlanInput:
+      type: object
+      required: [tag]
+      properties:
+        tag: { type: string }
+    PlanStep:
+      type: object
+      required: [minutes, title, activity, sourceId]
+      properties:
+        minutes: { type: integer }
+        title: { type: string }
+        activity: { type: string }
+        sourceId: { type: string }
+    Plan:
+      type: object
+      required: [title, objective, steps, totalMinutes, status]
+      properties:
+        title: { type: string }
+        objective: { type: string }
+        totalMinutes: { type: integer }
+        status: { type: string }
+        steps:
+          type: array
+          items: { $ref: "#/components/schemas/PlanStep" }
     HealthStatus:
       type: object
       properties:
