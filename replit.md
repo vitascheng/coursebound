@@ -29,11 +29,16 @@ _Populate as you build — short repo map plus pointers to the source-of-truth f
 - No real classroom data or authenticated student/instructor roles in this first prototype. Role switching is explicitly a public demo convenience, not authorization.
 - Online guidance uses Replit AI Integrations. Do not persist raw conversations in the application database or local storage.
 - The privacy threshold is a prototype default of 5 contributions; browser deduplication is not proof of distinct students or anonymity.
-- Textbook pages and lecture slides live in `lib/course-content` (`slides.json` rebuilt by `scripts/extract-slides.py`, which collapses incremental-reveal duplicates and drops logistics slides). Reviewed branches are shared between server and client. The four original supplementary notes still need synchronized edits in online/offline copies. Textbook natural numbers include 0; the original supplementary sum exercise deliberately starts at 1.
+- Readable source view: `scripts/src/format-pages.ts` re-typesets every page/slide/note into Markdown+LaTeX with claude-fable-5-1 (resumable, writes `lib/course-content/src/formatted.json`); the materials page renders it with KaTeX and keeps an "Original extraction" toggle plus per-page verification notes. Rerun the script for new IDs after re-extracting PDFs.
+- Textbook pages and lecture slides live in `lib/course-content` (`slides.json` rebuilt by `scripts/extract-slides.py`, which collapses incremental-reveal duplicates and drops logistics slides). Reviewed branches are shared between server and client. The four supplementary notes are exported once from `lib/course-content` (`supplementaryNotes`). Textbook natural numbers include 0; the original supplementary sum exercise deliberately starts at 1.
 
 ## Product
 
 Students ask private questions, receive source-linked Socratic guidance or explicit insufficient-material prompts, and optionally share fixed concept tags. Instructors see thresholded themes and source-grounded 10-minute recitation drafts. Counts include an explicitly simulated cohort. Offline Demo uses reviewed branches and local simulated consent, not an offline LLM.
+
+Instructor Demo View also has an analysis conversation for weekly reports, confusion themes, and teaching priorities. This is an instructor analyst, not a mathematics tutor: the creator explicitly wants it to explain students' questions rather than answer those questions. Instructor conversations are separate from student conversations and are not persisted. Real shared themes must reach the privacy threshold without help from simulated counts; undated demo samples must never be presented as observations from an actual week.
+
+Reporting windows use UTC and filter the latest update of current opt-in records, not a complete question-event history. Withdrawals/replacements change the current evidence; do not claim historical trends or total question counts. Shared-data queries are server-owned and rebuilt for each instructor request.
 
 ## User preferences
 

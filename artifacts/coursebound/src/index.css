@@ -270,3 +270,15 @@
   .dot-pulse { animation: dotpulse 1.2s ease-in-out infinite; }
   @keyframes dotpulse { 0%,100% { opacity: .25; transform: translateY(0);} 50% { opacity: 1; transform: translateY(-2px);} }
 }
+
+/* Typeset course sources and tutor replies */
+.math-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+.math-prose .katex { font-size: 1.05em; }
+.math-prose h2 { font-family: var(--app-font-serif); margin-top: 0; }
+.math-prose h3 { margin-top: 1.5em; margin-bottom: 0.4em; }
+.math-prose p { line-height: 1.75; }
+.math-prose blockquote { font-style: normal; }

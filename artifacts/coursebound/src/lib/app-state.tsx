@@ -38,7 +38,7 @@ interface Ctx {
 
 const AppCtx = createContext<Ctx | null>(null);
 const MODE_KEY = 'coursebound-mode';
-const READY_KEY = 'coursebound-textbook-offline-ready-v2';
+const READY_KEY = 'coursebound-textbook-offline-ready-v3';
 const SIM_KEY = 'coursebound-simulated-consent';
 const SHARE_KEY = 'coursebound-server-consent';
 
@@ -89,7 +89,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
     const base = import.meta.env.BASE_URL;
-    navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => undefined);
+    navigator.serviceWorker.register(`${base}sw.js`, { scope: base, updateViaCache: 'none' }).catch(() => undefined);
     const onMsg = (e: MessageEvent) => {
       if (e.data?.type === 'PRECACHE_DONE' && e.data.ok === e.data.total && e.data.ok > 0) {
         const v = { ok: e.data.ok as number, at: new Date().toLocaleString() };

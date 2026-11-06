@@ -1,4 +1,4 @@
-import { textbookPages, slidePages, TEXTBOOK, SLIDES } from "@workspace/course-content";
+import { textbookPages, slidePages, supplementaryNotes, TEXTBOOK, SLIDES } from "@workspace/course-content";
 
 export const course = {
   id: "discrete-demo",
@@ -8,14 +8,7 @@ export const course = {
   description: `${TEXTBOOK.attribution} The original four induction notes remain supplementary demo adaptations. The book uses 0 as a natural number; its sum example begins at n = 0, unlike the supplementary n ≥ 1 example. Chapters 1–12 and Appendix A are indexed; chapter-end exercise banks and the answer appendix are excluded. PDF text extraction may flatten mathematical notation; consult the original for precise layout. ${SLIDES.attribution}`,
   demo: true,
   materials: [
-    { id: "m1", title: "Mathematical Induction", section: "1. The base case",
-      text: "To prove a statement P(n) for every integer n ≥ n₀, first verify P(n₀) directly. The starting integer comes from the statement, not from habit. A checked base case establishes only the first instance; it does not establish all later instances. Practice statement: 1 + 2 + ⋯ + n = n(n + 1)/2 for n ≥ 1. Start by substituting n = 1 on both sides." },
-    { id: "m2", title: "Mathematical Induction", section: "2. The inductive hypothesis",
-      text: "Choose an arbitrary integer k ≥ n₀. Temporarily assume P(k), then prove the conditional P(k) ⇒ P(k + 1). This assumption is local to the conditional, not a claim that P(n) is already true for all n. For the practice sum, P(k) is 1 + 2 + ⋯ + k = k(k + 1)/2. Do not assume P(k + 1), because that is the target." },
-    { id: "m3", title: "Mathematical Induction", section: "3. The inductive step",
-      text: "State the target P(k + 1). Relate it to P(k) and identify exactly where the hypothesis is used. In the practice sum, the left-hand side for k + 1 consists of the sum through k followed by the new term (k + 1). Replace only the sum through k using P(k), and then simplify toward (k + 1)(k + 2)/2. Check your own algebra. This handout intentionally does not provide a completed proof." },
-    { id: "m4", title: "Mathematical Induction", section: "4. Structure, scope, and integrity",
-      text: "A complete induction argument needs the base case and the conditional step for arbitrary k ≥ n₀. Neither alone is sufficient. Conclude the statement for all integers in the stated domain only after both are justified. This handout covers ordinary induction and the sum of the first n positive integers only. Strong induction, graph theory, calculus, and other exercises require additional approved materials. Learning support should ask one reasoning question at a time, not supply a finished assignment proof." },
+    ...supplementaryNotes,
     ...textbookPages,
     ...slidePages,
   ],

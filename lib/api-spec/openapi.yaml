@@ -71,6 +71,27 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Plan" }
+  /instructor/chat:
+    post:
+      operationId: sendInstructorMessage
+      summary: Discuss privacy-filtered student question themes, not homework answers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InstructorChatInput" }
+      responses:
+        "200":
+          description: Instructor analysis grounded in a fresh aggregate snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InstructorReply" }
+        "400":
+          description: Invalid analysis request
+        "429":
+          description: Please pause before requesting another analysis
+        "503":
+          description: Aggregate data unavailable
   /healthz:
     get:
       operationId: healthCheck
@@ -86,6 +107,45 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    InstructorScope:
+      type: string
+      enum: [demo, shared]
+    InstructorPeriod:
+      type: string
+      enum: [this_week, last_7_days, all_time]
+    InstructorChatInput:
+      type: object
+      required: [message, history, scope, period]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 3000 }
+        scope: { $ref: "#/components/schemas/InstructorScope" }
+        period: { $ref: "#/components/schemas/InstructorPeriod" }
+        history:
+          type: array
+          maxItems: 12
+          items: { $ref: "#/components/schemas/Turn" }
+    InstructorSnapshot:
+      type: object
+      required: [scope, period, periodLabel, start, end, generatedAt, threshold, themes, note]
+      properties:
+        scope: { $ref: "#/components/schemas/InstructorScope" }
+        period: { $ref: "#/components/schemas/InstructorPeriod" }
+        periodLabel: { type: string }
+        start: { type: [string, "null"] }
+        end: { type: string }
+        generatedAt: { type: string }
+        threshold: { type: integer }
+        note: { type: string }
+        themes:
+          type: array
+          items: { $ref: "#/components/schemas/Theme" }
+    InstructorReply:
+      type: object
+      required: [content, mode, snapshot]
+      properties:
+        content: { type: string, minLength: 1, maxLength: 16000 }
+        mode: { type: string, enum: [live, fallback] }
+        snapshot: { $ref: "#/components/schemas/InstructorSnapshot" }
     Material:
       type: object
       required: [id, title, section, text]

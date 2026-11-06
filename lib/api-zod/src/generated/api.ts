@@ -97,6 +97,53 @@ export const CreateRecitationResponse = zod.object({
 
 
 /**
+ * @summary Discuss privacy-filtered student question themes, not homework answers
+ */
+export const sendInstructorMessageBodyMessageMax = 3000;
+
+export const sendInstructorMessageBodyHistoryItemContentMax = 3000;
+
+export const sendInstructorMessageBodyHistoryMax = 12;
+
+
+
+export const SendInstructorMessageBody = zod.object({
+  "message": zod.string().min(1).max(sendInstructorMessageBodyMessageMax),
+  "scope": zod.enum(['demo', 'shared']),
+  "period": zod.enum(['this_week', 'last_7_days', 'all_time']),
+  "history": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string().max(sendInstructorMessageBodyHistoryItemContentMax)
+})).max(sendInstructorMessageBodyHistoryMax)
+})
+
+export const sendInstructorMessageResponseContentMax = 16000;
+
+
+
+export const SendInstructorMessageResponse = zod.object({
+  "content": zod.string().min(1).max(sendInstructorMessageResponseContentMax),
+  "mode": zod.enum(['live', 'fallback']),
+  "snapshot": zod.object({
+  "scope": zod.enum(['demo', 'shared']),
+  "period": zod.enum(['this_week', 'last_7_days', 'all_time']),
+  "periodLabel": zod.string(),
+  "start": zod.string().nullable(),
+  "end": zod.string(),
+  "generatedAt": zod.string(),
+  "threshold": zod.number().int(),
+  "note": zod.string(),
+  "themes": zod.array(zod.object({
+  "tag": zod.string(),
+  "title": zod.string(),
+  "count": zod.number().int(),
+  "description": zod.string()
+}))
+})
+})
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

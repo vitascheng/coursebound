@@ -5,6 +5,87 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type InstructorScope = typeof InstructorScope[keyof typeof InstructorScope];
+
+
+export const InstructorScope = {
+  demo: 'demo',
+  shared: 'shared',
+} as const;
+
+export type InstructorPeriod = typeof InstructorPeriod[keyof typeof InstructorPeriod];
+
+
+export const InstructorPeriod = {
+  this_week: 'this_week',
+  last_7_days: 'last_7_days',
+  all_time: 'all_time',
+} as const;
+
+export type TurnRole = typeof TurnRole[keyof typeof TurnRole];
+
+
+export const TurnRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export interface Turn {
+  role: TurnRole;
+  /** @maxLength 3000 */
+  content: string;
+}
+
+export interface InstructorChatInput {
+  /**
+     * @minLength 1
+     * @maxLength 3000
+     */
+  message: string;
+  scope: InstructorScope;
+  period: InstructorPeriod;
+  /** @maxItems 12 */
+  history: Turn[];
+}
+
+export interface Theme {
+  tag: string;
+  title: string;
+  count: number;
+  description: string;
+}
+
+export interface InstructorSnapshot {
+  scope: InstructorScope;
+  period: InstructorPeriod;
+  periodLabel: string;
+  /** @nullable */
+  start: string | null;
+  end: string;
+  generatedAt: string;
+  threshold: number;
+  note: string;
+  themes: Theme[];
+}
+
+export type InstructorReplyMode = typeof InstructorReplyMode[keyof typeof InstructorReplyMode];
+
+
+export const InstructorReplyMode = {
+  live: 'live',
+  fallback: 'fallback',
+} as const;
+
+export interface InstructorReply {
+  /**
+     * @minLength 1
+     * @maxLength 16000
+     */
+  content: string;
+  mode: InstructorReplyMode;
+  snapshot: InstructorSnapshot;
+}
+
 export interface Material {
   id: string;
   title: string;
@@ -20,20 +101,6 @@ export interface Course {
   description: string;
   demo: boolean;
   materials: Material[];
-}
-
-export type TurnRole = typeof TurnRole[keyof typeof TurnRole];
-
-
-export const TurnRole = {
-  user: 'user',
-  assistant: 'assistant',
-} as const;
-
-export interface Turn {
-  role: TurnRole;
-  /** @maxLength 3000 */
-  content: string;
 }
 
 export interface QuestionInput {
@@ -72,13 +139,6 @@ export interface ConsentStatus {
   enabled: boolean;
   tags: string[];
   message: string;
-}
-
-export interface Theme {
-  tag: string;
-  title: string;
-  count: number;
-  description: string;
 }
 
 export interface Insights {

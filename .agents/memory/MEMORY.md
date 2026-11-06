@@ -1,2 +1,5 @@
 - [Claude guidance JSON and refusals](claude-json-guidance.md) — fable: effort low, JSON-only prompt, allow empty citations on safeFailure or refusals get demoted to fallback.
 - [Lecture slide PDF extraction quirks](slide-extraction.md) — hardcode deck titles, collapse incremental-reveal pages, strip leading slide-number lines.
+- [PDF math re-typesetting pipeline](pdf-math-typesetting.md) — LLM re-typesets flattened PDF text to Markdown+LaTeX with check notes; batch jobs must save incrementally and be resumable.
+- [Long-lived preview failures](preview-runtime-diagnosis.md) — a clean page capture does not rule out a runtime failure in an existing cached/HMR session.
+- [Preview JSX instrumentation](preview-jsx-instrumentation.md) — explicit generic type arguments on JSX tags can pass tsc yet break the dev preview transform.

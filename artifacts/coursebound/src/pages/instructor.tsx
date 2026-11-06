@@ -7,6 +7,7 @@ import { offlineInsights, offlinePlan, planToMarkdown, THRESHOLD } from '@/lib/o
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { InstructorChat } from '@/components/instructor-chat';
 
 export default function InstructorPage() {
   const { local, mode, simulated, enterFallback } = useAppState();
@@ -143,6 +144,8 @@ export default function InstructorPage() {
           )}
         </section>
       </div>
+
+      <InstructorChat />
     </div>
   );
 }

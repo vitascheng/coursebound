@@ -1,5 +1,13 @@
-const CACHE = 'coursebound-textbook-v2';
+// Keep this generation in sync with the offline-ready key in app-state.tsx.
+const CACHE = 'coursebound-textbook-v3';
 const SHELL = new URL('./', self.registration.scope).href;
+
+function unavailable() {
+  return new Response('This version is not available offline. Reconnect and prepare offline again.', {
+    status: 503,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
@@ -31,14 +39,19 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)
-        .then((r) => { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(SHELL, cp)); return r; })
-        .catch(() => caches.match(SHELL)),
+        .then((r) => {
+          if (r.ok) { const cp = r.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(SHELL, cp))); }
+          return r;
+        })
+        .catch(async () => (await (await caches.open(CACHE)).match(SHELL)) || unavailable()),
     );
     return;
   }
   e.respondWith(
     fetch(req)
-      .then((r) => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(req, cp)); } return r; })
-      .catch(() => caches.match(req, { ignoreSearch: false }).then((m) => m || caches.match(req, { ignoreSearch: true }))),
+      .then((r) => { if (r.ok) { const cp = r.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(req, cp))); } return r; })
+      // Vite's ?v= and ?t= identify different module instances. Ignoring them can
+      // load two React runtimes in one page and make hooks fail with a null dispatcher.
+      .catch(async () => (await (await caches.open(CACHE)).match(req)) || unavailable()),
   );
 });

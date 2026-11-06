@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useSendQuestion, useSetContribution, getGetInsightsQueryKey, type Turn } from '@workspace/api-client-react';
 import { ArrowUp, BookMarked, Eye, Lock, RefreshCcw, ShieldAlert, Sparkles } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { MathMarkdown } from '@/components/math-markdown';
 import { useAppState, errorText, type ChatMessage, type ReplySource } from '@/lib/app-state';
 import { offlineGuidance, STARTERS, TAGS, TAG_LABEL } from '@/lib/offline-data';
 import { useCourse } from '@/hooks/use-course';
@@ -44,7 +45,9 @@ function Message({ m, sectionOf }: { m: ChatMessage; sectionOf: (id: string) => 
         <span data-testid={`status-reply-source-${m.id}`} className={cn('rounded-full px-2 py-0.5', m.source === 'live' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-accent')}>{m.source ? SOURCE_LABEL[m.source] : ''}</span>
         {g?.safeFailure && <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-destructive"><ShieldAlert className="h-3 w-3" />Outside approved material</span>}
       </div>
-      <p data-testid={`text-assistant-message-${m.id}`} className="whitespace-pre-wrap font-display text-[1.05rem] leading-relaxed">{m.content}</p>
+      <div data-testid={`text-assistant-message-${m.id}`} className="font-display text-[1.05rem] leading-relaxed">
+        <MathMarkdown source={m.content} compact className="prose-p:my-2 prose-p:text-[1.05rem] prose-p:leading-relaxed" />
+      </div>
       {g && (g.citations.length > 0 || g.tags.length > 0) && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-dashed border-border pt-3">
           {g.citations.map((c) => (

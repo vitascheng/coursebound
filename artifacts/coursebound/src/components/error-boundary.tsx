@@ -52,13 +52,26 @@ function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
             {error.message || String(error)}
           </pre>
         ) : null}
-        <button
-          type="button"
-          onClick={resetError}
-          className="mt-4 rounded bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700"
-        >
-          Try again
-        </button>
+        <div className="mt-4 flex justify-center gap-3">
+          <button
+            type="button"
+            onClick={resetError}
+            className="rounded bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700"
+          >
+            Try again
+          </button>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded border border-gray-300 px-4 py-2 text-sm text-gray-900 hover:bg-gray-100"
+          >
+            Reload page
+          </button>
+        </div>
+        <p className="mt-3 text-xs text-gray-500">
+          If trying again does not help, reload to load the latest app.
+          Reloading clears the current conversation, which is not saved.
+        </p>
       </div>
     </div>
   );

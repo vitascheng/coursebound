@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "hello": "tsx ./src/hello.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "format-pages": "tsx ./src/format-pages.ts"
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@workspace/course-content": "workspace:*",
+    "@workspace/integrations-anthropic-ai": "workspace:*",
     "tsx": "catalog:"
   }
 }
