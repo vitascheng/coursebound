@@ -1,0 +1,2 @@
+- [Claude guidance JSON and refusals](claude-json-guidance.md) — fable: effort low, JSON-only prompt, allow empty citations on safeFailure or refusals get demoted to fallback.
+- [Lecture slide PDF extraction quirks](slide-extraction.md) — hardcode deck titles, collapse incremental-reveal pages, strip leading slide-number lines.

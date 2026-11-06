@@ -165,7 +165,7 @@ export default function WorkspacePage() {
       <section className="flex min-h-[70dvh] flex-col">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-mono text-xs text-muted-foreground">{course.code} / {course.topic}</p>
+            <p className="font-mono text-xs text-muted-foreground">{course.code} {course.title}</p>
             <h1 className="font-display text-3xl font-semibold text-primary md:text-4xl">Reasoning workspace</h1>
           </div>
           <button data-testid="button-new-conversation" onClick={() => { setMessages(() => []); setDraft(''); inputRef.current?.focus(); }} disabled={messages.length === 0}
@@ -179,7 +179,7 @@ export default function WorkspacePage() {
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-card-border bg-card/80 p-6 md:p-10">
               <p className="text-[11px] uppercase tracking-[0.2em] text-accent">A private place to be unsure</p>
               <h2 className="mt-2 font-display text-3xl leading-tight md:text-[2.6rem]">Which part of the argument feels shaky?</h2>
-              <p className="mt-3 max-w-xl text-muted-foreground">This guide answers with questions, grounded in the course handout. It will not hand you a finished proof, and it will tell you when something falls outside what it knows.</p>
+              <p className="mt-3 max-w-xl text-muted-foreground">This guide asks questions grounded in Newstead's textbook, the Class 7–28 lecture slides, and the supplementary notes. It retrieves relevant pages and slides rather than sending everything to AI, and it will not hand you a finished proof.</p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {STARTERS.map((s, i) => (
                   <button key={s.label} data-testid={`button-starter-${i}`} onClick={() => ask(s.prompt)}
@@ -216,9 +216,9 @@ export default function WorkspacePage() {
       <aside className="space-y-5 lg:sticky lg:top-40 lg:self-start">
         <ConsentPanel sessionTags={sessionTags} />
         <section className="rounded-xl border border-card-border bg-card/70 p-5">
-          <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Sparkles className="h-4 w-4 text-accent" />Handout sections</h2>
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Sparkles className="h-4 w-4 text-accent" />Supplementary notes</h2>
           <ul className="mt-3 space-y-1">
-            {course.materials.map((m) => (
+            {course.materials.slice(0, 4).map((m) => (
               <li key={m.id}>
                 <Link href={`/materials?s=${m.id}`} data-testid={`link-aside-section-${m.id}`} className="flex gap-2 rounded-md px-2 py-1.5 text-sm transition hover:bg-secondary hover:text-primary">
                   <span className="font-mono text-xs text-accent">{m.id}</span>{m.section}
@@ -226,7 +226,8 @@ export default function WorkspacePage() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[11px] text-muted-foreground">Concepts: {TAGS.map((t) => TAG_LABEL[t]).join(', ')}.</p>
+          <Link href="/materials" className="mt-3 block text-sm font-semibold text-primary underline">Search the textbook and slide library</Link>
+          <p className="mt-3 text-[11px] text-muted-foreground">Aggregate labels: {TAGS.map((t) => TAG_LABEL[t]).join(', ')}. Textbook and slide topics outside induction use the general proof-structure label.</p>
         </section>
       </aside>
     </div>

@@ -15,6 +15,7 @@
     }
   },
   "references": [
+    { "path": "../../lib/course-content" },
     {
       "path": "../../lib/api-client-react"
     }

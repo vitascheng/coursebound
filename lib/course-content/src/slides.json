@@ -1,0 +1,1850 @@
+[
+  {
+    "id": "s7-p1",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 1 of 13 · Class 7: Spending Some More",
+    "text": "Class 7: Spending Some More\nTime with Functions\nSome Reminders:\n▶HW2 is due tonight at 11pm. Please select and tag pages\nfor problems when you submit to gradescope!\n▶HW3 is out!"
+  },
+  {
+    "id": "s7-p2",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 2 of 13 · Recalling The Previous Class",
+    "text": "Recalling The Previous Class\nDiscuss what we did last time. Tell me about it!\nWe worked examples of intersection and union of\nindexed sets.\nWe defined “f is a function from X to Y”.\nX is the domain and Y is the codomain of f.\nWe discussed what f = g means for functions f, g."
+  },
+  {
+    "id": "s7-p3",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 3 of 13 · Recalling The Previous Class",
+    "text": "Recalling The Previous Class\nGiven f : X →Y and g : Y →Z, their composite is\ng ◦f : X →Z defined by\n(g ◦f)(x) = g(f(x))\nThe image of a subset A ⊆X under a function\nf : X →Y is the subset f[A] = { f(x) | x ∈A }\n= { y ∈Y | ∃x ∈A, y = f(x) } ⊆Y.\nThe image of f is the subset f[X] ⊆Y.\nThe preimage of a subset B ⊆Y under a function\nf : X →Y is the subset\nf −1[B] = { x ∈X | f(x) ∈B } ⊆X."
+  },
+  {
+    "id": "s7-p4",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 4 of 13 · Computing the Image of a Function (revisited)",
+    "text": "Computing the Image of a Function (revisited)\nDefine f : R →R\nvia\nf(x) = x2/(1 + x2).\nIn the last class, we showed f[R] ⊆[0, 1).\nClaim: f[R] ⊇[0, 1). Proof: Let y ∈[0, 1).\nWe need to find x ∈R such that y = x2/(1 + x2).\nScratch Work: For all y ∈[0, 1) and x ∈R the\nfollowing equalities are equivalent:\ny = x2/(1 + x2), y(1 + x2) = x2, y + yx2 = x2,\ny = x2 −yx2, y = (1 −y)x2, y/(1 −y) = x2,\n±\np\ny/(1 −y) = x."
+  },
+  {
+    "id": "s7-p5",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 5 of 13 · Computing the Image of a Function (revisited)",
+    "text": "Computing the Image of a Function (revisited)\nConsider x =\np\ny/(1 −y).\nStep 1: Argue x is real. Since y ∈[0, 1),\ny/(1 −y) is the quotient of a non-negative number\nand a positive number, and is thus non-negative.\nSo x =\np\ny/(1 −y) ∈R.\nStep 2: Argue f(x) = y.\nf(x) = f\n\u0012q\ny/(1 −y)\n\u0013\n=\n(\np\ny/(1 −y))2\n1 + (\np\ny/(1 −y))2\n=\n(y/(1 −y))\n1 + (y/(1 −y)) = (y/(1 −y))\n(1/(1 −y)) = y.\n(Note: algebra between steps must be justified)\nQ.E.D."
+  },
+  {
+    "id": "s7-p6",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 6 of 13 · Inverses (Please read 3.2!)",
+    "text": "Inverses (Please read 3.2!)\nDefine g : R →[0, 1)\nvia\ng(x) = x2/(1 + x2).\nDefine h : [0, 1) →R\nvia\nh(x) =\np\nx/(1 −x).\nOur calculations have shown that ∀x ∈[0, 1),\n(g ◦h)(x) = g(h(x)) = x.\nThis means that h is a right inverse of g\nand g is a left inverse of h.\nDoes (h ◦g)(x) = h(g(x)) = x for all x ∈R?\nNo! h(g(x)) = |x|. So h is not a left inverse of g\nand g is not a right inverse of h."
+  },
+  {
+    "id": "s7-p7",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 7 of 13 · Define g : R →[0, 1)",
+    "text": "Define g : R →[0, 1)\nvia\ng(x) = x2/(1 + x2).\nDefine h : [0, 1) →R\nvia\nh(x) =\np\nx/(1 −x).\nWe showed:\n▶∀x ∈[0, 1), g(h(x)) = x.\n▶∀x ∈R, h(g(x)) = |x|.\nChallenge: Can you modify g and h so that they\nare two-sided inverses of each other?\nSolution:\nChange the domain of g and the\ncodomain of h to be the non-negative reals."
+  },
+  {
+    "id": "s7-p8",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 8 of 13 · Define g : {1, 2, 3, 4} →{1, . . . , 6} by",
+    "text": "Define g : {1, 2, 3, 4} →{1, . . . , 6} by\n\n\n\n\n\n\n\n\n\n\n\ng(1) = 6,\ng(2) = 6,\ng(3) = 1,\ng(4) = 3.\nWhat is the image of g? It is {1, 3, 6}.\nCalculate g−1[{1, 2, 3}]. It is {3, 4}.\nCalculate g−1[{4, 5, 6}]. It is {1, 2}.\nCalculate g−1[{2}]. It is {}.\nCalculate g−1[g[{2}]]. It is {1, 2}.\nChallenge: Calculate g−1[g[g−1[g[g−1[g[{2}]]]]]]."
+  },
+  {
+    "id": "s7-p9",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 9 of 13 · Composing Functions",
+    "text": "Composing Functions\nChallenge: Give me two functions f, g : R →R\nsuch that f ◦g̸ = g ◦f.\nWhat’s the simplest example you can come up with?"
+  },
+  {
+    "id": "s7-p10",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 10 of 13 · An Interesting Function",
+    "text": "An Interesting Function\nThe Collatz Conjecture is an example of iterated\nfunction composition. Define C : N →N via\nC(x) =\n\u000e\nx/2\nif x is even\n3x + 1\nif x is odd\nDefine C(2)(x) = C(C(x)), C(3)(x) = C(C(C(x))),\nand in general C(n)(x) to be the composition of C\nwith itself n times, applied to x.\nThe Collatz Conjecture is that for any positive\ninteger x, there is a positive integer n such that\nC(n)(x) = 1."
+  },
+  {
+    "id": "s7-p11",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 11 of 13 · An Interesting Function (continued)",
+    "text": "An Interesting Function (continued)\nRecall that C(x) =\n\u000e\nx/2\nif x is even\n3x + 1\nif x is odd\nExample 1: Applying C recursively, starting with\nx = 10, we get\n10, 5, 16, 8, 4, 2, 1\nExample 2: Applying C recursively, starting with\nx = 9, we get\n9, 28, 14, 7, 22, 11, 34, 17,\n52, 26, 13, 40, 20, 10, 5, 16, 8, 4, 2, 1\nTwo interesting papers on the conjecture:\nA possible approach to proving it\nEvidence it may be unprovable"
+  },
+  {
+    "id": "s7-p13",
+    "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
+    "section": "Class 7 · slide 13 of 13 · More practice with indexed set families",
+    "text": "More practice with indexed set families\nFor each t ∈R, define\nBt =\n\u0014\n−\n1\nt2 + 1,\n1\nt2 + 1\n\u0015\n.\nQuestion: What is S\nt∈R Bt?\nAnswer:\n[−1, 1].\nBecause every Bt ⊆[−1, 1], while B0 = [−1, 1].\nQuestion: What is T\nt∈R Bt?\nAnswer:\n{0}.\nBecause every interval contains 0, while its\nendpoints approach 0 as |t| grows."
+  },
+  {
+    "id": "s8-p1",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 1 of 23 · Class 8: Injections, Surjections, and",
+    "text": "Class 8: Injections, Surjections, and\nBijections"
+  },
+  {
+    "id": "s8-p2",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 2 of 23 · A Function from R2 →R2",
+    "text": "A Function from R2 →R2\nOur domains and codomains are frequently different than the set of\nreal numbers. For example, consider\nL : R2 →R2\nvia\nL(x, y) = (2x + y, x −y).\nEquivalently:\nL\n\u0012\u0014 x\ny\n\u0015\u0013\n=\n\u00142\n1\n1 −1\n\u0015\n×\n\u0014 x\ny\n\u0015\n=\n\u0014 2x + y\nx −y\n\u0015\nLet S = {(x, y) ∈R2 | 0 ≤x ≤1 and 0 ≤y ≤1}.\nChallenge: What is L[S]?"
+  },
+  {
+    "id": "s8-p3",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 3 of 23 · *jections",
+    "text": "*jections\nLet f : X →Y.\nf is injective iff, ∀a, b ∈X\nf(a) = f(b) ⇒a = b.\nf is injective iff, ∀a, b ∈X\na̸ = b ⇒f(a)̸ = f(b).\nf is surjective iff, ∀y ∈Y ∃x ∈X\ny = f(x).\nNote: f is surjective iff, the image of f is Y.\nf is bijective iff f is both injective and surjective."
+  },
+  {
+    "id": "s8-p4",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 4 of 23 · A function from [6] →[8]",
+    "text": "A function from [6] →[8]\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n6\n7\n[6]\n[8]\nf is an injection because each element on the right has at most\none incoming arrow."
+  },
+  {
+    "id": "s8-p5",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 5 of 23 · A function from [6] →[4]",
+    "text": "A function from [6] →[4]\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n[6]\n[4]\nf is a surjection because each element on the right has at least one\nincoming arrow."
+  },
+  {
+    "id": "s8-p7",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 7 of 23 · A function from [6] →[6]",
+    "text": "A function from [6] →[6]\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n[6]\n[6]\nf is neither injective nor surjective."
+  },
+  {
+    "id": "s8-p8",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 8 of 23 · An Example Concerning ⋆jections",
+    "text": "An Example Concerning ⋆jections\nExample: Define f : R2 →R\nvia\nf(x, y) = xy.\nIs f injective?\nIt is not.\nExample collision: f(0, 1) = f(0, 2) = 0.\nIs f surjective?\nIt is. Given y ∈R, we have f(1, y) = y."
+  },
+  {
+    "id": "s8-p9",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 9 of 23 · Recall: Inverses",
+    "text": "Recall: Inverses\nLet f : X →Y and g : Y →X.\ng is a left inverse for f iff ∀x ∈X\ng(f(x)) = x.\nAnother way to write this: g ◦f = idX.\ng is a right inverse for f iff ∀y ∈Y\nf(g(y)) = y.\nAnother way to write this: f ◦g = idY."
+  },
+  {
+    "id": "s8-p11",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 11 of 23 · A function from [6] →[8]",
+    "text": "A function from [6] →[8]\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n6\n7\n[6]\n[8]\nf is an injection.\nf has a\nleft\ninverse."
+  },
+  {
+    "id": "s8-p13",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 13 of 23 · A function from [6] →[4]",
+    "text": "A function from [6] →[4]\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n[6]\n[4]\nf is a surjection.\nf has a\nright\ninverse."
+  },
+  {
+    "id": "s8-p14",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 14 of 23 · What Inverses Have to do with Injectivity and Surjectivity",
+    "text": "What Inverses Have to do with Injectivity and Surjectivity\nLet f : X →Y and g : Y →X.\nFact 1: (Proof on HW)\nIf g is a left inverse for f, then f is injective.\nFact 2:\nIf f is injective and X̸ = ∅, then f has a left inverse.\nFact 3: (Proof on HW)\nIf g is a right inverse for f, then f is surjective.\nFact 4:\nIf f is surjective and the axiom of choice holds,\nthen f has a right inverse."
+  },
+  {
+    "id": "s8-p15",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 15 of 23 · What Inverses Have to do with Bijections",
+    "text": "What Inverses Have to do with Bijections\nLet f : X →Y and g : Y →X.\ng is an inverse for f iff,\ng is both a left inverse and a right inverse for f.\nf is bijective if and only if f has an inverse.\nIf f has both a left and a right inverse, then they are equal.\n(This fact is not obvious! But it has a very slick proof.)\nThus every bijection has a unique inverse, denoted by\nf −1 : Y →X."
+  },
+  {
+    "id": "s8-p16",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 16 of 23 · Revisiting An Example Concerning ⋆jections",
+    "text": "Revisiting An Example Concerning ⋆jections\nExample: Define f : R2 →R\nvia\nf(x, y) = xy.\nWe saw that f is not injective,\nso it does not have a left inverse.\nWe saw that f is surjective.\nStudents: Find two right inverses of f.\nConsider, for example,\ng1 : R →R2 via\ng1(x) = (1, x) and\ng2 : R →R2 via\ng2(x) = (1\n2, 2x).\nOne can show that g1 and g2 are well-defined right inverses of f."
+  },
+  {
+    "id": "s8-p18",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 18 of 23 · An Example Concerning Inverses",
+    "text": "An Example Concerning Inverses\nConsider\nf : R →[0, ∞)\nvia\nf(x) = x2 and\ng : [0, ∞) →R\nvia\ng(x) = √x.\nFor all x ∈[0, ∞), f(g(x)) = (√x)2 = x.\nSo g is a right inverse for f. Thus g is injective\nand f is surjective.\nFor all x ∈R, g(f(x)) =\n√\nx2 = |x|.\nSo f and g are not two-sided inverses.\nAnd f and g are not bijections."
+  },
+  {
+    "id": "s8-p19",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 19 of 23 · Side Note: When Do We Check if a Function is Well-Defined?",
+    "text": "Side Note: When Do We Check if a Function is Well-Defined?\nWhen we present functions, you may assume them to be\nwell-defined unless otherwise stated.\nWhen you present functions, you must show them to be\nwell-defined.\nFrequently, this involves simply citing the well-definedness of\nordinary arithmetic operations and noting that obstructions such as\ndividing by zero or taking an even root of a negative number have\nbeen duly avoided. Sometimes, requires using inequalities to show\nthat the specified value f(x) is in the codomain."
+  },
+  {
+    "id": "s8-p20",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 20 of 23 · Showing that a Function is a Bijection",
+    "text": "Showing that a Function is a Bijection\nExample: Show that h : [2, ∞) →[−3, ∞) via\nh(x) = x2 −4x + 1 is a bijection.\nThere are two approaches to show this:\ni) Show that h is injective and\nthen show that h is surjective.\nIn the scratch work for surjectivity, you usually find the specification\nof a right inverse for h, which will turn out to be a left inverse, as\nwell.\nii) Display a proposed 2-sided inverse, say k, of h. Show that k is\nwell-defined. Show that k is a left inverse of h. Show that k is a\nright inverse of h."
+  },
+  {
+    "id": "s8-p21",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 21 of 23 · Showing that a Function is a Bijection (continued)",
+    "text": "Showing that a Function is a Bijection (continued)\nRecall: h : [2, ∞) →[−3, ∞) via h(x) = x2 −4x + 1.\nScratch Work:\nSuppose that k(x) specifies a right inverse for h(x).\nThen, h(k(x)) = (k(x))2 −4k(x) + 1 = x,\nfor all x ∈[−3, ∞).\nWe write (k(x))2 −4k(x) + (1 −x) = 0, and use the quadratic\nformula to solve for k(x).\nWe get k(x) = 2 ± √\n3 + x.\nSince the codomain for k(x) is [2, ∞),\nwe choose k(x) = 2 + √\n3 + x."
+  },
+  {
+    "id": "s8-p22",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 22 of 23 · Showing that a Function is a Bijection (continued)",
+    "text": "Showing that a Function is a Bijection (continued)\nClaim: k : [−3, ∞) →[2, ∞) via k(x) = 2 + √\n3 + x is a 2-sided\ninverse for h.\nThus h is a bijection.\nProof: We first show that k is well-defined.\nClaim: For all x ∈[−3, ∞), k(x) exists and is in [2, ∞).\nSince 3 + x is non-negative, √\n3 + x exists and is non-negative.\nThe well-definedness of “+” implies that 2 + √\n3 + x exists.\nMoreover, since √\n3 + x is non-negative, 2 + √\n3 + x is in [2, ∞).\nClaim: For all x ∈[−3, ∞), k(x) is uniquely defined.\nThis follows by the uniqueness of the square root function and the\nuniqueness of addition."
+  },
+  {
+    "id": "s8-p23",
+    "title": "Class 8: Injections, Surjections, and Bijections · 21-128/15-151 lecture slides",
+    "section": "Class 8 · slide 23 of 23 · Showing that a Function is a Bijection (continued)",
+    "text": "Showing that a Function is a Bijection (continued)\nNow we show that k is a right inverse for h.\n∀x ∈[−3, ∞)\nh(k(x)) = (k(x))2 −4k(x) + 1\n= (2 + √\n3 + x)2 −4(2 + √\n3 + x) + 1\n= (4 + 4√\n3 + x + (3 + x)) −8 −4√\n3 + x + 1\n= 4 + (3 + x) −8 + 1 = x.\nNow we show that k is a left inverse for h.\n∀x ∈[2, ∞)\nk(h(x)) = 2 +\np\n3 + h(x)\n= 2 +\np\n3 + (x2 −4x + 1)\n= 2 +\np\n(x −2)2 = 2 + |x −2| = 2 + (x −2) = x.\nThus, k is a 2-sided inverse for h, and h is bijective."
+  },
+  {
+    "id": "s9-p3",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 3 of 14 · Proving g : X →Y is a function",
+    "text": "Proving g : X →Y is a function\nIn general, this requires:\n1. Totality:\nFor all x ∈X, g(x) exists.\n2. Existence:\nFor all x ∈X, g(x) is in Y.\n3. Uniqueness:\nFor all x ∈X, g(x) refers to at\nmost one element of Y.\nWe can also group totality and existence together:\n▶Totality and Existence:\nFor all x ∈X, g(x) exists and is in Y.\n▶Uniqueness:\nFor all x ∈X, g(x) refers to at\nmost one element of Y."
+  },
+  {
+    "id": "s9-p4",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 4 of 14 · Showing Injective and Surjective Directly",
+    "text": "Showing Injective and Surjective Directly\nClaim: g : [−1, ∞) →[0, ∞) via g(x) = (x + 1)2\nis a bijection.\nProof: (injective) Let a, b ∈[−1, ∞) and assume\nthat g(a) = g(b). Then (a + 1)2 = (b + 1)2 and\nsince a + 1 and b + 1 are both non-negative,\nwe conclude that a + 1 = b + 1. Thus a = b, as\ndesired.\n(surjective) Let y ∈[0, ∞). Consider x = √y −1.\nSince y is non-negative, x ∈R.\nMoreover, since the square root of any non-negative\nnumber is non-negative, x ∈[−1, ∞).\nLastly, g(x) = g(√y −1) = ((√y −1) + 1)2 = y."
+  },
+  {
+    "id": "s9-p5",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 5 of 14 · Uniqueness of Inverses",
+    "text": "Uniqueness of Inverses\nClaim:\nIf f : X →Y has left inverse g and right inverse h, then\ng = h.\nProof:\nBy definition, g and h both map Y →X. So it suffices to show\n∀y ∈Y, g(y) = h(y).\nSince f ◦h = idY, we know that:\ng(y) = g(f(h(y))).\nSince g ◦f = idX, we know that:\ng(f(h(y))) = h(y).\nSo g(y) = h(y). QED."
+  },
+  {
+    "id": "s9-p6",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 6 of 14 · Empty Functions",
+    "text": "Empty Functions\nRecall: We can specify a function f : X →Y as a\nset of pairs\n{(x, f(x)) | x ∈X}.\nStudents: Specify a function f : ∅→[4].\nAs a set of pairs, f is given by the empty set!\nSuch functions are called empty functions.\nQ: Is the empty function f : ∅→[4] a surjection?\nA: No, nothing maps to, for example, 2.\nQ: Is the empty function f : ∅→[4] an injection?\nA: Yes! Since X = ∅, it is vacuously the case that:\n∀x, y ∈X,\nf(x) = f(y) ⇒x = y."
+  },
+  {
+    "id": "s9-p7",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 7 of 14 · Do Empty Functions Have Inverses?",
+    "text": "Do Empty Functions Have Inverses?\nQ: Does the empty function f : ∅→[4] have a left\ninverse?\nA: No. Such a function, say g, would have domain\n[4] and codomain ∅.\nIt would be impossible to specify, for example, g(1).\ng(1) would have to be an element of ∅,\na contradiction.\nThis is why we write, “If f is an injection, and f has\na non-empty domain, then f has a left inverse.”"
+  },
+  {
+    "id": "s9-p8",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 8 of 14 · Consider injection f : [6] →[8] given by:",
+    "text": "Consider injection f : [6] →[8] given by:\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n6\n7\n[6]\n[8]\nQ: How many left inverses does f have?\nA: 6 × 6 = 36."
+  },
+  {
+    "id": "s9-p9",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 9 of 14 · Consider surjection f : [6] →[3] given by:",
+    "text": "Consider surjection f : [6] →[3] given by:\n0\n1\n2\n3\n4\n5\n0\n1\n2\n[6]\n[3]\nQ: How many right inverses does f have?\nA: 2 × 1 × 3 = 6."
+  },
+  {
+    "id": "s9-p10",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 10 of 14 · Consider bijection f : [6] →[6]",
+    "text": "Consider bijection f : [6] →[6]\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n[6]\n[6]\nQ: How many inverses does f have?\nA: 1."
+  },
+  {
+    "id": "s9-p11",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 11 of 14 · A Function from R →R2",
+    "text": "A Function from R →R2\nConsider t : R →R × R via\nt(x) = (x, x2).\nStudents: Is t injective?\nYes!\nLet x1, x2 ∈R and assume that t(x1) = t(x2).\nThen (x1, x2\n1) = (x2, x2\n2) and thus x1 = x2.\nStudents: Is t surjective? No!\nSuppose there is x ∈R such that\nt(x) = (x, x2) = (0, 1).\nThen x = 0, so t(x) = (0, 0), a contradiction."
+  },
+  {
+    "id": "s9-p12",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 12 of 14 · Claim: Let f : A →B and g : B →C be bijections.",
+    "text": "Claim: Let f : A →B and g : B →C be bijections.\nThen g ◦f is a bijection.\nProof: We can show that g ◦f is a bijection by\nverifying that f −1 ◦g−1 is the inverse of g ◦f.\nFirst, observe that f −1 ◦g−1 has domain C, and\ncodomain A.\nSecond, ∀c ∈C, [(g ◦f) ◦(f −1 ◦g−1)](c)\n= g(f(f −1(g−1(c)))) = g(g−1(c)) = c.\nThird, ∀a ∈A, [(f −1 ◦g−1) ◦(g ◦f)](a)\n= f −1(g−1(g(f(a)))) = f −1(f(a)) = a.\nThus, f −1 ◦g−1 is the inverse of g ◦f."
+  },
+  {
+    "id": "s9-p13",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 13 of 14 · Finding the Inverse of a Function from R2 →R2",
+    "text": "Finding the Inverse of a Function from R2 →R2\nGiven that f : R2 →R2 via f(x, y) = (x −y, x + y) is a\nbijection, find a specification for f −1.\nThe specification will be f −1(x, y) = (a(x, y), b(x, y))\nwhere a : R2 →R and b : R2 →R need to be determined.\n∀(x, y) ∈R2, we have f(f −1(x, y)) = f(a(x, y), b(x, y))\n= (a(x, y) −b(x, y) , a(x, y) + b(x, y)) = (x, y).\nThus, a(x, y) −b(x, y) = x\nand a(x, y) + b(x, y) = y.\nSolving these two equations in two unknowns yields\na(x, y) = (x + y)/2\nand\nb(x, y) = (y −x)/2.\nSo the desired specification is\nf −1(x, y) = ((x + y)/2 , (y −x)/2)."
+  },
+  {
+    "id": "s9-p14",
+    "title": "Class 9: More on *jections · 21-128/15-151 lecture slides",
+    "section": "Class 9 · slide 14 of 14 · Showing a Function from R →R is Injective",
+    "text": "Showing a Function from R →R is Injective\nClaim: g : R →R via g(x) = x3 + x is injective.\nProof: Let a, b ∈R. Assume that g(a) = g(b).\nThen a3 + a = b3 + b. So (a3 −b3) + (a −b) = 0.\nHence (a −b)((a2 + ab + b2) + 1) = 0.\nSince a2 + ab + b2 + 1 = (a + b\n2)2 + 3b2\n4 + 1\nis not 0, we conclude that a = b, as desired."
+  },
+  {
+    "id": "s10-p3",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 3 of 19 · Exam Logistics and Review Material",
+    "text": "Exam Logistics and Review Material\nPlease arrive to the classroom 2 or 3 minutes early\nand get settled in seats promptly. We will pass out\nscrap paper as people get settled and will start the\nexam on the hour. Students should allow an empty\nseat between people, where possible. The exam is\nclosed book; no notes or electronic devices allowed.\nThe exam is 53 minutes.\nTo study for the exam, read your notes and class\nslides, redo hw problems, redo examples from class\nand recitation, and read chapters 0–3 of Clive.\nUseful Resource for Practicing Proof\nCorrectness: https://hallmos.com/"
+  },
+  {
+    "id": "s10-p4",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 4 of 19 · Involutions",
+    "text": "Involutions\nLet f : A →A. We say that f is an involution iff\n∀a ∈A\nf(f(a)) = a.\nInvolutions are their own inverses.\nExample 1:\nf : R →R given by f(x) = −x.\nExample 2:\nLet S be the set of binary strings of length 10.\nDefine f : S →S via\nf(s) = s with the first and third bits toggled"
+  },
+  {
+    "id": "s10-p5",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 5 of 19 · Idempotent Functions",
+    "text": "Idempotent Functions\nLet f : B →B. We say that f is an idempotent iff\n∀b ∈B\nf(f(b)) = f(b).\nExample 1:\ng : R →R via g(x) = |x|\nExample 2:\nh : words →words via\nh(w) = w in all capital letters.\nExample 3: Given f : A →B, define\ng : P(A) →P(A) via\ng(S) = f −1[f[S]]."
+  },
+  {
+    "id": "s10-p6",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 6 of 19 · Defining an interesting set P",
+    "text": "Defining an interesting set P\n0\n1\n2\n3\n4\n5\n6\n7\n0\n1\n2\n3\n4\n5\n6\n7\nLet P be the set of paths:\n▶Going from (0, 0) to (7, 7).\n▶Consisting only of ↑and →steps."
+  },
+  {
+    "id": "s10-p7",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 7 of 19 · Defining the rotation function r : P →P",
+    "text": "Defining the rotation function r : P →P\nFor each path p ∈P, define r(p) to be the path we\nget by moving p’s final step to be its first step.\n0\n1\n2\n3\n4\n5\n6\n7\n0\n1\n2\n3\n4\n5\n6\n7\n→→↑→↑↑→→↑↑→↑→↑\nr−→\n0\n1\n2\n3\n4\n5\n6\n7\n0\n1\n2\n3\n4\n5\n6\n7\n↑→→↑→↑↑→→↑↑→↑→\nQuestion:\nIs r a bijection? Yes!"
+  },
+  {
+    "id": "s10-p8",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 8 of 19 · Even Area vs. Odd Area Paths",
+    "text": "Even Area vs. Odd Area Paths\n0\n1\n2\n3\n4\n5\n6\n7\n0\n1\n2\n3\n4\n5\n6\n7\nDefine Area : P →N by\nArea(p) = Area under the path p.\nDefine\nPodd = {p ∈P | Area(p) is odd}\nPeven = {p ∈P | Area(p) is even}\nTheorem:\n|Podd| = |Peven|."
+  },
+  {
+    "id": "s10-p10",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 10 of 19 · Question: How does r change p’s area?",
+    "text": "Question: How does r change p’s area?\nOption 1:\nFinal step in p is an →\n0\n1\n2\n3\n4\n5\n6\n7\n0\n1\n2\n3\n4\n5\n6\n7\nr−→\n0\n1\n2\n3\n4\n5\n6\n7\n0\n1\n2\n3\n4\n5\n6\n7\nIn this case, the area decreases by 7."
+  },
+  {
+    "id": "s10-p11",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 11 of 19 · Key Insight: r Toggles Area Parity!",
+    "text": "Key Insight: r Toggles Area Parity!\nClaim:\nFor p ∈P,\np ∈Podd =⇒r(p) ∈Peven\np ∈Peven =⇒r(p) ∈Podd.\nProof:\nOne of the following holds:\nArea(r(p)) = Area(p)+7\nArea(r(p)) = Area(p)−7.\nEither way, the parity of the area has changed! QED"
+  },
+  {
+    "id": "s10-p12",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 12 of 19 · Proving |Podd| = |Peven|",
+    "text": "Proving |Podd| = |Peven|\nDefine f : Podd →Peven by f(p) = r(p).\nClaim 1: f is a well-defined function.\n(How would you prove this formally?)\nClaim 2: f is a bijection!\n(How would you prove this formally?)\nFact:\nIf there exists a bijection f : X →Y, then\n|X| = |Y|.\nConclusion:\n|Podd| = |Peven|."
+  },
+  {
+    "id": "s10-p13",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 13 of 19 · Two Challenges",
+    "text": "Two Challenges\nChallenge 1:\nCan you come up with a different\nbijection we could have used to prove the same\ntheorem? (Hint: There’s a simple involution!)\nChallenge 2: (Harder) For prime p, and\na + b = p, prove that the number of a × b paths\nwith area i (mod p) is the same for all\ni ∈{0, 1, . . . , p −1}."
+  },
+  {
+    "id": "s10-p14",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 14 of 19 · Counting Young Tableaux",
+    "text": "Counting Young Tableaux\nLet An be the set of\ndiagrams with\n▶n squares in total,\n▶non-increasing row\nlengths,\n▶symmetry across\ndiagonal.\nLet Bn be the set of\ndiagrams with\n▶n squares in total,\n▶strictly decreasing row\nlengths,\n▶all row lengths odd.\nTheorem:\n|An| = |Bn|."
+  },
+  {
+    "id": "s10-p16",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 16 of 19 · Finding Bijections",
+    "text": "Finding Bijections\nStudents: Find a bijection from [0, 1] to [5, 12].\nThe specification 7x + 5, works.\nStudents: Find a bijection from (3, 8) to (1, ∞).\nHint: first find a bijection (3, 8) →(0, 1) and then\na bijection (0, 1) →(1, ∞), and then compose\nthem to get the required bijection.\nSpecifications of (x −3)/5 and 1/x, work.\nComposing them yields the specification 5/(x −3)."
+  },
+  {
+    "id": "s10-p17",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 17 of 19 · Inverse by doing the opposite things in the reverse order",
+    "text": "Inverse by doing the opposite things in the reverse order\nTask:\nFind the inverse of f : R →R via\nf(x) = (3x −1)/2 by keeping track of what f does,\nin order, and then doing the opposite things in the\nreverse order.\nf multiplies by 3, then subtracts 1, and divides by 2.\nSo its inverse should:\nmultiply by 2, add 1, and divide by 3.\nThis yields the specification g(x) = (2x + 1)/3.\nNow prove this g is the inverse of f:\n▶g is well-defined because of well-definedness of\nmultiplication, addition, and division.\n▶Simple calculations show g(f(x)) = x = f(g(x))."
+  },
+  {
+    "id": "s10-p19",
+    "title": "Class 10: Funky Functions · 21-128/15-151 lecture slides",
+    "section": "Class 10 · slide 19 of 19 · For each a ∈R, define fa : R →R via",
+    "text": "For each a ∈R, define fa : R →R via\nfa(x) = x3 + ax.\nClaim: If a<0, then fa is not an injection.\nProof:\nSince a < 0, √−a and and −√−a are\ndistinct real numbers. Moreover,\nfa(√\n−a) = 0 = fa(−√\n−a).\n(Check this!)\nThus, fa is not injective, and our proof is complete."
+  },
+  {
+    "id": "s11-p3",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 3 of 17 · Exam Logistics and Review Material",
+    "text": "Exam Logistics and Review Material\nPlease arrive to the classroom 2 or 3 minutes early\nand get settled in seats promptly. We will pass out\nscrap paper as people get settled and will start the\nexam on the hour. Students should allow an empty\nseat between people, where possible. The exam is\nclosed book; no notes or electronic devices allowed.\nThe exam is 53 minutes, 5 problems, and a bonus\nproblem (1 or 2 points).\nTo study for the exam, read your notes and class\nslides, redo hw problems, redo examples from class\nand recitation, and read chapters 0–3 of Clive."
+  },
+  {
+    "id": "s11-p4",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 4 of 17 · Introduction to Induction",
+    "text": "Introduction to Induction\nI need 10 volunteers to come to the front.\nFact:\nFor i ∈{1, . . . , 9}, if I give volunteer i candy,\nI will also give volunteer i + 1 candy.\nFact:\nI will give volunteer 1 candy.\nWhat can we conclude from this?\nAll 10 volunteers are getting candy!\n(We just applied INDUCTION!)"
+  },
+  {
+    "id": "s11-p5",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 5 of 17 · The Principle of Mathematical Induction (PMI)",
+    "text": "The Principle of Mathematical Induction (PMI)\nPMI: Let p(n) be a logical formula with free\nvariable n ∈Z, and let n0 ∈Z. If\n(i) p(n0) is true; and\n(ii) For all n ≥n0, p(n) ⇒p(n + 1),\nthen p(n) is true for all n ≥n0.\nThe proof of p(n0) is called the base case;\nThe proof of ∀n ≥n0, p(n) ⇒p(n + 1) is called the\ninduction step;\nIn the induction step, the assumption p(n) is called the\ninduction hypothesis;\nIn the induction step, the proposition p(n + 1) is called the\ninduction goal."
+  },
+  {
+    "id": "s11-p6",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 6 of 17 · Thm: For n ∈N, (1 + 2 + 3 + · · · + n) = n(n+1)",
+    "text": "Thm: For n ∈N, (1 + 2 + 3 + · · · + n) = n(n+1)\n2\n.\nProof:\nDefine\np(n) = “(1 + 2 + 3 + · · · + n) = n(n + 1)\n2\n”.\nBase case: Proving p(0). For n = 0,\n(1 + 2 + 3 + · · · + n) = 0 = n(n + 1)\n2\n.\nSo p(0) is true!\nInduction Step: Proving for n ≥0 that\np(n) =⇒p(n + 1)."
+  },
+  {
+    "id": "s11-p7",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 7 of 17 · Induction Step: Proving for n ≥0 that",
+    "text": "Induction Step: Proving for n ≥0 that\np(n) =⇒p(n + 1).\nAssume as Induction Hypothesis that p(n) holds:\n(1 + 2 + · · · + n) = n(n + 1)\n2\n.\nWant to prove that p(n + 1) holds:\n(1 + 2 + · · · + (n + 1)) = (n + 1)(n + 2)\n2\n.\nObserve that:\n1 + 2 + · · · + (n + 1) = (1 + 2 + · · · + n) + n + 1\n= n(n+1)\n2\n+ (n + 1). (By inductive hypothesis!)\nSo it suffices to show that\nn(n + 1)\n2\n+ n + 1 = (n + 1)(n + 2)\n2\n."
+  },
+  {
+    "id": "s11-p8",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 8 of 17 · Completing the Induction Step:",
+    "text": "Completing the Induction Step:\nWant to show\nthat:\nn(n + 1)\n2\n+ n + 1 = (n + 1)(n + 2)\n2\n.\nObserve that:\nn(n + 1)\n2\n= (n2 + n)/2\nand\n(n + 1)(n + 2)\n2\n= (n2 + 3n + 2)/2\nThe difference is n + 1, as desired!\nThis completes the induction step!\nThus, by PMI, p(n) holds for all n ≥0. QED"
+  },
+  {
+    "id": "s11-p9",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 9 of 17 · Summation Notation",
+    "text": "Summation Notation\nGiven real numbers a1, a2, a3, . . .\nwe define\nnP\nk=1\nak for all n ∈N, recursively by\n0P\nk=1\nak = 0 and\nnP\nk=1\nak =\n\u0012n−1\nP\nk=1\nak\n\u0013\n+ an\n(when n ≥1)\nExample:\n5P\ni=1\nai = a1 + a2 + a3 + a4 + a5.\nRephrasing our theorem from earlier:\nFor all\nn ∈N, Pn\ni=1 i = n(n+1)\n2\n."
+  },
+  {
+    "id": "s11-p10",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 10 of 17 · Product Notation",
+    "text": "Product Notation\nGiven real numbers a1, a2, a3, . . .\nwe define\nnQ\nk=1\nak for all n ∈N, recursively by\n0Q\nk=1\nak = 1 and\nnQ\nk=1\nak =\n\u0012n−1\nQ\nk=1\nak\n\u0013\n· an\n(when n ≥1)\nExample: ∀n ∈N\nnQ\ni=1\ni = n!\nExample:\n4Q\ni=1\nxi2 = x12 · x22 · x32 · x42"
+  },
+  {
+    "id": "s11-p11",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 11 of 17 · Another Induction Example",
+    "text": "Another Induction Example\nStudents: Compute\nnQ\ni=2\n(1 −1/i2) for n = 2, 3, 4, 5\nand conjecture a closed form formula for the\nproduct."
+  },
+  {
+    "id": "s11-p12",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 12 of 17 · Claim:",
+    "text": "Claim:\nnQ\ni=2\n(1 −1/i2) = (n + 1)/2n\nfor n ≥2.\nProof: Let p(n) := ‘‘\nnQ\ni=2\n(1 −1/i2) = (n + 1)/2n\".\nBase Case:\np(2) holds. (Check this!)\nInductive Step: For n ≥2, if p(n), then\nn+1\nQ\ni=2\n(1 −1/i2) =\n\u0012 nQ\ni=2\n(1 −1/i2)\n\u0013\n· (1 −1/(n + 1)2)\n= (n + 1)/2n · (1 −1/(n + 1)2)\n[skipping some steps]\n= (n + 2)/(2(n + 1)), so p(n + 1) holds.\nThus the claim follows by induction!"
+  },
+  {
+    "id": "s11-p13",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 13 of 17 · The Power of Summation Notation",
+    "text": "The Power of Summation Notation\nLet n be a positive integer. Then\nn2 =\n\u0012 nP\ni=1\ni2\n\u0013\n−\n\u0012n−1\nP\ni=1\ni2\n\u0013\n=\n\u0012 nP\ni=1\ni2\n\u0013\n−\n\u0012 nP\ni=1\n(i −1)2\n\u0013\n=\nnP\ni=1\n[i2 −(i −1)2] =\nnP\ni=1\n[2i −1]\n= 2\nnP\ni=1\ni −\nnP\ni=1\n1 = 2\nnP\ni=1\ni −n.\nSolving yields\nnP\ni=1\ni = (n2 + n)/2.\nNote: The properties of sums that we’re using here\ncan all be proven by INDUCTION!"
+  },
+  {
+    "id": "s11-p14",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 14 of 17 · The POWER of Summation Notation",
+    "text": "The POWER of Summation Notation\nLet n be a positive integer. Then\nn3 =\n\u0012 nP\ni=1\ni3\n\u0013\n−\n\u0012n−1\nP\ni=1\ni3\n\u0013\n=\n\u0012 nP\ni=1\ni3\n\u0013\n−\n\u0012 nP\ni=1\n(i −1)3\n\u0013\n=\nnP\ni=1\n[i3 −(i −1)3]\n=\nnP\ni=1\n[3i2 −3i + 1] = 3\nnP\ni=1\ni2 −3\nnP\ni=1\ni +\nnP\ni=1\n1 =\n3\nnP\ni=1\ni2 −3(n2 + n)/2 + n.\nSolving yields\nnP\ni=1\ni2 = n(n + 1)(2n + 1)/6."
+  },
+  {
+    "id": "s11-p15",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 15 of 17 · A couple of review questions",
+    "text": "A couple of review questions\nTrue or False. ∃!y ∈R ∀x ∈R x2 + 2xy = −y2.\nFalse. We will show that there is no such y ∈R.\nLet y ∈R. We will prove\n¬\n\u0000∀x ∈R x2 + 2xy = −y2\u0001\nwhich is equivalent to\n∃x ∈R (x + y)2̸ = 0.\nConsider x = 1 −y ∈R.\nThen (x + y)2 = ((1 −y) + y)2 = 1̸ = 0,\nas desired. Q.E.D."
+  },
+  {
+    "id": "s11-p16",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 16 of 17 · A Theorem",
+    "text": "A Theorem\nTheorem:\n∀x, y ∈N\n(x2 −y2 = 5) ⇒(x = 3 ∧y = 2).\nProof: Let x, y ∈N. Assume that x2 −y2 = 5.\nThen (x −y)(x + y) = 5 and since x + y is\npositive, we conclude that x −y is also positive.\nThe only factorization of 5 into positive integers is\n5 = 1 · 5. Since x + y ≥x −y, we conclude that\nx + y = 5 and x −y = 1.\nAdding the two equations yields 2x = 6, so x = 3.\nFrom this, we deduce that y = 2. Q.E.D."
+  },
+  {
+    "id": "s11-p17",
+    "title": "Class 11: Induction · 21-128/15-151 lecture slides",
+    "section": "Class 11 · slide 17 of 17 · A couple of review questions",
+    "text": "A couple of review questions\nTrue or False. ∀x ∈R ∃!y ∈R x2 + 2xy = −y2.\nTrue. Let x ∈R.\nExistence. Consider y = −x ∈R.\nNote that x2 + 2xy = −x2 = −(−x)2.\nUniqueness. Assume that y ∈R and\nx2 + 2xy = −y2.\nWe will show that y = −x.\nTo that end we note that the equation holds iff\n(x + y)2 = 0, which holds iff x + y = 0,\nwhich holds iff y = −x. Q.E.D."
+  },
+  {
+    "id": "s13-p1",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 1 of 21 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\nRecurrences and Induction\nDigits, recurrences, and a geometric problem\nBill Kuszmaul and John Mackey\nWednesday, September 23, 2026\nP(n) =⇒P(n + 1)"
+  },
+  {
+    "id": "s13-p2",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 2 of 21 · After Exam 1: back to building proofs",
+    "text": "After Exam 1: back to building proofs\nHomework 4\nDue Wednesday, September 30, 2026, at 11 p.m.\nReading\nReview Clive, Section 4.2; read Section 4.3 on strong induction.\nToday\nUse induction to explain a pattern, not just to verify a formula."
+  },
+  {
+    "id": "s13-p3",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 3 of 21 · Warm-up: what is the next induction goal?",
+    "text": "Warm-up: what is the next induction goal?\nFrom the last teaching session, for integers n ≥2,\nn\nY\nk=2\n\u0012\n1 −1\nk2\n\u0013\n= n + 1\n2n .\nDiscuss before revealing\nFix n ≥2 and assume this identity. What is the exact goal for n + 1? What new\nfactor appears?\nn+1\nY\nk=2\n\u0012\n1 −1\nk2\n\u0013\n=\nn + 2\n2(n + 1),\nnew factor: 1 −\n1\n(n + 1)2.\nAssume one ﬁxed case; prove the next. Do not assume the theorem for\nevery n."
+  },
+  {
+    "id": "s13-p4",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 4 of 21 · A 2026-digit challenge",
+    "text": "A 2026-digit challenge\nDoes such a number exist?\nCan a 2026-digit decimal integer, using only the digits 1 and 2, be divisible by\n22026 ?\nDiscuss with a neighbor. What smaller statement could we prove by induction?\nA statement for every length\nFor every integer n ≥1, there is an n-digit decimal integer using only the digits 1 and\n2 that is divisible by 2n."
+  },
+  {
+    "id": "s13-p5",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 5 of 21 · Build one more digit",
+    "text": "Build one more digit\nNumber of digits n\n1\n2\n3\n4\nRequired divisor 2n\n2\n4\n8\n16\nAn example\n2\n12\n112\n2112\nAdd the next digit at the beginning or the end?\nLet A be an n-digit example. Prepending 1 or 2 gives\n10n + A\nor\n2 · 10n + A .\nBoth have the right digits and length. Which is divisible by 2n+1?"
+  },
+  {
+    "id": "s13-p6",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 6 of 21 · One parity choice completes the induction",
+    "text": "One parity choice completes the induction\nBase case. For n = 1, use the number 2.\nStep. Fix n ≥1. Assume an n-digit example exists; write A = 2nq with q ∈Z.\nd10n + A = 2n\u0010\nd5n + q\n\u0011\n,\nd ∈{1, 2}.\nSince 5n is odd, which d makes d5n + q even?\nq odd: d = 1\nq even: d = 2.\nThe chosen number has n + 1 digits, still uses only 1 and 2, and is divisible by 2n+1.\nBy induction, every length works—including 2026.\nThe proof also tells us how to construct the number."
+  },
+  {
+    "id": "s13-p7",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 7 of 21 · A sequence speciﬁed by two starting values",
+    "text": "A sequence speciﬁed by two starting values\nThe Fibonacci sequence is a function F : N →N, written Fn = F(n):\nF0 = 0,\nF1 = 1,\nFn+2 = Fn+1 + Fn\n(n ∈N).\nn\n0\n1\n2\n3\n4\n5\n6\n7\n8\nFn\n0\n1\n1\n2\n3\n5\n8\n13\n21\nThe recurrence gives the next value from the previous two. Here N = {0, 1, 2, . . .}."
+  },
+  {
+    "id": "s13-p8",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 8 of 21 · Look at three consecutive terms",
+    "text": "Look at three consecutive terms\nF : N →N, F0 = 0, F1 = 1, Fk+2 = Fk+1 + Fk for k ∈N.\nCompare the middle square with the product of its neighbors.\nn\nFn−1\nFn\nFn+1\nF 2\nn −Fn−1Fn+1\n1\n0\n1\n1\n1\n2\n1\n1\n2\n−1\n3\n1\n2\n3\n1\n4\n2\n3\n5\n−1\n5\n3\n5\n8\n1\nConjecture a formula for the ﬁnal column. What changes when n increases by one?"
+  },
+  {
+    "id": "s13-p9",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 9 of 21 · Cassini’s identity: track the diﬀerence",
+    "text": "Cassini’s identity: track the diﬀerence\nF : N →N, F0 = 0, F1 = 1, Fk+2 = Fk+1 + Fk for k ∈N.\nOur conjecture, for every integer n ≥1, is\nF 2\nn −Fn−1Fn+1 = (−1)n+1.\nDeﬁne D : Z>0 →Z by\nDn = F 2\nn −Fn−1Fn+1.\nDiscuss before revealing\nRather than attack the whole identity, can we prove Dn+1 = −Dn?\nA useful auxiliary quantity can make the induction step simpler."
+  },
+  {
+    "id": "s13-p10",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 10 of 21 · The diﬀerence changes sign",
+    "text": "The diﬀerence changes sign\nF : N →N is Fibonacci; D : Z>0 →Z, Dn = F 2\nn −Fn−1Fn+1.\nFix an integer n ≥1. Use the Fibonacci recurrence twice:\nDn+1 = F 2\nn+1 −FnFn+2\n= F 2\nn+1 −Fn(Fn+1 + Fn)\n= Fn+1(Fn+1 −Fn) −F 2\nn\n= Fn+1Fn−1 −F 2\nn\n= −Dn.\nThe value changes sign at every step. Its magnitude stays the same."
+  },
+  {
+    "id": "s13-p11",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 11 of 21 · Finish the proof by induction",
+    "text": "Finish the proof by induction\nF : N →N is Fibonacci; D : Z>0 →Z, Dn = F 2\nn −Fn−1Fn+1.\nBase case. D1 = 12 −0 · 1 = 1 = (−1)2.\nStep. Fix n ≥1 and assume Dn = (−1)n+1. Then\nDn+1 = −Dn = −(−1)n+1 = (−1)n+2.\nConclusion. By induction, for every integer n ≥1,\nF 2\nn = Fn−1Fn+1 + (−1)n+1 ."
+  },
+  {
+    "id": "s13-p12",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 12 of 21 · Can a few lines cover a triangular array?",
+    "text": "Can a few lines cover a triangular array?\nFor n ∈N, let Tn = {(x, y) ∈N2 : x + y ≤n}.\nTry T4 with a neighbor.\nHow many points are there?\nWhat is the fewest number of straight\nlines that cover all of them?\nLines may have any direction.\nx\ny\nT4: every displayed dot must be covered."
+  },
+  {
+    "id": "s13-p13",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 13 of 21 · The conjecture: exactly n + 1 lines",
+    "text": "The conjecture: exactly n + 1 lines\nFor n ∈N, Tn = {(x, y) ∈N2 : x + y ≤n}.\nAn upper bound\nThe n + 1 horizontal lines\ny = 0, 1, . . . , n\ncover Tn.\nA count of the points\n|Tn| =\nn+1\nX\nj=1\nj = (n + 1)(n + 2)\n2\n.\nThe hard part: n lines never suﬃce.\nFive lines cover T4."
+  },
+  {
+    "id": "s13-p14",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 14 of 21 · Induction: specify the lower-bound statement",
+    "text": "Induction: specify the lower-bound statement\nFor n ∈N, Tn = {(x, y) ∈N2 : x + y ≤n}.\nP(n) :\nTn cannot be covered by at most n lines.\nBase case. T0 = {(0, 0)} is nonempty; the union of zero lines is empty.\nStep. Fix n ∈N and assume P(n).\nSuppose, for a contradiction, that a collection L of at most n + 1 lines covers Tn+1.\nWe need to uncover a copy of the smaller problem and remove one line."
+  },
+  {
+    "id": "s13-p15",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 15 of 21 · The smaller triangle sits behind its boundary",
+    "text": "The smaller triangle sits behind its boundary\nSn+1 = {(x, y) ∈N2 : x + y = n + 1} ⊆Tn+1.\nThe boundary contains n + 2 points:\n(0, n + 1), (1, n), . . . , (n + 1, 0).\nRemoving them leaves exactly\nTn+1 \\ Sn+1 = Tn.\nWhat happens if one covering line\npasses through two boundary points?\nT3\nS4\nIllustration: n = 3."
+  },
+  {
+    "id": "s13-p16",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 16 of 21 · A boundary line is forced",
+    "text": "A boundary line is forced\nSuppose at most n + 1 lines cover Tn+1, hence all n + 2 points of Sn+1.\nIf each line met Sn+1 in at most one point, together they would cover at most n + 1\nof those points.\nThus some line contains two distinct points of Sn+1.\nTwo distinct points determine a line, so that line must be\nL :\nx + y = n + 1.\nThis forced line contains no point of Tn, where x + y ≤n."
+  },
+  {
+    "id": "s13-p17",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 17 of 21 · Remove the line and apply the hypothesis",
+    "text": "Remove the line and apply the hypothesis\nWe assumed P(n) and a cover L of Tn+1 by at most n + 1 lines.\nThe forced line L : x + y = n + 1 misses Tn entirely.\nTherefore L \\ {L}, a collection of at most n lines, must cover Tn.\nThis contradicts P(n). Hence P(n + 1) holds.\nBy induction, n lines never suﬃce. Since n + 1 horizontal lines do suﬃce,\nThe minimum number of lines covering Tn is n + 1."
+  },
+  {
+    "id": "s13-p18",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 18 of 21 · Backup: look inside each product factor",
+    "text": "Backup: look inside each product factor\nFor every integer k ≥2,\n1 −1\nk2 = k2 −1\nk2\n.\nDiscuss before revealing\nHow can you factor the numerator so neighboring terms will cancel?\n1 −1\nk2 = (k −1)(k + 1)\nk2\n= k −1\nk\nk + 1\nk\n.\nFactor ﬁrst. Then separate the product into two telescoping products."
+  },
+  {
+    "id": "s13-p19",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 19 of 21 · Backup: telescoping explains the closed form",
+    "text": "Backup: telescoping explains the closed form\nFix an integer n ≥2. The two products are\nn\nY\nk=2\nk −1\nk\n= 1\n2\n2\n3 · · · n −1\nn\n= 1\nn,\nn\nY\nk=2\nk + 1\nk\n= 3\n2\n4\n3 · · · n + 1\nn\n= n + 1\n2\n.\nTherefore\nn\nY\nk=2\n\u0012\n1 −1\nk2\n\u0013\n= 1\nn\nn + 1\n2\n= n + 1\n2n\n.\nInduction veriﬁed the pattern; factorization explains where it comes from."
+  },
+  {
+    "id": "s13-p20",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 20 of 21 · Backup: the familiar product induction step",
+    "text": "Backup: the familiar product induction step\nFix an integer n ≥2 and assume\nn\nY\nk=2\n\u0012\n1 −1\nk2\n\u0013\n= n + 1\n2n .\nn+1\nY\nk=2\n\u0012\n1 −1\nk2\n\u0013\n=\n n\nY\nk=2\n\u0012\n1 −1\nk2\n\u0013! \n1 −\n1\n(n + 1)2\n!\n= n + 1\n2n\n· n(n + 2)\n(n + 1)2\n=\nn + 2\n2(n + 1).\nThe base case is n = 2, where both sides are 3/4. Induction completes the proof."
+  },
+  {
+    "id": "s13-p21",
+    "title": "Class 13: Recurrences and Induction · 21-128/15-151 lecture slides",
+    "section": "Class 13 · slide 21 of 21 · Backup: Cassini by direct substitution",
+    "text": "Backup: Cassini by direct substitution\nF : N →N, F0 = 0, F1 = 1, Fk+2 = Fk+1 + Fk for k ∈N.\nFix n ≥1 and assume F 2\nn = Fn−1Fn+1 + (−1)n+1.\nFnFn+2 + (−1)n+2 = FnFn+1 + F 2\nn + (−1)n+2\n= FnFn+1 + Fn−1Fn+1\n+ (−1)n+1 + (−1)n+2\n= (Fn + Fn−1)Fn+1 = F 2\nn+1.\nThe n = 1 base case is 1 = 0 + 1. The two opposite signs cancel in the step."
+  },
+  {
+    "id": "s14-p1",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 1 of 21 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\nInduction: Smaller Problems\nLines, splitting strategies, and Fibonacci numbers\nBill Kuszmaul and John Mackey\nFriday, September 25, 2026\nP(0), . . . , P(n) =⇒P(n + 1)"
+  },
+  {
+    "id": "s14-p3",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 3 of 21 · Four lines? Look at the boundary",
+    "text": "Four lines? Look at the boundary\nTn = {(x, y) ∈N2 : x + y ≤n}, for n ∈N = {0, 1, 2, . . .}.\nFive horizontal lines cover T4.\nSuppose four lines cover it. Focus on the\nﬁve points with x + y = 4.\nMust one line contain two of these points?\nThose two points force the line\nL :\nx + y = 4.\nRemoving L leaves three lines to cover T3.\nx\ny\nT3"
+  },
+  {
+    "id": "s14-p4",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 4 of 21 · The exact induction statement",
+    "text": "The exact induction statement\nFor n ∈N, let Tn = {(x, y) ∈N2 : x + y ≤n}.\nWhat we prove\nP(n): Tn cannot be covered by at most n straight lines.\nBase. T0 = {(0, 0)} is nonempty. Zero lines cover no points.\nStep. Fix n ∈N and assume P(n).\nSuppose, for a contradiction, that at most n + 1 lines cover Tn+1.\nWhich line can we remove without losing any point of Tn?"
+  },
+  {
+    "id": "s14-p5",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 5 of 21 · A boundary line is forced",
+    "text": "A boundary line is forced\nTn+1 = {(x, y) ∈N2 : x + y ≤n + 1}; assume a cover by at most n + 1 lines.\nThe boundary\nSn+1 = {(x, y) ∈N2 : x + y = n + 1}\ncontains n + 2 points.\nIf each covering line met it at most once,\nonly n + 1 points could be covered.\nSome line therefore contains two boundary\npoints. It must be\nL :\nx + y = n + 1.\nThe line L misses every point of Tn.\nT3\nS4\nIllustration: n = 3."
+  },
+  {
+    "id": "s14-p6",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 6 of 21 · Remove the line; use the smaller triangle",
+    "text": "Remove the line; use the smaller triangle\nP(n): Tn cannot be covered by at most n lines. We assume P(n).\nThe supposed cover of Tn+1 contains the line L : x + y = n + 1.\nRemoving L leaves at most n lines. They must still cover Tn, since L misses Tn.\nThis contradicts P(n). Thus P(n + 1) holds, completing the induction.\nConversely, the n + 1 lines y = 0, 1, . . . , n cover Tn.\nExactly n + 1 lines are necessary and suﬃcient."
+  },
+  {
+    "id": "s14-p7",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 7 of 21 · A splitting challenge: maximize or minimize?",
+    "text": "A splitting challenge: maximize or minimize?\nStart with one pile of ten tokens. A drawing of a pile is enough.\nSplit any pile into two nonempty piles of sizes a and b. Your score for that split is ab.\n10\n4\n6\n+24\nContinue until every pile is a singleton. Add all the scores.\nOne half of the room: maximize.\nOther half: minimize."
+  },
+  {
+    "id": "s14-p8",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 8 of 21 · Compare your totals",
+    "text": "Compare your totals\nDiscuss before revealing\nWhat is the largest total anyone obtained? The smallest?\n45\nA stronger conjecture\nFor every integer n ≥1, every complete splitting strategy on n tokens scores\nn(n −1)\n2\n.\nWhy must the statement include every strategy?"
+  },
+  {
+    "id": "s14-p9",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 9 of 21 · The ﬁrst move chooses the smaller cases",
+    "text": "The ﬁrst move chooses the smaller cases\nThe ﬁrst split could be\n10 = 1 + 9,\n10 = 4 + 6,\n10 = 3 + 7.\nDiscuss before revealing\nWould knowing only the answer for nine tokens settle all these cases?\nFor a general ﬁrst split n = a + b,\n1 ≤a, b < n.\nWe need the theorem for both smaller pile sizes, whatever they are.\nThe proof tells us how much induction hypothesis we need."
+  },
+  {
+    "id": "s14-p10",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 10 of 21 · Strong induction: all the earlier cases",
+    "text": "Strong induction: all the earlier cases\nLet P(n) be a statement for integers n ≥n0.\nBase.\nProve P(n0).\nStep.\nFix n > n0 and assume\nP(k)\nfor every integer n0 ≤k < n.\nUse those assumptions to prove P(n).\nConclusion.\nP(n) holds for every integer n ≥n0.\nAny earlier case is available. The target case is not.\nOn Monday: why this has the same logical power as ordinary induction."
+  },
+  {
+    "id": "s14-p11",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 11 of 21 · The total is forced, whatever the ﬁrst split",
+    "text": "The total is forced, whatever the ﬁrst split\nLet P(n) say every complete strategy on n tokens scores n(n −1)/2.\nBase. A singleton scores 0 = 1(1 −1)/2.\nStep. Fix n > 1; assume P(k) for 1 ≤k < n.\nLet the ﬁrst split of an arbitrary strategy be n = a + b, with a, b ≥1. Both a, b < n,\nso the hypothesis applies to any subsequent splits.\ntotal = ab + a(a −1)\n2\n+ b(b −1)\n2\n= (a + b)2 −(a + b)\n2\n= n(n −1)\n2\n.\nThis proves P(n) and completes the induction."
+  },
+  {
+    "id": "s14-p12",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 12 of 21 · What did the score actually count?",
+    "text": "What did the score actually count?\nImagine giving each token its own label.\nA split into piles of sizes a, b separates exactly ab pairs of tokens.\nEach original pair begins together and is separated exactly once.\na = 3\nb = 2\nab = 6\nThe ﬁnal score is the number of unordered pairs: n(n −1)/2."
+  },
+  {
+    "id": "s14-p13",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 13 of 21 · Smaller pieces can also be factors",
+    "text": "Smaller pieces can also be factors\nTheorem\nEvery integer n ≥2 is a ﬁnite product of\nprimes.\nA prime itself is a product with one\nfactor.\nIf n is composite, write\nn = ab,\n2 ≤a, b < n.\nWhich earlier cases are needed now?\n60\n6\n10\n2\n3\n2"
+  },
+  {
+    "id": "s14-p14",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 14 of 21 · Prime factorizations exist",
+    "text": "Prime factorizations exist\nBase. The integer 2 is prime.\nStep. Fix n > 2. Assume each integer k with 2 ≤k < n is a product of primes.\nIf n is prime, there is nothing to prove.\nOtherwise n = ab, where 2 ≤a, b < n. By the hypothesis,\na = p1 · · · pr,\nb = q1 · · · qs,\nwith all pi, qj prime. Thus n = p1 · · · prq1 · · · qs is a product of primes.\nInduction proves the theorem. We have proved existence, not uniqueness."
+  },
+  {
+    "id": "s14-p15",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 15 of 21 · Can irrational powers give Fibonacci integers?",
+    "text": "Can irrational powers give Fibonacci integers?\nF : N →N, F0 = 0, F1 = 1, Fn+2 = Fn+1 + Fn.\nLet φ = (1 +\n√\n5)/2 and ψ = (1 −\n√\n5)/2. Both satisfy r 2 = r + 1.\nDeﬁne G : N →R by\nGn = φn −ψn\n√\n5\n.\nBinet’s formula\nFn = Gn for every n ∈N.\nCheck two starting values, then show that G follows the same recurrence."
+  },
+  {
+    "id": "s14-p16",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 16 of 21 · Two initial values, not just one",
+    "text": "Two initial values, not just one\nF : N →N is Fibonacci; G : N →R, Gn = (φn −ψn)/\n√\n5.\nφ = (1 +\n√\n5)/2, ψ = (1 −\n√\n5)/2; hence φ −ψ =\n√\n5.\nG0 = 1 −1\n√\n5\n= 0 = F0,\nG1 = φ −ψ\n√\n5\n= 1 = F1.\nWhy does this recurrence need both starting values?\nTo compute the next term, we need the previous two."
+  },
+  {
+    "id": "s14-p17",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 17 of 21 · The candidate obeys the Fibonacci recurrence",
+    "text": "The candidate obeys the Fibonacci recurrence\nG : N →R, Gn = (φn −ψn)/\n√\n5; φ2 = φ + 1, ψ2 = ψ + 1.\nFor every n ∈N,\nGn+2 = φnφ2 −ψnψ2\n√\n5\n= φn(φ + 1) −ψn(ψ + 1)\n√\n5\n= φn+1 −ψn+1\n√\n5\n+ φn −ψn\n√\n5\n= Gn+1 + Gn."
+  },
+  {
+    "id": "s14-p18",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 18 of 21 · Induction identiﬁes every term",
+    "text": "Induction identiﬁes every term\nF : N →N is Fibonacci; G : N →R, Gn = (φn −ψn)/\n√\n5.\nWe proved F0 = G0 and F1 = G1.\nFix N ≥2. Assume Fk = Gk for every 0 ≤k < N.\nBoth N −1 and N −2 are in the allowed range. Thus\nFN = FN−1 + FN−2\n= GN−1 + GN−2\n= GN.\nBy strong induction, Fn = Gn = (φn −ψn)/\n√\n5 for every n ∈N."
+  },
+  {
+    "id": "s14-p19",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 19 of 21 · Throw away one term — then round!",
+    "text": "Throw away one term — then round!\nF : N →N is Fibonacci; φ = (1 +\n√\n5)/2, ψ = (1 −\n√\n5)/2.\nDiscuss before revealing\nCan we recover the exact integer Fn using just φn/\n√\n5?\nSince |ψ| < 1, Binet’s formula gives, for every n ∈N,\n\f\f\f\f\fFn −φn\n√\n5\n\f\f\f\f\f = |ψ|n\n√\n5 ≤1\n√\n5 < 1\n2.\nAn exact conclusion\nFn is the nearest integer to φn/\n√\n5."
+  },
+  {
+    "id": "s14-p20",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 20 of 21 · Backup: ﬁnd the missing base case",
+    "text": "Backup: ﬁnd the missing base case\nF : N →N, F0 = 0, F1 = 1, Fn+2 = Fn+1 + Fn.\nFalse claim: every Fibonacci number is even.\nAttempted proof\nF0 = 0 is even. For n ≥1, assume F0, . . . , Fn are even. Then Fn+1 = Fn + Fn−1 is\neven.\nDiscuss before revealing\nWhich transition is missing?\nThe argument never reaches F1 from F0. In fact, F1 = 1."
+  },
+  {
+    "id": "s14-p21",
+    "title": "Class 14: Induction: Smaller Problems · 21-128/15-151 lecture slides",
+    "section": "Class 14 · slide 21 of 21 · Backup: one recurrence, one sequence",
+    "text": "Backup: one recurrence, one sequence\nLet a, b : N →R satisfy\na0 = b0,\na1 = b1,\nan+2 = an+1 + an,\nbn+2 = bn+1 + bn.\nProve an = bn by strong induction on n. The cases 0, 1 are given.\nFor n ≥2, assume equality at all earlier indices. Then\nan = an−1 + an−2 = bn−1 + bn−2 = bn.\nTherefore a = b as functions N →R."
+  },
+  {
+    "id": "s15-p1",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 1 of 28 · Class 15: Strong Induction and",
+    "text": "Class 15: Strong Induction and\nRelations\nSome Reminders:\n▶HW 4 is due Wednesday.\n▶Please read Sections 5.1 and 5.2 for Wednesday."
+  },
+  {
+    "id": "s15-p2",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 2 of 28 · A Formula for the Fibonacci Numbers",
+    "text": "A Formula for the Fibonacci Numbers\nRecall the Fibonacci numbers: F0 = 0, F1 = 1 and\nFn = Fn−1 + Fn−2 for all n ≥2.\nBinet’s Theorem:\nLet ϕ = (1 +\n√\n5)/2 and ψ = (1 −\n√\n5)/2.\nDefine G : N →R by\nGn = ϕn −ψn\n√\n5\n.\nThen, Fn = Gn for every n ∈N."
+  },
+  {
+    "id": "s15-p3",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 3 of 28 · Motivation: Finding Fibonacci-Like Sequences",
+    "text": "Motivation: Finding Fibonacci-Like Sequences\nChallenge: Find me a sequence a0, a1, a2, . . . such that\nan = an−1 + an−2 for all n ≥2.\nAn Interesting Solution: Let x satisfy x2 = x + 1. Then,\n1, x, x2, x3, x4, . . .\nsatisfies the recurrence! Indeed,\nxn−1 + xn−2 = xn−2(1 + x) = xn−2 · x2 = xn.\nDefining ϕ and ψ:\nBy the quadratic formula, the solutions\nto x2 = x + 1 are\nϕ = 1 +\n√\n5\n2\nand ψ = 1 −\n√\n5\n2\n."
+  },
+  {
+    "id": "s15-p4",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 4 of 28 · Proving Binet’s Theorem",
+    "text": "Proving Binet’s Theorem\nTheorem: Let ϕ = 1+\n√\n5\n2\nand ψ = 1−\n√\n5\n2\n.\nDefine Gn = ϕn−ψn\n√\n5 .\nThen, Fn = Gn for all n ∈N.\nTwo Base Cases:\nn = 0 and n = 1.\nG0 = ϕ0−ψ0\n√\n5\n= 1−1\n√\n5 = 0 = F0 and\nG1 = ϕ1−ψ1\n√\n5\n= ϕ−ψ\n√\n5 = 1 = F1.\nInduction Step:\nWe will prove that, for all n ≥1, if\nFk = Gk for all 0 ≤k ≤n, then\nFn+1 = Gn+1."
+  },
+  {
+    "id": "s15-p12",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 12 of 28 · The induction step:",
+    "text": "The induction step:\nLet n ≥1, and suppose Fk = Gk for all 0 ≤k ≤n.\nFn+1 = Fn + Fn−1\n= Gn + Gn−1 (by the induction hypothesis!)\n= ϕn −ψn\n√\n5\n+ ϕn−1 −ψn−1\n√\n5\n= (ϕn + ϕn−1) −(ψn + ψn−1)\n√\n5\nRecall ϕn+1 = ϕn + ϕn−1 and ψn+1 = ψn + ψn−1\n= ϕn+1 −ψn+1\n√\n5\n= Gn+1.\nConclusion:\nBy strong induction, Fn = Gn ∀n ∈N."
+  },
+  {
+    "id": "s15-p13",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 13 of 28 · Sometimes you need multiple base cases!",
+    "text": "Sometimes you need multiple base cases!\nFalse claim: Every Fibonacci number is even.\nAttempted proof\nBase Case: F0 = 0 is even.\nInduction Step:\nFor n ≥1, assume F0, . . . , Fn are even.\nThen Fn+1 = Fn + Fn−1 is even.\nInducting:\nBy strong induction, Fn is even ∀n ∈N.\nWhat’s wrong? The base case proves F0 is even.\nThe induction step for n = 1 requires F0 and F1 are even.\nBut we never proved F1 was even.\nYour base cases must establish the inductive hypothesis for the\nfirst induction step!"
+  },
+  {
+    "id": "s15-p14",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 14 of 28 · Proving SPMI using PMI",
+    "text": "Proving SPMI using PMI\nTheorem (SPMI for n0 = 0):\nIf p(0) true and ∀n ≥0,\np(0) ∧p(1) ∧· · · ∧p(n) =⇒p(n + 1),\n(1)\nthen p(n) is true for all n ≥0.\nWe will prove this by... weak induction!\nKey Idea:\nDefine q(n) to be the statement,\nq(n) = p(0) ∧p(1) ∧· · · ∧p(n).\nWe will prove q(n) for all n ≥0, by weak induction.\nBase Case:\nq(0) is true since p(0) is true.\nInductive Step:\nFor n ≥0, assume q(n) is true, so\np(0) ∧p(1) ∧· · · ∧p(n).\nThen, p(n + 1) is true by (1). Thus\np(0) ∧p(1) ∧· · · ∧p(n) ∧p(n + 1), so q(n + 1) is true.\nBy PMI, q(n) ∀n ≥0. Thus p(n) ∀n ≥0. Q.E.D."
+  },
+  {
+    "id": "s15-p15",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 15 of 28 · Base b Representations of Natural Numbers Exist",
+    "text": "Base b Representations of Natural Numbers Exist\nLet b be an integer larger than 1.\nLet p(n) be the statement,\n“∃m ∈N, ∃(c0, . . . , cm) ∈{0, 1, . . . , b −1}m+1 such that\nn =\nm\nP\ni=0\nci bi.”\nClaim: ∀n ≥0 p(n) is true.\nProof: (by Induction)\nBase Case: p(0) is true since we can take\nm = 0 and c0 = 0. Then 0 =\n0P\ni=0\nci bi."
+  },
+  {
+    "id": "s15-p16",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 16 of 28 · Base b Representations of Natural Numbers Exist",
+    "text": "Base b Representations of Natural Numbers Exist\nInduction Step: Let n ≥0.\nAssume that p(k) is true for all 0 ≤k ≤n.\nWe must show that n + 1 has a base b representation."
+  },
+  {
+    "id": "s15-p17",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 17 of 28 · By the Division Theorem, there are integers 0 ≤q and",
+    "text": "By the Division Theorem, there are integers 0 ≤q and\n0 ≤r < b such that n + 1 = bq + r.\nSince b > 1, we know that q < n + 1.\nBy the inductive hypothesis, q has a base-b representation:\nq =\nm\nP\ni=0\nci bi,\nwhere m ∈N and c0, . . . , cm ∈{0, 1, . . . , b −1}.\nThus\nn + 1 = bq + r = b\n m\nX\ni=0\nci bi\n!\n+ r =\n m+1\nX\ni=1\nci−1 bi\n!\n+ r,\nSetting d0 = r and di = ci−1 for i = 1, 2, . . . , m + 1,\nn + 1 =\nm+1\nX\ni=0\ndi bi,\nwhich is a base-b rep of n + 1, completing the induction."
+  },
+  {
+    "id": "s15-p18",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 18 of 28 · We didn’t show that the base b representation is unique, but it",
+    "text": "We didn’t show that the base b representation is unique, but it\ncan be shown from the uniqueness of q and r in the division\ntheorem.\nA lesser known, unique, way to represent positive integers is\nthe Zeckendorf Representation:\nEvery positive integer n has a unique representation as a sum\nof distinct Fibonacci numbers, where no two consecutive\nFibonacci numbers are used.\nFor any positive integer n,\nthere exists m ∈N and integers\n1 < j0 < j1 < · · · < jm\nsuch that ji+1̸ = ji + 1 for all i ∈[m]\nand n =\nm\nP\ni=0\nFji."
+  },
+  {
+    "id": "s15-p19",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 19 of 28 · Calculating the Zeckendorf Representation:",
+    "text": "Calculating the Zeckendorf Representation:\n1. Find the largest Fibonacci Fr number ≤n.\n2. Compute n′ = n −Fr.\n3. Repeat the process on n′, etc., until we hit 0.\n(Not obvious this results in a valid representation!)\nExample: Starting with 32, we find that\nThe largest Fibonacci number that doesn’t exceed 32 is 21.\nSubtracting 21 from 32 leaves a goal of 11.\nThe largest Fibonacci number that doesn’t exceed 11 is 8.\nSubtracting 8 from 11 leaves a goal of 3.\nThe largest Fibonacci number that doesn’t exceed 3 is 3.\nSubtracting 3 from 3 leaves a goal of 0.\nWorking backward, we find 32 = 21 + 8 + 3."
+  },
+  {
+    "id": "s15-p20",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 20 of 28 · Useful Fact:",
+    "text": "Useful Fact:\nFi+1/Fi ≈1 mi/1 km\nExample:\nUsing the Zeckendorf Representation of 32:\n32 km = 21 km + 8 km + 3 km\nwhich is approximately\n13 mi + 5 mi + 2 mi = 20 mi.\nThe Zeckendorf Rep lets you (roughly) convert between miles\nand kilometers!\nNote: This conversion is correct within ±1 for all n ∈[198]."
+  },
+  {
+    "id": "s15-p21",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 21 of 28 · Introduction to RELATIONS",
+    "text": "Introduction to RELATIONS\nWe have already seen some relations:\nThe relation | on Z:\na|b iff “b is divisible by a”, where a, b ∈Z\nThe relation < on R:\na < b iff “a is less than b”, where a, b ∈R\nThe relation = from A to B:\na = b iff “a equals b”, where a ∈A and b ∈B.\nIn general: A relation R from A to B specifies a set of pairs\n(a, b) ∈A × B for which a R b is said to hold."
+  },
+  {
+    "id": "s15-p22",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 22 of 28 · Formal Definition of Relations",
+    "text": "Formal Definition of Relations\nLet X and Y be sets. A relation from X to Y is a logical\nformula R(x, y) with two free variables x ∈X and y ∈Y.\nGiven x ∈X and y ∈Y, if R(x, y) is true, then we say “x is\nrelated to y by R”, and write x R y.\nWe call X the domain and Y the codomain of R.\nA relation R is homogeneous if it has the same domain and\ncodomain X, in which case we say that R is a relation on X.\nExample: Define a relation ∼on R via\nx ∼y ⇔x2 + y2 = 1."
+  },
+  {
+    "id": "s15-p23",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 23 of 28 · Relations vs Functions",
+    "text": "Relations vs Functions\nFor every function f : X →Y there is a corresponding relation\nR(x, y) = “f(x) = y”.\nBut if X is non-empty, then not every relation from X to Y is\na function.\nIf X and Y are finite, then we can create a schematic for a\nrelation from X to Y as follows:\nWe decide for every pair in X × Y whether they are related,\nand if they are related, then we put an arrow from the element\nin X to the element in Y."
+  },
+  {
+    "id": "s15-p25",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 25 of 28 · Some Example Relations from [6] to [8]",
+    "text": "Some Example Relations from [6] to [8]\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n6\n7\n[6]\n[8]\nThis relation is also a function."
+  },
+  {
+    "id": "s15-p26",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 26 of 28 · The Empty Relation",
+    "text": "The Empty Relation\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n6\n7\n[6]\n[8]\nHere, no pair is related!"
+  },
+  {
+    "id": "s15-p27",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 27 of 28 · The Universal Relation (all possible arrows)",
+    "text": "The Universal Relation (all possible arrows)\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n6\n7\n[6]\n[8]\nHere, every pair is related!"
+  },
+  {
+    "id": "s15-p28",
+    "title": "Class 15: Strong Induction and Relations · 21-128/15-151 lecture slides",
+    "section": "Class 15 · slide 28 of 28 · Counting Relations",
+    "text": "Counting Relations\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n6\n7\n[6]\n[8]\nQ: How many relations are there from [6] to [8]?\nA: 248"
+  },
+  {
+    "id": "s16-p1",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 1 of 18 · Class 16: Relations and",
+    "text": "Class 16: Relations and\nEquivalence Relations\nSome Reminders:\n▶HW 4 is due tonight at 11pm.\n▶Please read Section 7.1.\n▶This is your last chance to hand in midterm regrades!"
+  },
+  {
+    "id": "s16-p2",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 2 of 18 · Introduction to RELATIONS",
+    "text": "Introduction to RELATIONS\nWe have already seen some relations:\nThe relation | on Z:\na|b iff “b is divisible by a”, where a, b ∈Z\nThe relation < on R:\na < b iff “a is less than b”, where a, b ∈R\nThe relation = from A to B:\na = b iff “a equals b”, where a ∈A and b ∈B.\nIn general: A relation R from A to B specifies a\nset of pairs (a, b) ∈A × B for which a R b is said to\nhold."
+  },
+  {
+    "id": "s16-p3",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 3 of 18 · Formal Definition of Relations",
+    "text": "Formal Definition of Relations\nLet X and Y be sets. A relation from X to Y is a\nlogical formula R(x, y) with two free variables\nx ∈X and y ∈Y.\nGiven x ∈X and y ∈Y, if R(x, y) is true, then we\nsay “x is related to y by R”, and write x R y.\nWe call X the domain and Y the codomain of R.\nA relation R is homogeneous if it has the same\ndomain and codomain X, in which case we say that\nR is a relation on X.\nExample: Define a relation ∼on R via\nx ∼y ⇔x2 + y2 = 1."
+  },
+  {
+    "id": "s16-p4",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 4 of 18 · Relations vs Functions",
+    "text": "Relations vs Functions\nFor every function f : X →Y there is a\ncorresponding relation R(x, y) = “f(x) = y”.\nBut if X is non-empty, then not every relation from\nX to Y is a function.\nIf X and Y are finite, then we can create a\nschematic for a relation from X to Y as follows:\nWe decide for every pair in X × Y whether they are\nrelated, and if they are related, then we put an\narrow from the element in X to the element in Y."
+  },
+  {
+    "id": "s16-p6",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 6 of 18 · Some Example Relations from [6] to [8]",
+    "text": "Some Example Relations from [6] to [8]\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n6\n7\n[6]\n[8]\nThis relation is a function."
+  },
+  {
+    "id": "s16-p7",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 7 of 18 · The Empty Relation",
+    "text": "The Empty Relation\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n6\n7\n[6]\n[8]\nHere, no pair is related!"
+  },
+  {
+    "id": "s16-p8",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 8 of 18 · The Universal Relation (all possible arrows)",
+    "text": "The Universal Relation (all possible arrows)\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n6\n7\n[6]\n[8]\nHere, every pair is related!"
+  },
+  {
+    "id": "s16-p9",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 9 of 18 · Counting Relations",
+    "text": "Counting Relations\n0\n1\n2\n3\n4\n5\n0\n1\n2\n3\n4\n5\n6\n7\n[6]\n[8]\nQ: How many relations are there from [6] to [8]?\nA: 248"
+  },
+  {
+    "id": "s16-p10",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 10 of 18 · Equivalence Relations",
+    "text": "Equivalence Relations\nA relation R on a set X is an equivalence relation iff:\nR is reflexive:\n∀x ∈X x R x.\nR is symmetric:\n∀x, y ∈X (x R y) ⇔(y R x).\nR is transitive:\n∀x, y, z ∈X ((x R y) ∧(y R z)) ⇒(x R z)."
+  },
+  {
+    "id": "s16-p11",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 11 of 18 · Equivalence Relations",
+    "text": "Equivalence Relations\nLet R be an equivalence relation on a set X.\nFor x ∈X the equivalence class of x is\n[x] = {y ∈X | x R y}.\nThe equivalence classes partition X into pairwise\ndisjoint sets such that X = ∪x∈X [x].\nLikewise, given a set of non-empty sets {S1, . . . , Sk}\nsuch that Si ∩Sj = ∅whenever i̸ = j and given\nX = ∪k\ni=1Si, we can define an equivalence relation\nR on X via\nx R y\n⇔\nx, y ∈Si for some i ∈{1, . . . , k}."
+  },
+  {
+    "id": "s16-p12",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 12 of 18 · Equivalence Relations",
+    "text": "Equivalence Relations\nThere are 216 relations on {1, 2, 3, 4}.\nStudents: How many relations on {1, 2, 3, 4} are\nequivalence relations? The answer is 15.\nThe number of equivalence relations (i.e., partitions)\non {1, 2, . . . , n} is the Bell number Bn, given by\nBn+1 =\nn\nX\nk=0\n\u0012n\nk\n\u0013\nBk, with B0 = B1 = 1\nThe first few of these are 1, 1, 2, 5, 15, 52, 203, . . . ."
+  },
+  {
+    "id": "s16-p13",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 13 of 18 · Define R on Z by a R b iff",
+    "text": "Define R on Z by a R b iff\n3 | ab(a −b)\nStudents: Is R an equivalence relation?\nNo, R is not transitive.\nFor example, 1 R 0, and 0 R 2, but 1̸ R 2.\nStudents: Verify that R is reflexive and symmetric."
+  },
+  {
+    "id": "s16-p14",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 14 of 18 · Define R on Z by a R b iff",
+    "text": "Define R on Z by a R b iff\n2 | a −b.\nStudents: Is R an equivalence relation?\nYes! What are its equivalence classes?\n{x ∈Z | x odd} and {x ∈Z | x even}"
+  },
+  {
+    "id": "s16-p15",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 15 of 18 · Define ∼on N × N by (a, b) ∼(c, d) iff",
+    "text": "Define ∼on N × N by (a, b) ∼(c, d) iff\na + d = b + c\nStudents: Is ∼an equivalence relation? Yes! What\ndo the equivalence classes look like?\na\nb\nThe classes are {(a, b) | a −b = j} for j ∈Z."
+  },
+  {
+    "id": "s16-p16",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 16 of 18 · A Thought Experiment",
+    "text": "A Thought Experiment\nSuppose we’re building a computer.\nWe have already implemented N and addition.\nWe want to implement Z and subtraction.\nA clever way to represent integers:\nFor j ∈Z, represent j by any pair (a, b) ∈N2 such\nthat a −b = j.\nNOTE: The same j ∈Z has infinitely many valid\nrepresentations (a, b)!\nHow can I check if two pairs (a, b) and (c, d)\nrepresent the same integer?\nJust check if a + d = b + c."
+  },
+  {
+    "id": "s16-p17",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 17 of 18 · A Thought Experiment",
+    "text": "A Thought Experiment\nQ: Given (a, b) representing an integer j = a −b\nhow do I represent −j?\nA: −j is represented by (b, a)!\nQ: If (a, b) represents j and (c, d) represents k, how\ndo I represent j −k?\nA: j −k is represented by (a + d, b + c)!\nPunchline:\nWe can implement subtraction with addition!\nThis may seem crazy... but real computers do a\nvery similar trick!\nSee This Link"
+  },
+  {
+    "id": "s16-p18",
+    "title": "Class 16: Relations and Equivalence Relations · 21-128/15-151 lecture slides",
+    "section": "Class 16 · slide 18 of 18 · Another Application",
+    "text": "Another Application\nDefine ∼on N × N by (a, b) ∼(c, d) iff\na + d = b + c\nThe equivalence relation ∼is also used by set\ntheorists to define Z once N is defined! Positive\nintegers correspond with ordered pairs (a, b) which\nhave a > b, negative numbers correspond with\nordered pairs (a, b) which have a < b. Zero\ncorresponds with ordered pairs (a, b) which have\na = b."
+  },
+  {
+    "id": "s17-p1",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 1 of 28 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\nOrder, Divisibility, and Euclid\nClass 17: Fibonacci matrices and proof-producing algorithms\nBill Kuszmaul and John Mackey\nFriday, October 2, 2026\n\n\n\n1 1\n1 0\n\n\n\n\nn\na = qb + r"
+  },
+  {
+    "id": "s17-p3",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 3 of 28 · HW4, Problem 6: the Fibonacci matrix pattern",
+    "text": "HW4, Problem 6: the Fibonacci matrix pattern\nF : N →N: F0 = 0, F1 = 1, Fk+2 = Fk+1 + Fk for k ∈N.\nLet M =\n \n1\n1\n1\n0\n!\n∈Mat2×2(Z).\nCompute M2. Predict M3 before multiplying again.\nM2 =\n \n2\n1\n1\n1\n!\nM3 =\n \n3\n2\n2\n1\n!\n.\nFor every integer n ≥1, the pattern is\nMn =\n \nFn+1\nFn\nFn\nFn−1\n!\n.\nMultiplication by M advances the recurrence. The full induction proof is in the\nreference slides."
+  },
+  {
+    "id": "s17-p4",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 4 of 28 · HW4 payoﬀ: addition and doubling",
+    "text": "HW4 payoﬀ: addition and doubling\nF : N →N: F0 = 0, F1 = 1, Fk+2 = Fk+1 + Fk for k ∈N.\nFor integers a, b ≥1, use Ma+b = MaMb:\n \nFa+1\nFa\nFa\nFa−1\n! \nFb+1\nFb\nFb\nFb−1\n!\n.\nWhat does the upper-right entry tell us?\nFa+b = Fa+1Fb + FaFb−1.\nFor n ≥1, which choices of a, b give F2n and F2n+1?\na = b = n :\nF2n = Fn(Fn+1 + Fn−1)\n= Fn(2Fn+1 −Fn)\n(recurrence),\na = n, b = n + 1 :\nF2n+1 = F 2\nn+1 + F 2\nn ."
+  },
+  {
+    "id": "s17-p5",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 5 of 28 · Transitivity without subtraction",
+    "text": "Transitivity without subtraction\nOn N2, deﬁne\n(a, b) ∼(c, d)\n⇐⇒\na + d = b + c.\nFix (a, b), (c, d), (e, f ) ∈N2 and suppose (a, b) ∼(c, d) and (c, d) ∼(e, f ).\nWhat equality must we show? Can we avoid subtraction?\nTarget: a + f = b + e.\na + d = b + c,\nc + f = d + e\n(deﬁnition),\na + c + d + f = b + c + d + e\n(add),\na + f = b + e\n(cancel c + d).\nThus (a, b) ∼(e, f ), proving transitivity.\nAddition and cancellation suﬃce; no negative coordinates are needed."
+  },
+  {
+    "id": "s17-p6",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 6 of 28 · Does mutual divisibility force equality?",
+    "text": "Does mutual divisibility force equality?\nFor a, b ∈Z, suppose\na | b\nand\nb | a.\nDiscuss before revealing\nMust a = b? What changes if a, b must be positive?\nOver Z: no. 2 | −2 and −2 | 2, but 2̸ = −2.\nOver Z>0: yes. a | b gives b = ka for an integer k ≥1, so a ≤b.\nLikewise b | a gives b ≤a. Hence a = b.\nThe domain is part of the statement, not optional decoration."
+  },
+  {
+    "id": "s17-p7",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 7 of 28 · Partial orders: three properties",
+    "text": "Partial orders: three properties\nLet R be a relation on a set X, so R ⊆X × X.\nReﬂexive ∀x ∈X,\nxRx.\nAntisymmetric ∀x, y ∈X,\n(xRy ∧yRx) ⇒x = y.\nTransitive ∀x, y, z ∈X,\n(xRy ∧yRz) ⇒xRz.\nA relation with all three properties is a partial order, also called an order relation.\nCan a relation be both symmetric and antisymmetric?\nYes: equality. Antisymmetric does not mean “not symmetric.”"
+  },
+  {
+    "id": "s17-p8",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 8 of 28 · An order need not compare every pair",
+    "text": "An order need not compare every pair\nA partial order is total if every pair of elements is comparable.\nInclusion on P({2, 3, 5}): partial, not total.\n{2}̸ ⊆{3},\n{3}̸ ⊆{2}.\nDivisibility on Z>0: partial, not total.\n2 ∤3,\n3 ∤2.\nLexicographic order on ﬁxed-length binary strings: total.\n000 < 001 < 010 < 011 < 100 < 101 < 110 < 111.\nFor lexicographic ≤, identical strings are also related."
+  },
+  {
+    "id": "s17-p9",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 9 of 28 · A cube of subsets",
+    "text": "A cube of subsets\nAn inclusion diagram for P({2, 3, 5}).\n∅\n{2}\n{3}\n{5}\n{2, 3}\n{2, 5}\n{3, 5}\n{2, 3, 5}\nElements: the eight subsets of {2, 3, 5}.\nAn upward path means inclusion. We omit\nloops and edges implied by transitivity.\nOnly the labeled nodes are elements; an\nedge crossing is not a new element.\nChange the labels\nReplace each set by the product of its\nelements. Use 1 for the empty product.\nWhat relation will the same picture\ndescribe?"
+  },
+  {
+    "id": "s17-p10",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 10 of 28 · The same cube, now made of divisors",
+    "text": "The same cube, now made of divisors\nΦ : P({2, 3, 5}) →D30, where D30 = {1, 2, 3, 5, 6, 10, 15, 30}.\n1\n2\n3\n5\n6\n10\n15\n30\n6\n10\n2\nReplace a set by the product of its\nelements:\nΦ(A) =\nY\np∈A\np,\nΦ(∅) = 1.\nEach upward path now means divides.\nA ⊆B\n⇐⇒\nΦ(A) | Φ(B).\nBelow both 6 and 10: 1, 2. The greatest common lower element is 2."
+  },
+  {
+    "id": "s17-p11",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 11 of 28 · Greatest in the divisibility order",
+    "text": "Greatest in the divisibility order\nFor a, b, d ∈Z, call d a greatest common divisor of a, b if:\n1. It is a common divisor.\nd | a\nand\nd | b.\n2. Every common divisor divides it.\n∀e ∈Z,\n(e | a ∧e | b) =⇒e | d.\nWe choose the unique nonnegative greatest common divisor:\ngcd : Z2 −→N,\n(a, b) 7−→gcd(a, b)."
+  },
+  {
+    "id": "s17-p12",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 12 of 28 · Signs, zero, and a ﬁrst example",
+    "text": "Signs, zero, and a ﬁrst example\ngcd : Z2 →N denotes the unique nonnegative greatest common divisor.\nExample. The positive divisors of 12 are 1, 2, 3, 4, 6, 12;\nthose of 15 are 1, 3, 5, 15.\ngcd(12, 15) = 3.\nSigns. In Z, the units are 1 and −1; a unit has an integer multiplicative inverse. We\nchoose the nonnegative GCD.\ngcd(a, b) = gcd(|a|, |b|)\n(a, b ∈Z).\nA stopping case. Every integer divides 0, so\ngcd(a, 0) = |a|\n(a ∈Z),\nincluding gcd(0, 0) = 0."
+  },
+  {
+    "id": "s17-p13",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 13 of 28 · The Division Theorem: the remainder matters",
+    "text": "The Division Theorem: the remainder matters\nThe Division Theorem\nFor every a, b ∈Z with b̸ = 0, there is a unique pair (q, r) ∈Z2 such that\na = bq + r\nand\n0 ≤r < |b|.\nTake a = −17 and b = 5. What are q and r?\nThe required division\n−17 = 5(−4) + 3.\nHere q = −4, r = 3, and 0 ≤3 < 5.\nTrue equality, wrong remainder\n−17 = 5(−3) −2.\nThe candidate r = −2 violates r ≥0.\nFor b > 0, the condition 0 ≤r < b is what makes Euclid decrease."
+  },
+  {
+    "id": "s17-p14",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 14 of 28 · Subtract a multiple; keep every common divisor",
+    "text": "Subtract a multiple; keep every common divisor\ngcd : Z2 →N denotes the unique nonnegative greatest common divisor.\nFix a, b, q ∈Z. For every d ∈Z,\n(d | a ∧d | b)\n⇐⇒\n(d | (a −qb) ∧d | b).\nForward. If a = ds and b = dt with s, t ∈Z, then\na −qb = d(s −qt),\ns −qt ∈Z.\nBackward. If a −qb = du and b = dt with u, t ∈Z, then\na = (a −qb) + qb = d(u + qt),\nu + qt ∈Z.\nThe pairs have exactly the same common divisors. Therefore\ngcd(a, b) = gcd(a −qb, b) ."
+  },
+  {
+    "id": "s17-p15",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 15 of 28 · Euclid: an invariant and a decreasing quantity",
+    "text": "Euclid: an invariant and a decreasing quantity\ngcd : Z2 →N denotes the unique nonnegative greatest common divisor.\nTake absolute values and swap if needed, so a ≥b ≥0.\nIf b > 0, use the Division Theorem and replace the pair:\na = qb + r,\n0 ≤r < b\n(a, b) 7−→(b, r).\nWhat stays the same?\nThe common divisors. In particular,\ngcd(a, b) = gcd(b, r).\nWhat gets smaller?\nThe second input: 0 ≤r < b.\nNonnegative integers cannot decrease\nforever.\nWe reach (d, 0). Its nonnegative GCD is d, so the original pair also has GCD d."
+  },
+  {
+    "id": "s17-p16",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 16 of 28 · Run the algorithm: 1912 and 200",
+    "text": "Run the algorithm: 1912 and 200\ngcd : Z2 →N denotes the unique nonnegative greatest common divisor.\nDivision\nNext pair\n1\n1912 = 9 · 200 + 112\n(200, 112)\n2\n200 = 1 · 112 + 88\n(112, 88)\n3\n112 = 1 · 88 + 24\n(88, 24)\n4\n88 = 3 · 24 + 16\n(24, 16)\n5\n24 = 1 · 16 + 8\n(16, 8)\n6\n16 = 2 · 8 + 0\n(8, 0)\ngcd(1912, 200) = 8 : the last nonzero remainder."
+  },
+  {
+    "id": "s17-p17",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 17 of 28 · Extended Euclid: run the equations backward",
+    "text": "Extended Euclid: run the equations backward\ngcd : Z2 →N denotes the unique nonnegative greatest common divisor.\nWe found gcd(1912, 200) = 8. Can we write 8 using the two original inputs?\nFrom the divisions\n16 = 88 −3 · 24,\n24 = 112 −88.\n8 = 24 −16\n= 24 −(88 −3 · 24)\n= 4 · 24 −88\n= 4(112 −88) −88\n= 4 · 112 −5 · 88.\nReplace a remainder by its deﬁning equation. Equality is preserved."
+  },
+  {
+    "id": "s17-p18",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 18 of 28 · Back to the original inputs",
+    "text": "Back to the original inputs\ngcd : Z2 →N denotes the unique nonnegative greatest common divisor.\nContinue from 8 = 4 · 112 −5 · 88.\nThe earlier divisions\n88 = 200 −112,\n112 = 1912 −9 · 200.\n8 = 4 · 112 −5(200 −112)\n= 9 · 112 −5 · 200\n= 9(1912 −9 · 200) −5 · 200\n= 9 · 1912 −86 · 200.\n8 = 9(1912) −86(200)"
+  },
+  {
+    "id": "s17-p19",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 19 of 28 · A short certiﬁcate of the answer",
+    "text": "A short certiﬁcate of the answer\ngcd : Z2 →N denotes the unique nonnegative greatest common divisor.\nCan you verify that the GCD is 8 without rerunning Euclid?\nCheck 1: it is a common divisor.\n1912 = 8 · 239,\n200 = 8 · 25.\nCheck 2: every common divisor divides it.\nAny e ∈Z dividing both inputs also divides the integer\n9(1912) −86(200) = 8.\nIn general: integer linear combinations of the original inputs are preserved under\neach remainder subtraction. Thus extended Euclid produces s, t ∈Z with\ngcd(a, b) = sa + tb\n(a, b ∈Z)."
+  },
+  {
+    "id": "s17-p20",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 20 of 28 · A robot with enormous steps",
+    "text": "A robot with enormous steps\nA robot starts at 0 on the integer number line.\nEach move is exactly 1912 units or 200 units, in either direction.\n+1912\n−1912\n+200\n−200\nWith a neighbor\nCan it reach 8?\nCan it reach 1?\nExactly which integers can it reach?"
+  },
+  {
+    "id": "s17-p21",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 21 of 28 · Reachable positions: both directions of the proof",
+    "text": "Reachable positions: both directions of the proof\nAllowed moves: ±1912 and ±200, starting at 0.\nOnly multiples of 8 are reachable.\nBoth step lengths are divisible by 8, so every sum of legal moves is too.\nEvery multiple of 8 is reachable.\n9(1912) −86(200) = 8.\nTake nine 1912-steps to the right and eighty-six 200-steps to the left.\nRepeat that route, or reverse every step; zero repetitions reaches 0.\nReachable positions = 8Z = {8k : k ∈Z}."
+  },
+  {
+    "id": "s17-p22",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 22 of 28 · The robot partitions the integers into eight classes",
+    "text": "The robot partitions the integers into eight classes\nDeﬁne a relation R ⊆Z × Z by\nxRy\n⇐⇒\nthe robot can travel from x to y.\nOur reachability proof gives\nxRy\n⇐⇒\n8 | (y −x).\nIt is an equivalence relation: stay put, reverse a route, and join two routes. Its\nclasses are\nCr = {8k + r : k ∈Z},\nr = 0, 1, . . . , 7.\nEvery integer has exactly one remainder r ∈{0, . . . , 7} upon division by 8, so these\nare exactly eight classes."
+  },
+  {
+    "id": "s17-p23",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 23 of 28 · Reference: the full Fibonacci matrix induction",
+    "text": "Reference: the full Fibonacci matrix induction\nF : N →N: F0 = 0, F1 = 1, Fk+2 = Fk+1 + Fk for k ∈N.\nM =\n \n1\n1\n1\n0\n!\n,\nclaim (n ≥1) :\nMn =\n \nFn+1\nFn\nFn\nFn−1\n!\n.\nBase n = 1. F2 = F1 = 1 and F0 = 0, so the formula gives M.\nStep. Fix n ≥1 and assume the displayed formula. Then\nMn+1 =\n \nFn+1\nFn\nFn\nFn−1\n! \n1\n1\n1\n0\n!\n=\n \nFn+1 + Fn\nFn+1\nFn + Fn−1\nFn\n!\n=\n \nFn+2\nFn+1\nFn+1\nFn\n!\n.\nThis is the formula for n + 1. Induction completes the proof."
+  },
+  {
+    "id": "s17-p24",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 24 of 28 · Reference: all four entries of the matrix product",
+    "text": "Reference: all four entries of the matrix product\nF : N →N: F0 = 0, F1 = 1, Fk+2 = Fk+1 + Fk for k ∈N.\nLet M =\n \n1\n1\n1\n0\n!\nand take integers a, b ≥1.\n \nFa+b+1\nFa+b\nFa+b\nFa+b−1\n!\n= Ma+b = MaMb.\nMultiplying gives\n\nFa+1Fb+1 + FaFb\nFa+1Fb + FaFb−1\nFaFb+1 + Fa−1Fb\nFaFb + Fa−1Fb−1\n\n.\nCompare corresponding entries. All indices are nonnegative because a, b ≥1."
+  },
+  {
+    "id": "s17-p25",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 25 of 28 · Reference: doubling and the numerical jump",
+    "text": "Reference: doubling and the numerical jump\nF : N →N: F0 = 0, F1 = 1, Fk+2 = Fk+1 + Fk for k ∈N.\nLet M =\n \n1\n1\n1\n0\n!\n. For n ≥1, use M2n = (Mn)2.\nF2n = Fn(Fn+1 + Fn−1),\nF2n+1 = F 2\nn+1 + F 2\nn .\nSince Fn−1 = Fn+1 −Fn, we obtain\nF2n = Fn(2Fn+1 −Fn) ,\nF2n+1 = F 2\nn+1 + F 2\nn .\nFrom F10 = 55 and F11 = 89, this gives F20 = 6765 and F21 = 10946.\nTwo neighboring values let us jump ahead without computing the\nintervening terms."
+  },
+  {
+    "id": "s17-p26",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 26 of 28 · Backup challenge: do not expand these numbers",
+    "text": "Backup challenge: do not expand these numbers\ngcd : Z2 →N denotes the unique nonnegative greatest common divisor.\nAn enormous GCD\ngcd\n\u0012\n22026 −1, 21000 −1\n\u0013\n= ?\nCan subtracting a multiple simplify the exponents?\nTry subtracting 2m−n(2n −1) from 2m −1, where m ≥n ≥1."
+  },
+  {
+    "id": "s17-p27",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 27 of 28 · Backup: Euclid acts on the exponents",
+    "text": "Backup: Euclid acts on the exponents\ngcd : Z2 →N denotes the unique nonnegative greatest common divisor.\nFor integers m ≥n ≥1,\n(2m −1) −2m−n(2n −1) = 2m−n −1.\nHence\ngcd(2m −1, 2n −1) = gcd(2m−n −1, 2n −1).\nRun repeated-subtraction Euclid on the exponents. Their sum decreases, and the\npair ends at (d, 0) with d = gcd(m, n).\nThe preserved GCD is now gcd(2d −1, 0) = 2d −1.\nTherefore, for all positive integers m, n,\ngcd(2m −1, 2n −1) = 2gcd(m,n) −1 ."
+  },
+  {
+    "id": "s17-p28",
+    "title": "Class 17: Order, Divisibility, and Euclid · 21-128/15-151 lecture slides",
+    "section": "Class 17 · slide 28 of 28 · Backup: the enormous answer is small",
+    "text": "Backup: the enormous answer is small\ngcd : Z2 →N denotes the unique nonnegative greatest common divisor.\nNow calculate only with the exponents:\n2026 = 2 · 1000 + 26,\n1000 = 38 · 26 + 12,\n26 = 2 · 12 + 2,\n12 = 6 · 2.\nTherefore gcd(2026, 1000) = 2, and\ngcd(22026 −1, 21000 −1) = 22 −1 = 3."
+  },
+  {
+    "id": "s18-p1",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 1 of 15 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\n/\nClass 18\nEuclid and Bézout\nBack-substitution turns a computation into a proof\nBill Kuszmaul and John Mackey\nMonday, October 5, 2026\na = qb + r\n=⇒\nd = sa + tb"
+  },
+  {
+    "id": "s18-p3",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 3 of 15 · Where Friday stopped",
+    "text": "Where Friday stopped\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nWe computed\ngcd(1912, 200) = 8.\nWe have not yet written 8 as an integer linear combination of the inputs.\nToday we will justify both parts\nWhy does Euclid preserve the answer?\nHow can its equations produce integers s, t with\n8 = 1912s + 200t ?\nA GCD divides both inputs, and every common divisor divides it."
+  },
+  {
+    "id": "s18-p4",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 4 of 15 · Why subtracting a multiple is safe",
+    "text": "Why subtracting a multiple is safe\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nFix a, b, q ∈Z. For every e ∈Z, we claim\n(e | a ∧e | b)\n⇐⇒\n(e | (a −qb) ∧e | b).\nProve both directions. In the reverse direction, recover a.\nForward. Write a = eu and b = ev, where u, v ∈Z. Then\na −qb = e(u −qv),\nu −qv ∈Z.\nBackward. Write a −qb = ew and b = ev, where w, v ∈Z. Then\na = (a −qb) + qb = e(w + qv).\nExactly the same common divisors; exactly the same GCD."
+  },
+  {
+    "id": "s18-p5",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 5 of 15 · Why the algorithm stops with the right answer",
+    "text": "Why the algorithm stops with the right answer\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nTake absolute values and swap if necessary, so a ≥b ≥0.\nIf b > 0, divide and pass to the next pair:\na = qb + r,\n0 ≤r < b,\n(a, b) 7−→(b, r).\nWhat stays the same?\nThe common divisors:\ngcd(a, b) = gcd(b, r).\nWhat gets smaller?\nThe second input decreases: 0 ≤r < b.\nNonnegative integers cannot strictly\ndecrease forever.\nWe reach (d, 0). Since gcd(d, 0) = d, the original GCD is d."
+  },
+  {
+    "id": "s18-p6",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 6 of 15 · Keep the divisions; work backward",
+    "text": "Keep the divisions; work backward\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nFriday’s computation of gcd(1912, 200) gave:\n1912 = 9 · 200 + 112,\n200 = 112 + 88,\n112 = 88 + 24,\n88 = 3 · 24 + 16,\n24 = 16 + 8,\n16 = 2 · 8 + 0.\nStart at 8 = 24 −16. Which recorded equation removes 16?"
+  },
+  {
+    "id": "s18-p7",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 7 of 15 · Back-substitution: eliminate the small remainders",
+    "text": "Back-substitution: eliminate the small remainders\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nEquations to use\n16 = 88 −3 · 24,\n24 = 112 −88.\nNow remove 24. Write the\nnext line before the reveal.\n8 = 24 −16\n= 24 −(88 −3 · 24)\n= 4 · 24 −88\n= 4(112 −88) −88\n= 4 · 112 −5 · 88.\nReplace a remainder using its deﬁning equation; then collect terms."
+  },
+  {
+    "id": "s18-p8",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 8 of 15 · Back-substitution: return to the original inputs",
+    "text": "Back-substitution: return to the original inputs\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nWe have 8 = 4 · 112 −5 · 88.\nEarlier equations\n88 = 200 −112,\n112 = 1912 −9 · 200.\n8 = 4 · 112 −5(200 −112)\n= 9 · 112 −5 · 200\n= 9(1912 −9 · 200) −5 · 200\n= 9 · 1912 −86 · 200.\n8 = 9(1912) −86(200)"
+  },
+  {
+    "id": "s18-p9",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 9 of 15 · The identity is a certiﬁcate",
+    "text": "The identity is a certiﬁcate\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\n8 = 9(1912) −86(200).\nWhat else must we check to certify that the GCD is 8?\nIt divides both inputs:\n1912 = 8 · 239,\n200 = 8 · 25.\nEvery common divisor divides it:\nIf e | 1912 and e | 200, then\ne | 9(1912) −86(200) = 8.\nBoth GCD conditions hold, so gcd(1912, 200) = 8."
+  },
+  {
+    "id": "s18-p10",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 10 of 15 · Your turn: a shorter back-substitution",
+    "text": "Your turn: a shorter back-substitution\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nFind gcd(216, 32) and integers s, t such that\n216s + 32t = gcd(216, 32).\nWork with a neighbor. Record the divisions, then start at the last nonzero remainder.\n216 = 6 · 32 + 24,\n32 = 24 + 8,\n24 = 3 · 8.\n8 = 32 −24 = 32 −(216 −6 · 32) = −216 + 7 · 32 .\nThus gcd(216, 32) = 8, with (s, t) = (−1, 7)."
+  },
+  {
+    "id": "s18-p11",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 11 of 15 · Which right-hand sides are possible?",
+    "text": "Which right-hand sides are possible?\nKeep the identity 8 = −216 + 7 · 32 in view.\nYour turn\nFind integers x, y such that 216x + 32y = −24.\nMultiply the identity by −3:\n−24 = 3 · 216 −21 · 32.\nYour turn\nCan 216x + 32y = 4 hold for integers x, y?\nNo: 8 divides every such integer combination, but 8 ∤4.\nWe can produce every multiple of 8, and no other integer."
+  },
+  {
+    "id": "s18-p12",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 12 of 15 · Why back-substitution always gives a combination",
+    "text": "Why back-substitution always gives a combination\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nEach original input is an integer combination of a, b:\na = 1a + 0b,\nb = 0a + 1b.\nSuppose two current entries have the forms\nu = s1a + t1b,\nv = s2a + t2b,\nwith all four coeﬃcients in Z. For an integer quotient q,\nu −qv = (s1 −qs2)a + (t1 −qt2)b.\nThus every remainder, including the ﬁnal GCD, has this form:\n∃s, t ∈Z :\nas + bt = gcd(a, b).\nSigns and swaps preserve combinations. If a = b = 0, use s = t = 0."
+  },
+  {
+    "id": "s18-p13",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 13 of 15 · Bézout’s lemma: when does an integer solution exist?",
+    "text": "Bézout’s lemma: when does an integer solution exist?\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nFor all a, b, c ∈Z,\n∃(x, y) ∈Z2 : ax + by = c\n⇐⇒\ngcd(a, b) | c.\nFix a, b, c ∈Z, and write d = gcd(a, b).\nNecessity. Suppose ax + by = c for integers x, y. Since d | a and d | b, we have\nd | ax + by = c.\nA common divisor is an obstruction: it must divide the target."
+  },
+  {
+    "id": "s18-p14",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 14 of 15 · Bézout’s lemma: construct a solution",
+    "text": "Bézout’s lemma: construct a solution\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nFix a, b, c ∈Z, let d = gcd(a, b), and suppose d | c.\nChoose k ∈Z such that c = kd.\nExtended Euclid supplies s, t ∈Z with as + bt = d.\nDeﬁne x = ks and y = kt. Both are integers, and\nax + by = a(ks) + b(kt) = k(as + bt) = kd = c.\nBoth directions are proved. Therefore\n{ax + by : x, y ∈Z} = {kd : k ∈Z},\nd = gcd(a, b).\nA GCD combination gives every attainable target by scaling."
+  },
+  {
+    "id": "s18-p15",
+    "title": "Class 18: Euclid and Bézout · 21-128/15-151 lecture slides",
+    "section": "Class 18 · slide 15 of 15 · Reference: the zero case needs no division",
+    "text": "Reference: the zero case needs no division\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nEvery integer divides 0, including 0 itself.\nUnder the divisibility-based deﬁnition, gcd(0, 0) = 0: 0 divides both inputs, and every\ncommon divisor divides 0.\nThe equation 0x + 0y = c is solvable exactly when c = 0.\nAlso 0 | c exactly when c = 0. Hence Bézout’s criterion covers this case.\nFor the GCD identity, use s = t = 0. No division by the GCD is needed."
+  },
+  {
+    "id": "s19-p1",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 1 of 17 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\n/\nClass 19\nAll Integer Solutions\nCoprime cancellation and the complete family\nBill Kuszmaul and John Mackey\nWednesday, October 7, 2026\nax + by = c\n(x, y) ∈Z2"
+  },
+  {
+    "id": "s19-p3",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 3 of 17 · What does Monday’s identity certify?",
+    "text": "What does Monday’s identity certify?\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\n8 = −216 + 7 · 32.\nYour turn\nDoes this identity alone prove that the GCD is 8? What else must be checked?\nEvery common divisor of 216 and 32 divides the right side, hence divides 8.\nWe also check\n216 = 27 · 8,\n32 = 4 · 8.\nTogether these establish the deﬁning GCD properties."
+  },
+  {
+    "id": "s19-p4",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 4 of 17 · When can we cancel a factor in divisibility?",
+    "text": "When can we cancel a factor in divisibility?\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nDoes a | bc always imply a | c?\n6 | 3 · 2,\nbut\n6 ∤2.\nCoprime cancellation — Proposition 7.1.32\nFor all a, b, c ∈Z,\ngcd(a, b) = 1 ∧a | bc\n=⇒\na | c.\nWhat equation does Bézout give when two integers are coprime?"
+  },
+  {
+    "id": "s19-p5",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 5 of 17 · Use a combination equal to one",
+    "text": "Use a combination equal to one\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nFix a, b, c ∈Z. Assume gcd(a, b) = 1 and a | bc.\nBézout gives s, t ∈Z such that\nas + bt = 1.\nMultiply by c:\nc = acs + bct = a(cs) + (bc)t.\nThe ﬁrst term is divisible by a. The second is too, because a | bc.\nTherefore a | c.\nCoprimality gives a combination equal to 1. Multiply it by the quantity you\nneed to control."
+  },
+  {
+    "id": "s19-p6",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 6 of 17 · Normalize the coeﬃcients, not the unknowns",
+    "text": "Normalize the coeﬃcients, not the unknowns\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nFor the main proof, ﬁx a, b ∈Z>0 and set\nd = gcd(a, b),\nA = a\nd ,\nB = b\nd .\nThen d > 0 and A, B are positive integers.\nBézout gives s, t ∈Z with as + bt = d. Divide by d:\nAs + Bt = 1.\nEvery common divisor of A, B divides 1, and 1 divides both. Thus\ngcd(A, B) = 1."
+  },
+  {
+    "id": "s19-p7",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 7 of 17 · One solution generates the complete family",
+    "text": "One solution generates the complete family\na, b ∈Z>0, d = gcd(a, b), A = a/d, B = b/d; gcd : Z2 →N.\nFix c ∈Z and a known solution (x0, y0) ∈Z2 of ax0 + by0 = c.\nAll-solutions theorem\nFor every (x, y) ∈Z2,\nax + by = c\n⇐⇒\n∃k ∈Z : (x, y) = (x0 −Bk, y0 + Ak).\nThere are two diﬀerent jobs:\nVerify that every displayed pair works.\nProve that no other solutions are missing."
+  },
+  {
+    "id": "s19-p8",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 8 of 17 · First direction: every displayed pair works",
+    "text": "First direction: every displayed pair works\na, b ∈Z>0, d = gcd(a, b), A = a/d, B = b/d; gcd : Z2 →N.\nAssume ax0 + by0 = c. Fix an arbitrary k ∈Z and deﬁne\nx = x0 −Bk,\ny = y0 + Ak.\nBoth x and y are integers.\nax + by = a(x0 −Bk) + b(y0 + Ak)\n= (ax0 + by0) + k(−aB + bA)\n= c,\nsince aB = bA = ab/d.\nWe have a family of solutions. Completeness still needs proof."
+  },
+  {
+    "id": "s19-p9",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 9 of 17 · Completeness: compare two solutions",
+    "text": "Completeness: compare two solutions\na, b ∈Z>0, d = gcd(a, b), A = a/d, B = b/d; gcd : Z2 →N.\nSuppose (x, y) ∈Z2 is any solution. Since ax + by = ax0 + by0 = c,\na(x0 −x) = b(y −y0),\nA(x0 −x) = B(y −y0).\nHence A | B(y −y0). Because gcd(A, B) = 1, coprime cancellation gives\nA | y −y0.\nThus there is an integer k with\ny −y0 = Ak,\nso\ny = y0 + Ak."
+  },
+  {
+    "id": "s19-p10",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 10 of 17 · The same parameter forces the other coordinate",
+    "text": "The same parameter forces the other coordinate\na, b ∈Z>0, d = gcd(a, b), A = a/d, B = b/d; gcd : Z2 →N.\nWe have A(x0 −x) = B(y −y0) and y −y0 = Ak for some k ∈Z.\nSubstitute:\nA(x0 −x) = BAk.\nSince A > 0, we may cancel A:\nx0 −x = Bk,\nhence\nx = x0 −Bk.\nTherefore every solution belongs to the family\n(x, y) =\n \nx0 −b\nd k, y0 + a\nd k\n!\n,\nk ∈Z.\nBoth directions are proved: the formula gives all integer solutions."
+  },
+  {
+    "id": "s19-p11",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 11 of 17 · Apply the theorem: exactly which pairs work?",
+    "text": "Apply the theorem: exactly which pairs work?\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nFor 216x + 32y = 8, we know d = 8 and (x0, y0) = (−1, 7).\nFind the complete family. Why divide the coeﬃcient increments by 8?\n(x, y) = (−1 −4k, 7 + 27k),\nk ∈Z.\nk\nx\ny\n−1\n3\n−20\n0\n−1\n7\n1\n−5\n34\nUsing increments (−32, 216) would give only every\neighth pair in this family.\nIt would miss solutions such as (3, −20)."
+  },
+  {
+    "id": "s19-p12",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 12 of 17 · Optional: prime and irreducible",
+    "text": "Optional: prime and irreducible\nIn Z, a unit has an integer multiplicative inverse. The units are 1, −1.\nFix a nonzero nonunit p ∈Z, so |p| ≥2.\nIrreducible\nFor all a, b ∈Z,\np = ab\n=⇒\na = ±1 or b = ±1.\nIt has no factorization into two nonunits.\nPrime\nFor all a, b ∈Z,\np | ab\n=⇒\np | a or p | b.\nDividing a product forces it to divide a\nfactor.\nTheorem to prove in Z:\np is prime\n⇐⇒\np is irreducible."
+  },
+  {
+    "id": "s19-p13",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 13 of 17 · Optional: prime implies irreducible",
+    "text": "Optional: prime implies irreducible\nLet p ∈Z be prime, and suppose p = ab with a, b ∈Z.\nSince p | ab, primality gives p | a or p | b.\nIf p | a: write a = pk, where k ∈Z. Then\np = pkb.\nBecause p̸ = 0, cancel p: 1 = kb. Thus b is a unit, so b = ±1.\nIf p | b: the same argument gives a = ±1.\nEvery factorization of p has a unit factor. Hence p is irreducible."
+  },
+  {
+    "id": "s19-p14",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 14 of 17 · Optional: the divisors of an irreducible",
+    "text": "Optional: the divisors of an irreducible\nLet p ∈Z be irreducible. Suppose e | p, so p = ek for an integer k.\nIrreducibility says that e or k is a unit.\ne = ±1\n=⇒\ne ∈{1, −1},\nk = ±1\n=⇒\ne ∈{p, −p}.\nThus every divisor of p lies in {1, −1, p, −p}.\nIf p ∤a, what common divisors can p and a have?"
+  },
+  {
+    "id": "s19-p15",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 15 of 17 · Optional: irreducible implies prime",
+    "text": "Optional: irreducible implies prime\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nLet p ∈Z be irreducible. Fix a, b ∈Z and suppose p | ab.\nIf p | a, the desired conclusion already holds.\nOtherwise, p ∤a. Every divisor of p is one of ±1, ±p. Neither p nor −p divides a, so\ngcd(p, a) = 1.\nCoprime cancellation now applies:\ngcd(p, a) = 1\nand\np | ab\n=⇒\np | b.\nThus p is prime.\nIn Z :\np is prime\n⇐⇒\np is irreducible."
+  },
+  {
+    "id": "s19-p16",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 16 of 17 · Reference: signed coeﬃcients and the general theorem",
+    "text": "Reference: signed coeﬃcients and the general theorem\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nLet a, b, c ∈Z, with (a, b)̸ = (0, 0), and put d = gcd(a, b) > 0. Suppose\nax0 + by0 = c for some (x0, y0) ∈Z2.\nThen all integer solutions are exactly\n(x, y) =\n \nx0 −b\nd k, y0 + a\nd k\n!\n,\nk ∈Z.\nIf a̸ = 0, the main proof works with A = a/d̸ = 0 and B = b/d: As + Bt = 1 still\nproves gcd(A, B) = 1; cancellation of A is legal.\nThis includes b = 0. When a = 0, use the direct argument on the next page."
+  },
+  {
+    "id": "s19-p17",
+    "title": "Class 19: All Integer Solutions · 21-128/15-151 lecture slides",
+    "section": "Class 19 · slide 17 of 17 · Reference: one or both coeﬃcients are zero",
+    "text": "Reference: one or both coeﬃcients are zero\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nIf a = 0 and b̸ = 0: by = c is solvable exactly when b | c. Then y = c/b and x is\nany integer.\nHere d = |b| and b/d = ±1, so the general formula\n(x, y) = (x0 −(b/d)k, y0)\nindeed gives every integer x.\nIf b = 0 and a̸ = 0: solutions exist exactly when a | c; then x = c/a and y is\narbitrary.\nIf a = b = 0: every pair in Z2 works when c = 0; no pair works when c̸ = 0."
+  },
+  {
+    "id": "s20-p1",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 1 of 18 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\n/\nClass 20\nWhy Factorization Is Unique\nPrime, irreducible, and a proof by induction\nBill Kuszmaul and John Mackey\nFriday, October 9, 2026\nN = p1p2 · · · pr"
+  },
+  {
+    "id": "s20-p3",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 3 of 18 · Existence is not uniqueness",
+    "text": "Existence is not uniqueness\nDiﬀerent ﬁrst splits of 60 lead to\n60 = 6 · 10 = (2 · 3)(2 · 5),\n60 = 4 · 15 = (2 · 2)(3 · 5).\nBoth end with 2, 2, 3, 5, counting repetitions.\nThe question to prove\nWhy must every complete factorization of the same positive integer have the same\npositive prime factors, up to order?"
+  },
+  {
+    "id": "s20-p4",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 4 of 18 · Prime and irreducible: two diﬀerent deﬁnitions",
+    "text": "Prime and irreducible: two diﬀerent deﬁnitions\nWe work in Z. Its units are 1 and −1. Fix a nonzero nonunit p ∈Z, so |p| ≥2.\nIrreducible\nFor all a, b ∈Z,\np = ab\n=⇒\na = ±1 or b = ±1.\nIt has no factorization into two nonunits.\nPrime\nFor all a, b ∈Z,\np | ab\n=⇒\np | a or p | b.\nDividing a product forces it to divide a\nfactor.\nWe will prove that these deﬁnitions agree in Z."
+  },
+  {
+    "id": "s20-p5",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 5 of 18 · Prime implies irreducible in the integers",
+    "text": "Prime implies irreducible in the integers\nLet p ∈Z be prime, and suppose p = ab with a, b ∈Z.\nSince p | ab, primality gives p | a or p | b.\nIf p | a: write a = pk, where k ∈Z. Then\np = pkb.\nBecause p̸ = 0, cancel p: 1 = kb. Thus b is a unit, so b = ±1.\nIf p | b: the same argument gives a = ±1.\nEvery factorization of p has a unit factor. Hence p is irreducible."
+  },
+  {
+    "id": "s20-p6",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 6 of 18 · Irreducible integers have only four possible divisors",
+    "text": "Irreducible integers have only four possible divisors\nLet p ∈Z be irreducible. Suppose e | p, so p = ek for an integer k.\nIrreducibility says that e or k is a unit.\ne = ±1\n=⇒\ne ∈{1, −1},\nk = ±1\n=⇒\ne ∈{p, −p}.\nThus every divisor of p lies in {1, −1, p, −p}.\nIf p ∤a, what common divisors can p and a have?"
+  },
+  {
+    "id": "s20-p7",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 7 of 18 · Irreducible implies prime: use coprime cancellation",
+    "text": "Irreducible implies prime: use coprime cancellation\ngcd : Z2 →N denotes the nonnegative greatest common divisor.\nLet p ∈Z be irreducible. Fix a, b ∈Z and suppose p | ab.\nIf p | a, the desired conclusion already holds.\nOtherwise, p ∤a. Every divisor of p is one of ±1, ±p. Neither p nor −p divides a, so\ngcd(p, a) = 1.\nCoprime cancellation now applies:\ngcd(p, a) = 1\nand\np | ab\n=⇒\np | b.\nThus p is prime. In Z, prime and irreducible are equivalent."
+  },
+  {
+    "id": "s20-p8",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 8 of 18 · Recall the existence argument",
+    "text": "Recall the existence argument\nEvery integer N ≥2 is a ﬁnite product of positive irreducibles, and hence of positive\nprimes.\nStrong induction on N. The base N = 2 is irreducible.\nFix N > 2 and assume the statement for all integers m with 2 ≤m < N.\nIf N is irreducible, it is already a one-factor product.\nOtherwise N = ab with positive integers 2 ≤a, b < N. The induction hypothesis\nfactors both a and b; combine their factors.\nExistence is established. We still have to prove uniqueness."
+  },
+  {
+    "id": "s20-p9",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 9 of 18 · A prime divisor must occur in one factor",
+    "text": "A prime divisor must occur in one factor\nFix a prime p ∈Z. For every integer k ≥1 and every m1, . . . , mk ∈Z,\np | m1m2 · · · mk\n=⇒\n∃j ∈{1, . . . , k} : p | mj.\nLet P(k) be this assertion for every list of k integers.\nBase k = 1. If p | m1, take j = 1.\nYour turn\nFor k + 1 factors, how can we use the two-factor deﬁnition of prime?"
+  },
+  {
+    "id": "s20-p10",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 10 of 18 · Group the product into two factors",
+    "text": "Group the product into two factors\nAssume P(k) for a ﬁxed k ≥1, and suppose\np | m1m2 · · · mk+1.\nSince p is prime,\np | (m1 · · · mk)\n|\n{z\n}\none integer\nmk+1\n=⇒\np | m1 · · · mk or p | mk+1.\nIf p | mk+1, choose j = k + 1.\nOtherwise p | m1 · · · mk; the induction hypothesis gives an index j ≤k with p | mj.\nThis proves P(k + 1). By induction, the lemma holds for every k ≥1."
+  },
+  {
+    "id": "s20-p11",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 11 of 18 · Uniqueness: state the induction claim precisely",
+    "text": "Uniqueness: state the induction claim precisely\nFor each integer N ≥2, let U(N) assert:\nAt most one factorization, up to order\nAny two ﬁnite factorizations of N into positive primes contain the same factors with\nthe same multiplicities.\nBase N = 2. Each factor is at least 2; two factors would have product at least 4.\nThe only factorization is the single factor 2.\nStep. Fix N > 2 and assume U(m) for every integer 2 ≤m < N.\nSuppose\nN = p1 · · · pr = q1 · · · qs,\nr, s ≥1,\nwhere all the displayed factors are positive primes."
+  },
+  {
+    "id": "s20-p12",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 12 of 18 · Match one prime factor",
+    "text": "Match one prime factor\nSuppose N = p1 · · · pr = q1 · · · qs.\nWhy must the prime p1 appear among q1, . . . , qs?\nWe have p1 | q1 · · · qs. The ﬁnite-product lemma gives p1 | qj for some j.\nSince qj is irreducible, its only positive divisors are 1 and qj. But p1 ≥2, so\np1 = qj.\nReorder the right-hand factors so that q1 = p1. Then\np1 p2 · · · pr = p1 q2 · · · qs."
+  },
+  {
+    "id": "s20-p13",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 13 of 18 · Cancel and ﬁnd the smaller integer",
+    "text": "Cancel and ﬁnd the smaller integer\nSince p1 > 0, cancel the matching prime:\nN\np1\n= p2 · · · pr = q2 · · · qs.\nAn empty product here means 1. Put m = N/p1. Since p1 ≥2,\n1 ≤m < N.\nIf m = 1: neither remaining product can contain a factor at least 2. Both are empty,\nso r = s = 1.\nIf m ≥2: then 2 ≤m < N, exactly the range of the induction hypothesis."
+  },
+  {
+    "id": "s20-p14",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 14 of 18 · Finish the induction: every factor is forced",
+    "text": "Finish the induction: every factor is forced\nIn the case m = N/p1 ≥2, we have two prime factorizations of the smaller integer:\nm = p2 · · · pr = q2 · · · qs.\nBy U(m), these remaining lists agree up to order, including repetitions.\nPutting the common factor p1 back proves U(N). By strong induction, U(N) holds\nfor every N ≥2.\nUnique prime factorization in Z\nEvery integer N ≥2 has a factorization into positive primes, and that factorization is\nunique up to order.\nEquivalently, writing the factors in nondecreasing order makes the list unique."
+  },
+  {
+    "id": "s20-p15",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 15 of 18 · Modular arithmetic: three equivalent descriptions",
+    "text": "Modular arithmetic: three equivalent descriptions\nFor this introduction, ﬁx a positive modulus n ∈Z>0 and integers a, b ∈Z.\nWe write a ≡b (mod n) and say “a is congruent to b modulo n.”\na ≡b\n(mod n)\n⇐⇒\nn | (a −b)\n⇐⇒\n∃k ∈Z : a = b + nk.\nThe remainder interpretation\na and b leave the same remainder when divided by n.\nBy the Division Theorem, that common remainder lies in {0, 1, . . . , n −1}."
+  },
+  {
+    "id": "s20-p16",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 16 of 18 · Congruence: test the diﬀerence",
+    "text": "Congruence: test the diﬀerence\nWhich statements are true? Justify each answer by testing the diﬀerence.\n−24 ≡2 (mod 13)\nTrue: −24 −2 = −26 = 13(−2).\n13 ≡4 (mod 5)\nFalse: 13 −4 = 9, and 5 ∤9.\n−100 ≡5 (mod 7)\nTrue: −100 −5 = −105 = 7(−15).\n106 ≡1 (mod 9)\nTrue: 106 −1 = 9 · 111111.\nCongruent integers need not be equal; their diﬀerence is a multiple of the\nmodulus."
+  },
+  {
+    "id": "s20-p17",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 17 of 18 · Congruences respect arithmetic",
+    "text": "Congruences respect arithmetic\nFix n ∈Z>0 and a1, a2, b1, b2 ∈Z with\na1 ≡b1\n(mod n),\na2 ≡b2\n(mod n).\nWe may add, subtract, or multiply:\na1 ± a2 ≡b1 ± b2\n(mod n),\na1a2 ≡b1b2\n(mod n).\nProof. Choose s, t ∈Z with a1 −b1 = ns and a2 −b2 = nt.\n(a1 ± a2) −(b1 ± b2) = n(s ± t),\na1a2 −b1b2 = (a1 −b1)a2 + b1(a2 −b2)\n= n(sa2 + b1t).\nEach diﬀerence is an integer multiple of n, as required."
+  },
+  {
+    "id": "s20-p18",
+    "title": "Class 20: Why Factorization Is Unique · 21-128/15-151 lecture slides",
+    "section": "Class 20 · slide 18 of 18 · Reference: signs, units, and the empty product",
+    "text": "Reference: signs, units, and the empty product\nFor n ∈Z with |n| ≥2, factor |n| into positive primes. Then\nn = ε p1 · · · pr,\nε ∈{1, −1},\n2 ≤p1 ≤· · · ≤pr.\nThe sign of n determines ε, and the positive-prime list is unique.\nThe units 1, −1 have the empty prime product with the appropriate sign. Zero has\nno ﬁnite factorization into nonzero primes.\nUsing positive primes and a single sign removes the ambiguity from units."
+  },
+  {
+    "id": "s21-p1",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 1 of 15 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\n/\nClass 21\nModular Arithmetic\nCompute, prove, and solve\nBill Kuszmaul and John Mackey\nMonday, October 19, 2026\na ≡b (mod n)"
+  },
+  {
+    "id": "s21-p3",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 3 of 15 · What does congruent modulo n mean?",
+    "text": "What does congruent modulo n mean?\nFix a positive integer n and integers a, b.\nDeﬁnition\na ≡b\n(mod n)\n⇐⇒\nn | (a −b).\nEquivalently,\na = b + nk\nfor some k ∈Z.\nEquivalently, a and b have the same remainder upon division by n.\nThe modulus is part of the statement. Throughout the main lesson,\nn ∈Z>0."
+  },
+  {
+    "id": "s21-p4",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 4 of 15 · Quick checks: include the negative integers",
+    "text": "Quick checks: include the negative integers\nDecide whether each statement is true before revealing its answer.\n−24 ≡2\n(mod 13)\nTrue: −24 −2 = −26.\n13 ≡4\n(mod 5)\nFalse: 9 is not divisible by 5.\n−100 ≡5\n(mod 7)\nTrue: −105 = −15 · 7.\nUse the divisibility deﬁnition; do not rely on an informal idea of a “negative\nremainder.”"
+  },
+  {
+    "id": "s21-p5",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 5 of 15 · Congruence respects arithmetic",
+    "text": "Congruence respects arithmetic\nFix n ∈Z>0. Suppose\na1 ≡b1\n(mod n),\na2 ≡b2\n(mod n).\nThen\na1 + a2 ≡b1 + b2\n(mod n),\na1 −a2 ≡b1 −b2\n(mod n),\na1a2 ≡b1b2\n(mod n).\nYour turn\nThe ﬁrst two follow quickly from divisibility. How would you prove the product\nstatement without “dividing modulo n”?"
+  },
+  {
+    "id": "s21-p6",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 6 of 15 · Proof of the product rule",
+    "text": "Proof of the product rule\nBecause a1 ≡b1 (mod n) and a2 ≡b2 (mod n), choose r, s ∈Z with\na1 = b1 + nr,\na2 = b2 + ns.\nThen\na1a2 −b1b2 = (b1 + nr)(b2 + ns) −b1b2\n= n\n\u0010\nb1s + b2r + nrs\n\u0011\n.\nThe quantity in parentheses is an integer, so\nn | (a1a2 −b1b2).\nTherefore a1a2 ≡b1b2 (mod n)."
+  },
+  {
+    "id": "s21-p7",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 7 of 15 · Powers and repeated reduction",
+    "text": "Powers and repeated reduction\nIf a ≡b (mod n), then for every k ∈N,\nak ≡bk\n(mod n).\nThis follows by induction on k using the product rule.\nYour turn\nCompute 4720 (mod 10) without writing down 4720.\nSince 47 ≡7 (mod 10) and\n72 ≡9,\n74 ≡1\n(mod 10),\nwe obtain 4720 ≡(74)5 ≡1 (mod 10).\nReduce after every operation; enormous integers never need to appear."
+  },
+  {
+    "id": "s21-p8",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 8 of 15 · Casting out nines is a congruence proof",
+    "text": "Casting out nines is a congruence proof\nSince 10 ≡1 (mod 9), for every k ∈N,\n10k ≡1\n(mod 9).\nFor decimal digits d0, . . . , dm ∈{0, . . . , 9},\nm\nX\nk=0\ndk10k ≡\nm\nX\nk=0\ndk\n(mod 9).\nYour turn\nFind the remainder of 5,204,235 · 42,193 upon division by 9.\nThe digit sums are 21 ≡3 and 19 ≡1 modulo 9. Hence\n5,204,235 · 42,193 ≡3 · 1 ≡3\n(mod 9)."
+  },
+  {
+    "id": "s21-p9",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 9 of 15 · Cancellation can fail",
+    "text": "Cancellation can fail\nEquality allows cancellation of a nonzero factor. Congruence needs more care.\n2 · 1 ≡2 · 4\n(mod 6),\nbut\n1̸ ≡4\n(mod 6).\nThe problem is that 2 has no multiplicative inverse modulo 6.\nMultiplicative inverse\nAn integer u is an inverse of a modulo n if\nau ≡1\n(mod n).\nExactly when does an inverse exist?"
+  },
+  {
+    "id": "s21-p10",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 10 of 15 · Inverse criterion: Bézout returns",
+    "text": "Inverse criterion: Bézout returns\nFor a ∈Z and n ∈Z>0,\na has an inverse modulo n\n⇐⇒\ngcd(a, n) = 1.\nIf an inverse exists, choose u ∈Z with au ≡1 (mod n). Then\nau + nv = 1\nfor some v ∈Z, so every common divisor of a, n divides 1. If gcd(a, n) = 1, Bézout\ngives u, v ∈Z with\nau + nv = 1.\nReducing modulo n gives au ≡1 (mod n).\nAn inverse is a Bézout coeﬃcient."
+  },
+  {
+    "id": "s21-p11",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 11 of 15 · Solve by multiplying by an inverse",
+    "text": "Solve by multiplying by an inverse\nSolve\n13x ≡4\n(mod 95).\nExtended Euclid gives\n1 = 22 · 13 −3 · 95,\nso 22 is an inverse of 13 modulo 95. Multiplying by 22 gives\nx ≡22 · 4 ≡88\n(mod 95).\nComplete answer\nx = 88 + 95k\n(k ∈Z).\nCheck: 13 · 88 = 12 · 95 + 4."
+  },
+  {
+    "id": "s21-p12",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 12 of 15 · When is a linear congruence solvable?",
+    "text": "When is a linear congruence solvable?\nFor a, b ∈Z and n ∈Z>0,\nax ≡b\n(mod n)\n⇐⇒\nn | (ax −b).\nEquivalently, there is an integer y such that\nax −ny = b.\nBézout’s solvability criterion therefore gives\nax ≡b\n(mod n) is solvable\n⇐⇒\ngcd(a, n) | b.\nA linear congruence is a linear Diophantine equation in disguise."
+  },
+  {
+    "id": "s21-p13",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 13 of 15 · Once one solution is known, ﬁnd all of them",
+    "text": "Once one solution is known, ﬁnd all of them\nLet d = gcd(a, n), and suppose ax0 ≡b (mod n). If x is any other solution, then\nn | a(x −x0).\nWrite a = dA and n = dN, so gcd(A, N) = 1. Then\nN | A(x −x0).\nCoprime cancellation gives N | (x −x0).\nConversely, if x ≡x0 (mod N), then n | a(x −x0). Thus\nx ≡x0\n(mod n/d)."
+  },
+  {
+    "id": "s21-p14",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 14 of 15 · Example with more than one solution modulo n",
+    "text": "Example with more than one solution modulo n\nSolve\n34x ≡4\n(mod 60).\nHere d = gcd(34, 60) = 2, and 2 | 4, so solutions exist. Divide by 2:\n17x ≡2\n(mod 30).\nSince 17 · 23 ≡1 (mod 30),\nx ≡46 ≡16\n(mod 30).\nAll integer solutions\nx = 16 + 30k\n(k ∈Z).\nModulo 60, these are the two residue classes 16 and 46."
+  },
+  {
+    "id": "s21-p15",
+    "title": "Class 21: Modular Arithmetic · 21-128/15-151 lecture slides",
+    "section": "Class 21 · slide 15 of 15 · Backup: the alternating-sum test for divisibility by 11",
+    "text": "Backup: the alternating-sum test for divisibility by 11\nSince 10 ≡−1 (mod 11),\n10k ≡(−1)k\n(mod 11).\nThus a decimal integer dmdm−1 · · · d0 is congruent modulo 11 to\nd0 −d1 + d2 −· · · + (−1)mdm.\nFor example,\n42,193 ≡3 −9 + 1 −2 + 4 = −3̸ ≡0\n(mod 11).\nSo 42,193 is not divisible by 11."
+  },
+  {
+    "id": "s22-p1",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 1 of 90 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\n/\nClass 22\nFermat’s Little Theorem\nA permutation proof and its limits\nBill Kuszmaul and John Mackey\nWednesday, October 21, 2026\nap−1 ≡1 (mod p)"
+  },
+  {
+    "id": "s22-p11",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 11 of 90 · Retrieval: an inverse is a Bézout coeﬃcient",
+    "text": "Retrieval: an inverse is a Bézout coeﬃcient\nFor a ∈Z and n ∈Z>0,\na is invertible modulo n\n⇐⇒\ngcd(a, n) = 1.\nYour turn\nFind the inverse of 7 modulo 26.\nSince\n1 = 15 · 7 −4 · 26,\nwe have 7−1 ≡15 (mod 26).\nConsequently, if 7x ≡b (mod 26), then x ≡15b (mod 26)."
+  },
+  {
+    "id": "s22-p17",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 17 of 90 · When the coeﬃcient is not invertible",
+    "text": "When the coeﬃcient is not invertible\nFor d = gcd(a, n),\nax ≡b\n(mod n) is solvable\n⇐⇒\nd | b.\nExample. Solve 34x ≡4 (mod 60). Here d = 2 and 2 | 4, so solutions exist.\nDivide the coeﬃcients and modulus by 2:\n17x ≡2\n(mod 30).\nBecause 17 · 23 ≡1 (mod 30),\nx ≡23 · 2 ≡46 ≡16\n(mod 30).\nThus\nx = 16 + 30k\n(k ∈Z).\nModulo 60, these are exactly the two residue classes 16 and 46."
+  },
+  {
+    "id": "s22-p22",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 22 of 90 · Fermat’s Little Theorem",
+    "text": "Fermat’s Little Theorem\nTheorem\nLet p be a positive prime and let a ∈Z with p ∤a. Then\nap−1 ≡1\n(mod p).\nLet\nUp = {1, 2, . . . , p −1}.\nDeﬁne\nµa : Up −→Up\nby letting µa(r) be the unique remainder in Up congruent to ar modulo p.\nWhy is the remainder never 0? Why should this function be one-to-one?"
+  },
+  {
+    "id": "s22-p30",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 30 of 90 · Multiplication by a permutes the nonzero residues",
+    "text": "Multiplication by a permutes the nonzero residues\nµa : Up →Up, where µa(r) ≡ar (mod p).\nBecause p ∤a and 1 ≤r ≤p −1, the prime p cannot divide ar. Thus µa(r)̸ = 0.\nSuppose µa(r) = µa(s). Then ar ≡as (mod p), so p | a(r −s).\nSince p is prime and p ∤a, we have p | (r −s).\nBut |r −s| < p, so r = s. Therefore µa is injective.\nThe ﬁnite domain and codomain have the same size; hence µa is bijective."
+  },
+  {
+    "id": "s22-p37",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 37 of 90 · Multiply all outputs of the permutation",
+    "text": "Multiply all outputs of the permutation\nBecause µa : Up →Up is a bijection, its outputs are exactly 1, 2, . . . , p −1, in some\norder. Therefore\np−1\nY\nr=1\nµa(r) ≡\np−1\nY\nr=1\nr\n(mod p).\nUsing µa(r) ≡ar (mod p),\nap−1(p −1)! ≡(p −1)! (mod p).\nSince none of 1, . . . , p −1 is divisible by p,\ngcd((p −1)!, p) = 1.\nCancel (p −1)! by multiplying by its inverse modulo p:\nap−1 ≡1\n(mod p)."
+  },
+  {
+    "id": "s22-p42",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 42 of 90 · Fermat ﬁrst shrinks the exponent",
+    "text": "Fermat ﬁrst shrinks the exponent\nYour turn\nCompute 71,234,567 (mod 101) without constructing the enormous power.\nSince 101 is prime and 101 ∤7, Fermat gives\n7100 ≡1\n(mod 101).\nNow divide the exponent:\n1,234,567 = 100(12,345) + 67.\nTherefore\n71,234,567 ≡767\n(mod 101).\nA theorem has replaced more than a million multiplications by an exponent\nof 67."
+  },
+  {
+    "id": "s22-p52",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 52 of 90 · Repeated squaring follows the binary expansion",
+    "text": "Repeated squaring follows the binary expansion\nCompute powers by repeatedly squaring and reducing modulo 101:\nexponent\n1\n2\n4\n8\n16\n32\n64\n7exponent mod 101\n7\n49\n78\n24\n71\n92\n81\nBecause\n67 = 64 + 2 + 1,\nwe combine only the needed entries:\n767 ≡764727 ≡81 · 49 · 7 ≡8\n(mod 101).\nSix squarings and two extra multiplications replace 1,234,566 naive\nmultiplications."
+  },
+  {
+    "id": "s22-p56",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 56 of 90 · A failed congruence certiﬁes compositeness",
+    "text": "A failed congruence certiﬁes compositeness\nFor every positive prime p and every integer a,\nap ≡a\n(mod p).\nIndeed, if p | a both sides are 0 modulo p; otherwise multiply Fermat’s congruence\nby a. Thus, if for some integer a we ﬁnd\nan̸ ≡a\n(mod n),\nthen n is composite. For example,\n263 ≡8̸ ≡2\n(mod 63),\nso 63 is not prime."
+  },
+  {
+    "id": "s22-p60",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 60 of 90 · Passing a Fermat test does not prove primality",
+    "text": "Passing a Fermat test does not prove primality\nThe converse of the previous test is false. The composite number\n341 = 11 · 31\npasses the base-2 test. Since\n210 = 1024 = 3 · 341 + 1,\nwe have\n2340 = (210)34 ≡1\n(mod 341).\nHence\n2341 ≡2\n(mod 341),\neven though 341 is composite.\nFailure proves compositeness; success for one base is only evidence."
+  },
+  {
+    "id": "s22-p64",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 64 of 90 · What if the modulus is not prime?",
+    "text": "What if the modulus is not prime?\nFor n ∈Z>0, deﬁne the reduced residue set\nUn = {r ∈[n] : gcd(r, n) = 1},\nwhere [n] = {0, 1, . . . , n −1}. Deﬁne Euler’s totient function\nϕ : Z>0 −→N,\nϕ(n) = |Un|.\nFor a prime p,\nUp = {1, . . . , p −1},\nϕ(p) = p −1.\nFriday’s question\nIf gcd(a, n) = 1, does multiplication by a also permute Un?"
+  },
+  {
+    "id": "s22-p68",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 68 of 90 · Backup: Wilson’s Theorem",
+    "text": "Backup: Wilson’s Theorem\nFor a positive prime p,\n(p −1)! ≡−1\n(mod p).\nEvery r ∈{1, . . . , p −1} has a unique inverse modulo p.\nIf r is its own inverse, then\nr 2 ≡1\n(mod p),\nso p | (r −1)(r + 1). Primality gives r ≡1 or r ≡−1 modulo p.\nAll other residues pair with distinct inverses; each pair contributes 1. The two\nunpaired residues contribute\n1 · (p −1) ≡−1\n(mod p)."
+  },
+  {
+    "id": "s22-p72",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 72 of 90 · Bonus: turn division into multiplication",
+    "text": "Bonus: turn division into multiplication\nLet A, B ∈Z>0. The quotient and remainder are the unique integers q, r with\nA = qB + r,\n0 ≤r < B.\nIf x is a suﬃciently accurate approximation to 1/B, then\nAx ≈A\nB ,\nq0 = ⌊Ax⌋\nis a candidate quotient. Certify the candidate by checking\nq0B ≤A < (q0 + 1)B.\nFor very large integers, ﬁrst approximate the reciprocal; then division\nbecomes multiplication plus a short correction."
+  },
+  {
+    "id": "s22-p76",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 76 of 90 · Bonus: Newton’s method computes the reciprocal",
+    "text": "Bonus: Newton’s method computes the reciprocal\nFix B ∈Z>0 and deﬁne\nf : (0, ∞) −→R,\nf (x) = 1\nx −B.\nThe root is x = 1/B. Newton’s method gives\nxk+1 = xk −f (xk)\nf ′(xk)\n= xk(2 −Bxk).\nLet ek = 1 −Bxk be the relative reciprocal error. Then\nek+1 = 1 −Bxk+1 = (1 −Bxk)2 = e2\nk.\nOnce the estimate is close, each step roughly doubles the number of\ncorrect digits."
+  },
+  {
+    "id": "s22-p80",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 80 of 90 · Bonus: keep Newton’s iteration in integers",
+    "text": "Bonus: keep Newton’s iteration in integers\nChoose a large scale S—typically a power of 2—and represent\nxk ≈Rk\nS ≈1\nB .\nA ﬁxed-point version of Newton’s update is\nRk+1 =\n$Rk(2S −BRk)\nS\n%\n.\nThis uses integer multiplication and subtraction; division by a power-of-two scale is\na binary shift.\nWith guard digits, the scaled integers inherit Newton’s rapidly squaring error."
+  },
+  {
+    "id": "s22-p85",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 85 of 90 · Bonus: recover and certify the exact quotient",
+    "text": "Bonus: recover and certify the exact quotient\nOnce R/S approximates 1/B, form\nq0 =\n$AR\nS\n%\n.\nBecause ﬁxed-point rounding may leave a tiny error, certify the candidate by checking\nq0B ≤A < (q0 + 1)B.\nIf an inequality fails, adjust q0 and check again. With enough guard digits, only a\nvery small correction is needed. The exact remainder is then\nr = A −qB,\n0 ≤r < B.\nApproximation proposes the quotient; the ﬁnal inequality proves it."
+  },
+  {
+    "id": "s22-p90",
+    "title": "Class 22: Fermat's Little Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 22 · slide 90 of 90 · Bonus: a small ﬁxed-point demonstration",
+    "text": "Bonus: a small ﬁxed-point demonstration\nDivide A = 12,345 by B = 37. Use S = 106 and begin with\nR0 = 27,000,\nR0/S = 0.027 ≈1/37.\nSince 2S −BR0 = 1,001,000, one Newton step gives\nR1 =\n\u001627,000 · 1,001,000\n106\n\u0017\n= 27,027.\nThe quotient estimate is\nq0 =\n\u001612,345 · 27,027\n106\n\u0017\n= 333.\nFinally,\n333 · 37 = 12,321 ≤12,345 < 12,358 = 334 · 37.\nThus the quotient is 333 and the remainder is 24."
+  },
+  {
+    "id": "s23-p1",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 1 of 17 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\n/\nClass 23\nPublic-Key Encryption with RSA\nA vital application of modular arithmetic\nBill Kuszmaul and John Mackey\nFriday, October 23, 2026\nm\npublic e\n−−−−→c\nprivate d\n−−−−−→m"
+  },
+  {
+    "id": "s23-p3",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 3 of 17 · The public-key problem",
+    "text": "The public-key problem\nAlice wants anyone to be able to send her a secret message.\nm\npublic encryption\n−−−−−−−−−→c\nprivate decryption\n−−−−−−−−−→m.\nThe sender needs only public information.\nAn eavesdropper may see the public rule and the ciphertext c.\nThe private information is needed to reverse the public operation eﬃciently."
+  },
+  {
+    "id": "s23-p4",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 4 of 17 · RSA key generation—without new notation",
+    "text": "RSA key generation—without new notation\nChoose distinct positive primes p and q, and set\nn = pq.\nChoose e ∈Z>0 with\ngcd\n\u0010\ne, (p −1)(q −1)\n\u0011\n= 1.\nUse the extended Euclidean algorithm to ﬁnd d ∈Z>0 such that\ned ≡1\n(mod (p −1)(q −1)).\nPublish (n, e).\nKeep private d and the factors p, q."
+  },
+  {
+    "id": "s23-p5",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 5 of 17 · Encryption and decryption are functions",
+    "text": "Encryption and decryption are functions\nFor n ∈Z>0, let [n] = {0, 1, . . . , n −1} and\nρn : Z −→[n]\nbe the remainder function: ρn(z) is the unique element of [n] congruent to z modulo\nn.\nFor ﬁxed e, d ∈Z>0, deﬁne\nEe : [n] −→[n],\nEe(m) = ρn(me),\nDd : [n] −→[n],\nDd(c) = ρn(cd).\nEe is the public encryption function; Dd is the private decryption function."
+  },
+  {
+    "id": "s23-p6",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 6 of 17 · Why decryption works modulo p",
+    "text": "Why decryption works modulo p\nAssume gcd(m, pq) = 1 and\ned = 1 + k(p −1)(q −1)\nfor some k ∈N.\nBecause p ∤m, Fermat’s Little Theorem gives\nmp−1 ≡1\n(mod p).\nTherefore\nmed = m1+k(p−1)(q−1)\n= m\n\u0010\nmp−1\u0011k(q−1)\n≡m\n(mod p)."
+  },
+  {
+    "id": "s23-p7",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 7 of 17 · The same argument modulo q ﬁnishes the proof",
+    "text": "The same argument modulo q ﬁnishes the proof\nBecause q ∤m, Fermat’s Little Theorem also gives\nmed = m\n\u0010\nmq−1\u0011k(p−1) ≡m\n(mod q).\nThus both primes divide the diﬀerence:\np | (med −m),\nq | (med −m).\nSince gcd(p, q) = 1, our coprime-divisibility result gives\npq | (med −m).\nHence Dd ◦Ee : [n] →[n] satisﬁes\nDd(Ee(m)) = m\n(m ∈[n], gcd(m, n) = 1)."
+  },
+  {
+    "id": "s23-p8",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 8 of 17 · The textbook RSA key",
+    "text": "The textbook RSA key\nTake\np = 61,\nq = 53,\nn = pq = 3233.\nChoose the public exponent e = 17. Since\n(p −1)(q −1) = 60 · 52 = 3120,\ngcd(17, 3120) = 1,\nextended Euclid gives\n1 = 2(3120) −367(17).\nThus d ≡−367 ≡2753 (mod 3120).\nPublic key: (3233, 17).\nPrivate exponent: 2753."
+  },
+  {
+    "id": "s23-p9",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 9 of 17 · Encrypt the message 123",
+    "text": "Encrypt the message 123\nThe sender uses E17 : [3233] →[3233] and computes\nE17(123) = ρ3233(12317),\nρ3233 : Z →[3233].\nRepeated squaring gives\nexponent j\n1\n2\n4\n8\n16\n123j (mod 3233)\n123\n2197\n3173\n367\n2136\nSince 17 = 16 + 1,\n12317 ≡2136 · 123 ≡855\n(mod 3233).\nThe transmitted ciphertext is c = 855."
+  },
+  {
+    "id": "s23-p10",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 10 of 17 · Decrypt 855: repeated squaring, part I",
+    "text": "Decrypt 855: repeated squaring, part I\nWe need to compute\n8552753\n(mod 3233).\nSquare and reduce after every step:\nexponent j\n1\n2\n4\n8\n16\n32\n855j (mod 3233)\n855\n367\n2136\n733\n611\n1526\nEach entry is the square of the preceding entry, reduced modulo 3233."
+  },
+  {
+    "id": "s23-p11",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 11 of 17 · Decrypt 855: repeated squaring, part II",
+    "text": "Decrypt 855: repeated squaring, part II\nContinue the same process:\nexponent j\n64\n128\n256\n512\n1024\n2048\n855j (mod 3233)\n916\n1709\n1282\n1160\n672\n2197\nNow use the binary decomposition\n2753 = 2048 + 512 + 128 + 64 + 1 .\nOnly the ﬁve corresponding table entries are needed."
+  },
+  {
+    "id": "s23-p12",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 12 of 17 · Multiply the selected powers—and recover 123",
+    "text": "Multiply the selected powers—and recover 123\nReduce after each multiplication:\nfactor added\nresidue\nrunning product mod 3233\n8552048\n2197\n2197\n855512\n1160\n916\n855128\n1709\n672\n85564\n916\n1282\n8551\n855\n123\nTherefore\n8552753 ≡123\n(mod 3233) .\nRepeated squaring uses only a short table and ﬁve selected factors."
+  },
+  {
+    "id": "s23-p13",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 13 of 17 · How large are modern RSA primes?",
+    "text": "How large are modern RSA primes?\nThe textbook primes 61 and 53 have only two decimal digits.\nCommon standardized RSA modulus sizes include:\nmodulus n\ntypical p, q\ndigits in each prime\nestimated strength\n2048 bits\n≈1024 bits\nabout 300\n112 bits\n3072 bits\n≈1536 bits\nabout 460\n128 bits\nThe advertised RSA key size is the size of n = pq; balanced primes are roughly half\nas many bits.\nReal systems also use standardized randomized encodings such as OAEP—not raw\ntextbook encryption m 7→me (mod n).\nSources: NIST RSA modulus guidance; RFC 8017 (PKCS #1 v2.2)."
+  },
+  {
+    "id": "s23-p14",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 14 of 17 · ShaﬁGoldwasser: another route to public-key",
+    "text": "ShaﬁGoldwasser: another route to public-key\ncryptography\nShaﬁGoldwasser: CMU B.S. in applied mathematics, 1979; co-recipient of the\n2012 A.M. Turing Award for foundational work in cryptography.\nWith Oded Goldreich and Shai Halevi, she published in 1997\nPublic-Key Cryptosystems from Lattice Reduction Problems.\nThe paper proposed a trapdoor one-way function leading to public-key encryption\nand digital signatures.\nIts security was based on the conjectured diﬃculty of high-dimensional\nlattice-reduction problems—a fundamentally diﬀerent source of hardness from\ninteger factorization.\nSources: Goldreich–Goldwasser–Halevi, CRYPTO ’97; CMU and MIT proﬁles of ShaﬁGoldwasser."
+  },
+  {
+    "id": "s23-p15",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 15 of 17 · Lattice-based cryptography today",
+    "text": "Lattice-based cryptography today\nA lattice is an inﬁnite, regular array of points in high-dimensional space.\nSome geometric tasks—ﬁnding unusually short vectors or recovering a nearby lattice\npoint—appear computationally diﬃcult in high dimension.\nIn 2024, NIST standardized ML-KEM, a module-lattice-based mechanism for\nestablishing secret keys over a public channel.\nML-KEM is based on the Module Learning With Errors problem and is designed for\nsecurity even against adversaries with a future large-scale quantum computer.\nThe 1997 GGH proposal and ML-KEM are diﬀerent constructions, but both\nillustrate the power of hard lattice problems in public-key cryptography.\nSource: NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard."
+  },
+  {
+    "id": "s23-p16",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 16 of 17 · Backup: textbook RSA is not production RSA",
+    "text": "Backup: textbook RSA is not production RSA\nThe classroom map\nm 7−→me\n(mod n)\nis deterministic and has algebraic structure that attackers can exploit.\nProduction RSA wraps the mathematical primitive in an encoding scheme. For\nencryption, a standard choice is RSAES–OAEP.\nOAEP adds randomized structure before exponentiation and includes validity checks\nduring decryption.\nThe number theory explains the trapdoor; secure implementation requires\nan appropriate cryptographic scheme around it.\nSource: RFC 8017, PKCS #1: RSA Cryptography Speciﬁcations Version 2.2."
+  },
+  {
+    "id": "s23-p17",
+    "title": "Class 23: Public-Key Encryption with RSA · 21-128/15-151 lecture slides",
+    "section": "Class 23 · slide 17 of 17 · Backup: a divisibility test for 7",
+    "text": "Backup: a divisibility test for 7\nWrite a positive integer as n = 10q + x, where x is its last decimal digit. Set\nm = q −2x.\nBecause\n5n = 50q + 5x = 5(10q + x) = 50m + 105x,\nwe have\n7 | n\n⇐⇒\n7 | m.\nFor example,\n34592831 ⇝3459281 ⇝345926 ⇝34580 ⇝3458 ⇝329 ⇝14.\nSince 7 | 14, the original number is divisible by 7."
+  },
+  {
+    "id": "s25-p1",
+    "title": "Class 25: Finite Sets and the Pigeonhole Principle · 21-128/15-151 lecture slides",
+    "section": "Class 25 · slide 1 of 7 · Class 25: Finite Sets and the",
+    "text": "Class 25: Finite Sets and the\nPigeonhole Principle\nAnnouncements:\n▶Nice job on Midterm 2!\n▶Exam 2 data: mean = 83.7, median = 86, sd = 13.6.\n▶Regrade requests are due next Monday by end of class.\n▶HW 7 is posted and due next Wednesday at 11pm.\n▶Please read Sections 6.1 (finite sets) and 8.1 (counting)."
+  },
+  {
+    "id": "s25-p2",
+    "title": "Class 25: Finite Sets and the Pigeonhole Principle · 21-128/15-151 lecture slides",
+    "section": "Class 25 · slide 2 of 7 · SEMS Symposium: Tonight!",
+    "text": "SEMS Symposium: Tonight!\nSEMS = Summer Experiences in Mathematical Sciences\n▶When: Today (Wednesday, October 28th), 5:05–6:45 pm\n▶Where: Porter Hall 100\n▶Students present the research they did this summer.\n▶Pizza and desserts!\nA great way to see what undergraduate research in math looks\nlike, and to learn about opportunities you could apply for."
+  },
+  {
+    "id": "s25-p3",
+    "title": "Class 25: Finite Sets and the Pigeonhole Principle · 21-128/15-151 lecture slides",
+    "section": "Class 25 · slide 3 of 7 · Finite Sets",
+    "text": "Finite Sets\nA set S is finite iff there is a bijection from [n] to S\nfor some natural number n, in which case we say\nthat |S| = n. Otherwise, S is infinite.\nAn equivalent definition (you need the axiom of\nchoice to verify equivalence) is S is finite iff\nthere is no bijection from a proper subset of S to S.\nFor finite S, the size |S| is well-defined. ∀m, n ∈N\n(a) (∃an injection f : [m] →[n]) ⇒m ≤n\n(b) (∃a surjection f : [m] →[n]) ⇒m ≥n\n(c) (∃a bijection f : [m] →[n]) ⇒m = n\nThe first of these is The Pigeonhole Principle."
+  },
+  {
+    "id": "s25-p4",
+    "title": "Class 25: Finite Sets and the Pigeonhole Principle · 21-128/15-151 lecture slides",
+    "section": "Class 25 · slide 4 of 7 · The Pigeonhole Principle",
+    "text": "The Pigeonhole Principle\nThe Principle:\nIf f : [m] →[n] is an injection, then m ≤n.\nContrapositive:\nIf m > n, then f : [m] →[n] cannot be an injection.\nConsequence: If m > n, and m pigeons must live\nin n holes, at least two pigeons must live in the\nsame hole.\nBetter Example:\nIf 13 students are in class, at\nleast two must be born in the same month."
+  },
+  {
+    "id": "s25-p5",
+    "title": "Class 25: Finite Sets and the Pigeonhole Principle · 21-128/15-151 lecture slides",
+    "section": "Class 25 · slide 5 of 7 · Proof of The Pigeonhole Principle",
+    "text": "Proof of The Pigeonhole Principle\nP(m):=“∀n ∈N (∃injective f : [m] →[n]) ⇒m ≤n”\nBase Case: P(0) is true, since 0 ≤n for every n ∈N.\nInduction Hypothesis (IH): Let m ∈N.\nAssume that for all 0 ≤k ≤m, P(k) is true.\nInduction Step: Let n ∈N and f : [m + 1] →[n] be an\ninjection. What do we need to show? m + 1 ≤n.\nCase 1. If f(i)̸ = n −1 for all i ∈[m], then the function\nf ∗: [m] →[n −1] defined by f ∗(i) = f(i) for all i ∈[m] is\nan injection. By the IH, m ≤n −1, and thus m + 1 ≤n.\nCase 2. If f(j) = n −1 for some j ∈[m], then the function\nf ∗: [m] →[n −1] defined by f ∗(i) = f(i) for all i ∈[m]\nwith i̸ = j, and f ∗(j) = f(m) is an injection.\nBy the IH, m ≤n −1 and thus m + 1 ≤n. Q.E.D."
+  },
+  {
+    "id": "s25-p6",
+    "title": "Class 25: Finite Sets and the Pigeonhole Principle · 21-128/15-151 lecture slides",
+    "section": "Class 25 · slide 6 of 7 · A Couple of Problems",
+    "text": "A Couple of Problems\nFind a subset S of {1, 2, . . . , 2n} with n elements such that\nfor every pair of distinct elements a, b ∈S we have a ∤b.\nLet S be a subset of {1, 2, . . . , 2n} with n + 1 elements.\nShow that one can choose distinct elements a, b ∈S such\nthat a divides b.\nHint: Consider the subsets\n{1, 1 · 2, 1 · 4, 1 · 8, . . . },\n{3, 3 · 2, 3 · 4, 3 · 8, . . . },\n{5, 5 · 2, 5 · 4, 5 · 8, . . . },\n{7, 7 · 2, 7 · 4, 7 · 8, . . . },\netc..."
+  },
+  {
+    "id": "s25-p7",
+    "title": "Class 25: Finite Sets and the Pigeonhole Principle · 21-128/15-151 lecture slides",
+    "section": "Class 25 · slide 7 of 7 · Nonempty Finite Subsets of N Have Greatest Elements",
+    "text": "Nonempty Finite Subsets of N Have Greatest Elements\nP(n):=“Every X ⊆N with |X| = n has a greatest element.”\nBase Case: P(1) is true, since X = {x0} and x0 is the\ngreatest element of X.\nInduction Hypothesis (IH): Let n ∈N+.\nAssume that for all 1 ≤k ≤n, P(k) is true.\nInduction Step: Let X = {x0, . . . , xn} ⊆N with |X| = n + 1.\nThis enumeration is from the definition of finite,\nit’s another way of writing { f(0), f(1), . . . , f(n)}.\nConsider Y = {x0, . . . , xn−1} = X \\ {xn}. Note that |Y| = n.\nBy the IH, Y has a greatest element, say xi. If xi > xn, then\nxi is the greatest element of X. Otherwise, xn > xi and by\ntransitivity of >, xn is the greatest element of X.\nQ.E.D. As a corollary, N, IF IT EXISTS, is infinite."
+  },
+  {
+    "id": "s26-p1",
+    "title": "Class 26: Finite Sets and Counting · 21-128/15-151 lecture slides",
+    "section": "Class 26 · slide 1 of 9 · Class 26: Finite Sets and",
+    "text": "Class 26: Finite Sets and\nCounting\nSome Reminders:\n▶Regrade requests are due Monday at the end of class.\n▶HW 7 is due Wednesday, November 4th at 11pm.\n▶Please read Section 8.1 on counting."
+  },
+  {
+    "id": "s26-p2",
+    "title": "Class 26: Finite Sets and Counting · 21-128/15-151 lecture slides",
+    "section": "Class 26 · slide 2 of 9 · A Tiling Problem",
+    "text": "A Tiling Problem\nProve the following: No matter how you put\neight 2 × 2 Dominoes on an 8 × 8 chessboard,\nthere will always be room for one more.\nNote: Dominoes are to be placed squarely on the\nboard.\nHint: Place nine Dominoes on the board such that\nno other Domino placed on the board intersects\nmore than one of the nine Dominoes.\nExplain why this solves the problem."
+  },
+  {
+    "id": "s26-p3",
+    "title": "Class 26: Finite Sets and Counting · 21-128/15-151 lecture slides",
+    "section": "Class 26 · slide 3 of 9 · Some Facts About Finite Sets",
+    "text": "Some Facts About Finite Sets\nTheorem 6.1.14: For all sets X and Y\n(a) If Y is finite and there is an injection f : X →Y,\nthen X is finite and |X| ≤|Y|.\n(b) If X is finite and there is a surjection f : X →Y,\nthen Y is finite and |X| ≥|Y|.\n(c) If at least one of X or Y is finite and there is a\nbijection f : X →Y, then X and Y are both finite\nand |X| = |Y|."
+  },
+  {
+    "id": "s26-p5",
+    "title": "Class 26: Finite Sets and Counting · 21-128/15-151 lecture slides",
+    "section": "Class 26 · slide 5 of 9 · Some Facts About Finite Sets",
+    "text": "Some Facts About Finite Sets\nFact: If S and T are finite sets, then\n|S ∪T| = |S| + |T| −|S ∩T|.\nFact: If R, S and T are finite sets, then\n|R ∪S ∪T| = |R| + |S| + |T|\n−|R ∩S| −|R ∩T| −|S ∩T|\n+|R ∩S ∩T|.\nNote:\nIn general, if k ∈N+ and S1, S2, . . . , Sk are\nfinite sets, then\nkS\ni=1\nSi and\nkT\ni=1\nSi are finite sets."
+  },
+  {
+    "id": "s26-p6",
+    "title": "Class 26: Finite Sets and Counting · 21-128/15-151 lecture slides",
+    "section": "Class 26 · slide 6 of 9 · The Inclusion-Exclusion Principle",
+    "text": "The Inclusion-Exclusion Principle\nGiven finite sets S1, S2, . . . , Sk,\n\f\f\f\f\f\nk[\ni=1\nSi\n\f\f\f\f\f =\nX\nI⊆{1,...,k}\n|I| odd\n\f\f\f\f\f\n\\\ni∈I\nSi\n\f\f\f\f\f −\nX\nI⊆{1,...,k}\n|I| even, I̸=∅\n\f\f\f\f\f\n\\\ni∈I\nSi\n\f\f\f\f\f .\n(You don’t need to memorize this.)"
+  },
+  {
+    "id": "s26-p7",
+    "title": "Class 26: Finite Sets and Counting · 21-128/15-151 lecture slides",
+    "section": "Class 26 · slide 7 of 9 · Some Facts About Finite Sets",
+    "text": "Some Facts About Finite Sets\nFact: If n, m ∈N+, then [n] × [m] is finite and\n|[n] × [m]| = n · m.\nProposition 6.1.23: If S and T are finite sets, then\nS × T is finite and |S × T| = |S| · |T|.\nBy induction, for n ∈N+ and finite sets S1,. . . , Sn\nwe have |S1 × S2 × · · · × Sn| = |S1| · |S2| · · · |Sn|.\nThis is known as the Multiplication Principle\n(independent version) of counting.\nStudents: Determine the number of 7-character\nlicense plates having capital letters as the first four\ncharacters and digits as the last three characters."
+  },
+  {
+    "id": "s26-p8",
+    "title": "Class 26: Finite Sets and Counting · 21-128/15-151 lecture slides",
+    "section": "Class 26 · slide 8 of 9 · Counting",
+    "text": "Counting\nMultiplication Principle (dependent version):\nLet k ∈N+ and S be a set. If the elements of S are\nordered lists of length k, created recursively, such\nthat the number of choices for the ith position is ni\n(regardless of previous choices), then\n|S| = n1 · n2 · · · nk.\nThe SET of choices for the ith position can depend\non the choices for the preceding positions, but the\nNUMBER of choices, ni, does not depend on the\nchoices for the preceding positions."
+  },
+  {
+    "id": "s26-p9",
+    "title": "Class 26: Finite Sets and Counting · 21-128/15-151 lecture slides",
+    "section": "Class 26 · slide 9 of 9 · Counting",
+    "text": "Counting\nLet X be a finite set and k ∈N. An arrangement\nof k elements from X is an injection from [k] to X.\nLess formally, these can be thought of as ordered\nlists of length k of elements chosen from X without\nrepetition.\nA permutation of X is a bijection from [|X|] to X.\nStudents: Determine the number of permutations of\n{1, 2, 3}.\nStudents: Determine the number of 2-card hands,\nwhere order matters, drawn from a standard\n52-card deck without replacement."
+  },
+  {
+    "id": "s27-p1",
+    "title": "Class 27: Permutations and Combinations · 21-128/15-151 lecture slides",
+    "section": "Class 27 · slide 1 of 8 · Class 27: Permutations and",
+    "text": "Class 27: Permutations and\nCombinations\nAnnouncements:\n▶Regrade requests are due today at the end of class.\n▶HW 7 is due Wednesday at 11pm.\n▶Please read Section 8.1 on counting."
+  },
+  {
+    "id": "s27-p2",
+    "title": "Class 27: Permutations and Combinations · 21-128/15-151 lecture slides",
+    "section": "Class 27 · slide 2 of 8 · Recall From Last Time",
+    "text": "Recall From Last Time\nLet X be a finite set and k ∈N. An arrangement\nof k elements from X is an injection from [k] to X.\nLess formally, these can be thought of as ordered\nlists of length k of elements chosen from X without\nrepetition.\nA permutation of X is a bijection from [|X|] to X.\nStudents: Determine the number of permutations of\n{1, 2, 3}.\nStudents: Determine the number of 2-card hands,\nwhere order matters, drawn from a standard\n52-card deck without replacement."
+  },
+  {
+    "id": "s27-p3",
+    "title": "Class 27: Permutations and Combinations · 21-128/15-151 lecture slides",
+    "section": "Class 27 · slide 3 of 8 · The Number of Arrangements and Permutations",
+    "text": "The Number of Arrangements and Permutations\nLet X be a finite set of n elements and k ∈N.\nRecall that the arrangements of k elements from X\nare ordered lists of length k (k-tuples) of elements\nchosen from X without repetition.\nIf k = 0, then there is one such list, the empty list.\nIf k > 0, then such lists are result of k-step process:\nChoose position 1 out of n options.\nChoose position 2 out of n −1 remaining options.\nChoose position 3 out of n −2 remaining options.\n. . .\nIn general, number of choices for ith position,\nregardless of first i −1 choices, is n −(i −1)."
+  },
+  {
+    "id": "s27-p4",
+    "title": "Class 27: Permutations and Combinations · 21-128/15-151 lecture slides",
+    "section": "Class 27 · slide 4 of 8 · The Number of Arrangements and Permutations",
+    "text": "The Number of Arrangements and Permutations\nBy the multiplication principle, there are\nn · (n −1) · · · (n −(k −1))\narrangements of k elements from X.\nQuestion: Is the formula valid when n < k?\nWhen n ≥k, the formula can be written\nn · (n −1) · · · (n −(k −1)) = n!/(n −k)!\nSince a permutation of X is an arrangement of all n\nelements from X, there are n! permutations of X."
+  },
+  {
+    "id": "s27-p5",
+    "title": "Class 27: Permutations and Combinations · 21-128/15-151 lecture slides",
+    "section": "Class 27 · slide 5 of 8 · Selections of k from an n-element set",
+    "text": "Selections of k from an n-element set\nLet X be a finite set of n elements and k ∈N.\nA selection of k elements from X is a k-element\nsubset of X. We denote the number of k-element\nsubsets of X by (n\nk), which is read “n choose k”.\nArrangements of k elements from X are in bijective\ncorrespondence with pairs of the form:\n1. a selection of k elements from X\n2. a permutation of those k elements.\nBy the dependent multiplication principle,\nn · (n −1) · · · (n −(k −1)) =\n\u0012n\nk\n\u0013\n· k!"
+  },
+  {
+    "id": "s27-p6",
+    "title": "Class 27: Permutations and Combinations · 21-128/15-151 lecture slides",
+    "section": "Class 27 · slide 6 of 8 · Arrangements of k elements from X are in bijective",
+    "text": "Arrangements of k elements from X are in bijective\ncorrespondence with pairs of the form:\n1. a selection of k elements from X\n2. a permutation of those k elements.\nBy the dependent multiplication principle,\nn · (n −1) · · · (n −(k −1)) =\n\u0012n\nk\n\u0013\n· k!\nSo,\n\u0012n\nk\n\u0013\n= n · (n −1) · · · (n −(k −1))/k! =\nn!\nk!(n −k)!.\nThe last equality holds when n ≥k."
+  },
+  {
+    "id": "s27-p7",
+    "title": "Class 27: Permutations and Combinations · 21-128/15-151 lecture slides",
+    "section": "Class 27 · slide 7 of 8 · Selections of k from an n-element set",
+    "text": "Selections of k from an n-element set\nStudents: Calculate (3\n0), (4\n2), (10\n3 ) and (10\n7 ).\nStudents: Calculate the number of 5-card hands\ndrawn (without replacement) from a 52-card deck.\nThere are (52\n5 ) = 2598960 such hands.\nLet S be the set of all possible outcomes of an\nexperiment. A subset, E, of S is called an event.\nIf each outcome in S is equally likely and S is finite,\nthen the probability of E is\nP(E) = |E|/|S|.\nStudents: Calculate the probability of all 4 aces\nbeing present in a 5-card hand. This is\n48/2598960, so there is a 1 in 54145 chance."
+  },
+  {
+    "id": "s27-p8",
+    "title": "Class 27: Permutations and Combinations · 21-128/15-151 lecture slides",
+    "section": "Class 27 · slide 8 of 8 · Some Counting and Probability",
+    "text": "Some Counting and Probability\nStudents: Calculate the number of binary strings of\nlength n.\nStudents: Calculate the number of subsets of [n].\nStudents: Calculate the number of strings of length\nn, with characters drawn from [k]. Replacement is\nallowed and order matters.\nStudents: Calculate the probability that a string of\nlength n, with characters drawn from [k], does not\ncontain the number 1. It is (1 −1/k)n.\nIf k = 100 = n, then it is about 1/e or 37%.\nIf k = 10 and n = 100, then it is about 1/37649.\nIf k = 100 and n = 10, then it is about 90%."
+  },
+  {
+    "id": "s28-p1",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 1 of 16 · Class 28: Clever Counting,",
+    "text": "Class 28: Clever Counting,\nPascal’s Triangle, and the\nBinomial Theorem\nAnnouncements:\n▶HW 7 is due tomorrow tonight at 11pm.\n▶Please read Section 8.1 on counting."
+  },
+  {
+    "id": "s28-p2",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 2 of 16 · Q: How many strings of length n are there with",
+    "text": "Q: How many strings of length n are there with\ncharacters drawn from [k]? Replacement is allowed\nand order matters.\nA: kn.\nQ: Calculate the probability that a string of length\nn, with characters drawn from [k], does not\ncontain the number 1.\nA:\n(k −1)n\nkn\n= (1 −1/k)n.\nQ: I go skiing n times. Each time I have a 1/k\nchance of crashing. What’s the probability I avoid\ncrashing on all n trips?\nA: (1 −1/k)n."
+  },
+  {
+    "id": "s28-p3",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 3 of 16 · Q: I go skiing n times. Each time I have a 1/k",
+    "text": "Q: I go skiing n times. Each time I have a 1/k\nchance of crashing. What’s the probability I avoid\ncrashing on all n trips?\nA: (1 −1/k)n.\nWhat if n = 100 and Pr[crash] = 1/100:\nPr[No crashes] = (1 −1/100)100 ≈1/e ≈0.366.\nWhat if n = 100 and Pr[crash] = 1/10:\nPr[No crashes] = (1−1/10)100 ≈1/37649 ≈0.00003.\nWhat if n = 10 and Pr[crash] = 1/100:\nPr[No crashes] = (1 −1/100)10 ≈0.904."
+  },
+  {
+    "id": "s28-p4",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 4 of 16 · Some More Probability",
+    "text": "Some More Probability\nStudents: Calculate the probability of getting\nexactly 5 heads when a fair coin is flipped 10 times.\nIt is 252/1024.\nStudents: Calculate the probability of getting 3 or\nmore heads when a fair coin is flipped 10 times.\nIt is (1024 −(45 + 10 + 1))/1024."
+  },
+  {
+    "id": "s28-p5",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 5 of 16 · The Senate Race in Mississippi, as of This Morning",
+    "text": "The Senate Race in Mississippi, as of This Morning\nQ: Flip 900,000 fair coins. What is\nPr[# heads is within 60 of # tails]?\nA:\n450,000+30\nP\ni=450,000−30\n(900,000\ni\n)\n2900,000\n≈0.051 ≈1/20.\nFun Fact: Even with fair coins, the expected difference\nbetween # heads and # tails is ≈√\n2 · 900,000/π ≈757."
+  },
+  {
+    "id": "s28-p8",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 8 of 16 · Counting with the Multiplication Principle",
+    "text": "Counting with the Multiplication Principle\nCalculate the number of hands of the form\n{a, a, b, b, c} for distinct ranks a, b, and c.\nBe careful about overcounting! For example,\ndecks where a = 1, b = 3, c = 7 are same as\ndecks where a = 3, b = 1, c = 7.\nSolution: only count cases where a < b.\nBuilding the hand with a multi-step process:\n1. Choose a pair of ranks a < b.\n2. Choose the 2 suits for rank a.\n3. Choose the 2 suits for rank b.\n4. Choose rank c from the 11 remaining.\n5. Choose the suit for rank c.\n(13\n2 ) × (4\n2) × (4\n2) × (11\n1 ) × (4\n1) = 123552"
+  },
+  {
+    "id": "s28-p9",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 9 of 16 · Monotonic path from (0, 0) to (a, b): only →and ↑steps.",
+    "text": "Monotonic path from (0, 0) to (a, b): only →and ↑steps.\na = 5\nb = 3\n(0, 0)\n(a, b)\nHow many such paths are there?\nThink of the path as a list of steps: →→↑→↑↑→→\nOut of a + b steps, we must choose a to go →and b to go ↑.\nTotal number of paths =\n\u0012a + b\na\n\u0013\n."
+  },
+  {
+    "id": "s28-p10",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 10 of 16 · Thm:",
+    "text": "Thm:\nFor integers a, b ≥1, (a+b\na ) = (a+b−1\na\n) + (a+b−1\na−1 ).\nProof:\nCount the monotonic paths from (0, 0) to (a, b).\n(0, 0)\n(a, b)\n(a −1, b)\n(a, b −1)\n# paths to\n(a, b)\n=\n# paths to\n(a −1, b)\n+\n# paths to\n(a, b −1)\n\u0012a + b\na\n\u0013\n=\n\u0012(a −1) + b\na −1\n\u0013\n+\n\u0012a + (b −1)\na\n\u0013\nEquivalently, with n = a + b, k = a:\n(n\nk) = (n−1\nk ) + (n−1\nk−1)."
+  },
+  {
+    "id": "s28-p11",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 11 of 16 · Generating Pascal’s Triangle",
+    "text": "Generating Pascal’s Triangle\nn =0\n(0\n0)\nn =1\n(1\n0)\n(1\n1)\nn =2\n(2\n0)\n(2\n1)\n(2\n2)\nn =3\n(3\n0)\n(3\n1)\n(3\n2)\n(3\n3)\nn =4\n(4\n0)\n(4\n1)\n(4\n2)\n(4\n3)\n(4\n4)\nn =5\n(5\n0)\n(5\n1)\n(5\n2)\n(5\n3)\n(5\n4)\n(5\n5)\nn =6 (6\n0)\n(6\n1)\n(6\n2)\n(6\n3)\n(6\n4)\n(6\n5)\n(6\n6)\nCan Generate Triangle with Two Identities:\n▶(n\n0) = (n\nn) = 1.\n▶For 0 < k < n, (n\nk) = (n−1\nk ) + (n−1\nk−1)"
+  },
+  {
+    "id": "s28-p12",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 12 of 16 · Generating Pascal’s Triangle",
+    "text": "Generating Pascal’s Triangle\nn =0\n1\nn =1\n1\n1\nn =2\n1\n2\n1\nn =3\n1\n3\n3\n1\nn =4\n1\n4\n6\n4\n1\nn =5\n1\n5\n10\n10\n5\n1\nn =6\n1\n6\n15\n20\n15\n6\n1\nCan Generate Triangle with Two Identities:\n▶(n\n0) = (n\nn) = 1.\n▶For 0 < k < n, (n\nk) = (n−1\nk ) + (n−1\nk−1)"
+  },
+  {
+    "id": "s28-p13",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 13 of 16 · The Binomial Theorem: For every n ∈N",
+    "text": "The Binomial Theorem: For every n ∈N\n(a + b)n =\nn\nX\nk=0\n\u0012n\nk\n\u0013\nakbn−k."
+  },
+  {
+    "id": "s28-p14",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 14 of 16 · Why the Binomial Theorem is True",
+    "text": "Why the Binomial Theorem is True\n(a + b)5 = (a + b)(a + b)(a + b)(a + b)(a + b)\naaaaa + aaaab + aaaba + aaabb + aabaa + aabab + aabba + aabbb\n+ abaaa + abaab + ababa + ababb + abbaa + abbab + abbba + abbbb\n+ baaaa + baaab + baaba + baabb + babaa + babab + babba + babbb\n+ bbaaa + bbaab + bbaba + bbabb + bbbaa + bbbab + bbbba + bbbbb\nThat is 25 = 32 terms, one for each way of picking."
+  },
+  {
+    "id": "s28-p15",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 15 of 16 · Why the Binomial Theorem is True",
+    "text": "Why the Binomial Theorem is True\n(a + b)5 =\naaaaa + aaaab + aaaba + aaabb + aabaa + aabab + aabba + aabbb\n+ abaaa + abaab + ababa + ababb + abbaa + abbab + abbba + abbbb\n+ baaaa + baaab + baaba + baabb + babaa + babab + babba + babbb\n+ bbaaa + bbaab + bbaba + bbabb + bbbaa + bbbab + bbbba + bbbbb\nQ: How many terms have two a’s?\n# terms with two a’s = # strings with two a’s and 3 b’s\n=\n\u00125\n2\n\u0013\n(a + b)5 =\n\u00125\n0\n\u0013\nb5 +\n\u00125\n1\n\u0013\nab4 +\n\u00125\n2\n\u0013\na2b3 +\n\u00125\n3\n\u0013\na3b2 +\n\u00125\n4\n\u0013\na4b +\n\u00125\n5\n\u0013\na5"
+  },
+  {
+    "id": "s28-p16",
+    "title": "Class 28: Clever Counting, Pascal's Triangle, and the Binomial Theorem · 21-128/15-151 lecture slides",
+    "section": "Class 28 · slide 16 of 16 · The Binomial Theorem: For every n ∈N",
+    "text": "The Binomial Theorem: For every n ∈N\n(a + b)n =\nn\nX\nk=0\n\u0012n\nk\n\u0013\nakbn−k.\nStudents:\nProve that, for all n ∈N,\n2n =\nn\nX\nk=0\n\u0012n\nk\n\u0013\n.\nHint: Binomial Theorem with a = b = 1."
+  }
+]

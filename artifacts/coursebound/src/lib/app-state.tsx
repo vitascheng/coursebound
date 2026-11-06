@@ -38,7 +38,7 @@ interface Ctx {
 
 const AppCtx = createContext<Ctx | null>(null);
 const MODE_KEY = 'coursebound-mode';
-const READY_KEY = 'coursebound-offline-ready';
+const READY_KEY = 'coursebound-textbook-offline-ready-v2';
 const SIM_KEY = 'coursebound-simulated-consent';
 const SHARE_KEY = 'coursebound-server-consent';
 

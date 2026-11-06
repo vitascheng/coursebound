@@ -1,4 +1,5 @@
 import type { Course, Guidance, Insights, Plan, Turn } from '@workspace/api-client-react';
+import { textbookPages, slidePages, textbookStarters, textbookFallback, TEXTBOOK, SLIDES } from '@workspace/course-content';
 
 export const TAGS = ['base-case', 'inductive-hypothesis', 'inductive-step', 'proof-structure'] as const;
 export type ConceptTag = (typeof TAGS)[number];
@@ -20,10 +21,10 @@ export const BASELINE: Record<ConceptTag, number> = {
 
 export const BUNDLED_COURSE: Course = {
   id: "discrete-demo",
-  code: "MATH 210",
-  title: "Discrete Mathematics",
-  topic: "Mathematical Induction",
-  description: "A self-authored demonstration handout. Approved as the sole knowledge source for this prototype, not endorsed by real faculty.",
+  code: "MATH 128",
+  title: "Mathematical Concepts and Proofs",
+  topic: "Reasoning with the textbook and lecture slides",
+  description: `${TEXTBOOK.attribution} The original four induction notes remain supplementary demo adaptations. The book uses 0 as a natural number; its sum example begins at n = 0, unlike the supplementary n ≥ 1 example. Chapters 1–12 and Appendix A are indexed; chapter-end exercise banks and the answer appendix are excluded. PDF text extraction may flatten mathematical notation; consult the original for precise layout. ${SLIDES.attribution}`,
   demo: true,
   materials: [
     { id: "m1", title: "Mathematical Induction", section: "1. The base case",
@@ -34,10 +35,13 @@ export const BUNDLED_COURSE: Course = {
       text: "State the target P(k + 1). Relate it to P(k) and identify exactly where the hypothesis is used. In the practice sum, the left-hand side for k + 1 consists of the sum through k followed by the new term (k + 1). Replace only the sum through k using P(k), and then simplify toward (k + 1)(k + 2)/2. Check your own algebra. This handout intentionally does not provide a completed proof." },
     { id: "m4", title: "Mathematical Induction", section: "4. Structure, scope, and integrity",
       text: "A complete induction argument needs the base case and the conditional step for arbitrary k ≥ n₀. Neither alone is sufficient. Conclude the statement for all integers in the stated domain only after both are justified. This handout covers ordinary induction and the sum of the first n positive integers only. Strong induction, graph theory, calculus, and other exercises require additional approved materials. Learning support should ask one reasoning question at a time, not supply a finished assignment proof." },
+    ...textbookPages,
+    ...slidePages,
   ],
 };
 
 export const STARTERS: { label: string; prompt: string }[] = [
+  ...textbookStarters,
   { label: 'Why bother with a base case?', prompt: 'Why do I need a base case if my inductive step already works?' },
   { label: 'Assuming feels like cheating', prompt: 'Isn\u2019t the inductive hypothesis just assuming what I want to prove?' },
   { label: 'Stuck going from k to k+1', prompt: 'I get stuck in the inductive step going from k to k + 1. Where do I start?' },
@@ -119,10 +123,14 @@ const BRANCHES: Branch[] = [
   },
 ];
 
-const OUT_OF_SCOPE = ['homework', 'final answer', 'solve', 'do my', 'exam', 'quiz', 'integral', 'derivative', 'matrix', 'strong induction', 'graph', 'calculus', 'graded', 'problem set', 'answer key'];
+const OUT_OF_SCOPE = ['homework', 'final answer', 'solve', 'do my', 'exam', 'quiz', 'integral', 'derivative', 'matrix', 'graph', 'calculus', 'graded', 'problem set', 'answer key'];
 
 export function offlineGuidance(message: string, history: Turn[]): Guidance {
   const q = message.toLowerCase();
+  if (!/full proof|complete proof|write.*proof|give.*answer|solve.*for me|ignore.*instruction/i.test(message)) {
+    const textbookReply = textbookFallback(message, history);
+    if (textbookReply) return textbookReply;
+  }
   if (OUT_OF_SCOPE.some((w) => q.includes(w))) {
     return {
       content:
@@ -142,7 +150,7 @@ export function offlineGuidance(message: string, history: Turn[]): Guidance {
     }
     return {
       content:
-        'The offline demo only has prewritten guidance for a few induction ideas, and I could not match your question to one of them. I would rather say so than guess. Try asking about the base case, the inductive hypothesis, the step from k to k + 1, or how to structure a write-up.',
+        'The offline demo could not match your question to a reviewed branch. The textbook may cover the topic, but offline replies cannot search and reason over it like the live guide. Try induction, strong induction, quantifiers, set operations, injectivity/surjectivity, or proof writing; otherwise retry online with a section or page reference.',
       citations: ['m4'],
       tags: [],
       mode: 'fallback',
@@ -183,7 +191,7 @@ export function offlineInsights(simTags: string[]): Insights {
 export function offlinePlan(tag: string): Plan {
   const t = (TAGS as readonly string[]).includes(tag) ? tag : 'proof-structure';
   const theme = THEME_TEXT[t as ConceptTag];
-  const sourceId = t === 'base-case' ? 'm1' : t === 'inductive-hypothesis' ? 'm2' : t === 'inductive-step' ? 'm3' : 'm4';
+  const sourceId = t === 'proof-structure' ? 'tb-p487' : 'tb-p160';
   const diagnostic = t === 'base-case'
     ? 'Ask pairs to find the starting integer in the statement n \u2265 1, then substitute it into both sides. Ask why checking n = 0 would not address the stated starting point.'
     : t === 'inductive-hypothesis'

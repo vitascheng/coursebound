@@ -29,7 +29,7 @@ _Populate as you build — short repo map plus pointers to the source-of-truth f
 - No real classroom data or authenticated student/instructor roles in this first prototype. Role switching is explicitly a public demo convenience, not authorization.
 - Online guidance uses Replit AI Integrations. Do not persist raw conversations in the application database or local storage.
 - The privacy threshold is a prototype default of 5 contributions; browser deduplication is not proof of distinct students or anonymity.
-- Bundled offline content deliberately mirrors the approved demo handout. Keep it synchronized when course text changes so a presentation does not teach a different course when connectivity fails.
+- Textbook pages and lecture slides live in `lib/course-content` (`slides.json` rebuilt by `scripts/extract-slides.py`, which collapses incremental-reveal duplicates and drops logistics slides). Reviewed branches are shared between server and client. The four original supplementary notes still need synchronized edits in online/offline copies. Textbook natural numbers include 0; the original supplementary sum exercise deliberately starts at 1.
 
 ## Product
 
@@ -38,9 +38,11 @@ Students ask private questions, receive source-linked Socratic guidance or expli
 ## User preferences
 
 - Communicate with the creator in Chinese; all website content must be English.
-- Use a low-cost model for CourseBound guidance; do not use GPT Astra. Do not upgrade to a more expensive model without asking.
-- The user selected a self-authored mathematical-induction demo handout as the sole approved course knowledge source, not real faculty-endorsed materials.
+- The course's display identity is MATH 128 Mathematical Concepts and Proofs; use it consistently in online and offline views.
+- Guidance model: the user explicitly chose `claude-fable-5-1` (Anthropic via Replit AI Integrations, effort low) on 2026-11-06, superseding the earlier low-cost GPT preference. Do not use GPT Astra. Do not change the model without asking.
+- The user subsequently supplied Clive Newstead's An Infinite Descent into Pure Mathematics v0.7 and requested that it be directly usable during demo testing. It supplements the original induction notes; no real faculty endorsement is implied.
 - The user selected online genuine interaction plus offline preset scenarios and branches, not unrestricted offline questions.
+- The user also supplied 21-128/15-151 lecture slides (Classes 7–28, Kuszmaul & Mackey, Fall 2026). No reuse licence confirmed: show as excerpts, credit instructors, never claim CC licensing for them.
 
 ## Gotchas
 

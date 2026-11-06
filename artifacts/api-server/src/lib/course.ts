@@ -1,9 +1,11 @@
+import { textbookPages, slidePages, TEXTBOOK, SLIDES } from "@workspace/course-content";
+
 export const course = {
   id: "discrete-demo",
-  code: "MATH 210",
-  title: "Discrete Mathematics",
-  topic: "Mathematical Induction",
-  description: "A self-authored demonstration handout. Approved as the sole knowledge source for this prototype, not endorsed by real faculty.",
+  code: "MATH 128",
+  title: "Mathematical Concepts and Proofs",
+  topic: "Reasoning with the textbook and lecture slides",
+  description: `${TEXTBOOK.attribution} The original four induction notes remain supplementary demo adaptations. The book uses 0 as a natural number; its sum example begins at n = 0, unlike the supplementary n ≥ 1 example. Chapters 1–12 and Appendix A are indexed; chapter-end exercise banks and the answer appendix are excluded. PDF text extraction may flatten mathematical notation; consult the original for precise layout. ${SLIDES.attribution}`,
   demo: true,
   materials: [
     { id: "m1", title: "Mathematical Induction", section: "1. The base case",
@@ -14,6 +16,8 @@ export const course = {
       text: "State the target P(k + 1). Relate it to P(k) and identify exactly where the hypothesis is used. In the practice sum, the left-hand side for k + 1 consists of the sum through k followed by the new term (k + 1). Replace only the sum through k using P(k), and then simplify toward (k + 1)(k + 2)/2. Check your own algebra. This handout intentionally does not provide a completed proof." },
     { id: "m4", title: "Mathematical Induction", section: "4. Structure, scope, and integrity",
       text: "A complete induction argument needs the base case and the conditional step for arbitrary k ≥ n₀. Neither alone is sufficient. Conclude the statement for all integers in the stated domain only after both are justified. This handout covers ordinary induction and the sum of the first n positive integers only. Strong induction, graph theory, calculus, and other exercises require additional approved materials. Learning support should ask one reasoning question at a time, not supply a finished assignment proof." },
+    ...textbookPages,
+    ...slidePages,
   ],
 };
 
@@ -27,7 +31,7 @@ export const allowedTags = themes.map(t => t.tag);
 
 export function planFor(tag: string) {
   const theme = themes.find(t => t.tag === tag)!;
-  const sourceId = tag === "base-case" ? "m1" : tag === "inductive-hypothesis" ? "m2" : tag === "inductive-step" ? "m3" : "m4";
+  const sourceId = tag === "proof-structure" ? "tb-p487" : "tb-p160";
   const diagnostic = tag === "base-case"
     ? "Ask pairs to find the starting integer in the statement n ≥ 1, then substitute it into both sides. Ask why checking n = 0 would not address the stated starting point."
     : tag === "inductive-hypothesis"

@@ -3,6 +3,8 @@
   "compileOnSave": false,
   "files": [],
   "references": [
+    { "path": "./lib/course-content" },
+    { "path": "./lib/integrations-anthropic-ai" },
     { "path": "./lib/integrations-openai-ai-server" },
     {
       "path": "./lib/db"

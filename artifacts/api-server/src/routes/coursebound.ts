@@ -44,8 +44,8 @@ router.post("/guidance", async (req, res): Promise<void> => {
   try {
     const result = await liveGuidance(input.data.message, input.data.history);
     res.json(SendQuestionResponse.parse(result));
-  } catch {
-    req.log.warn("Live guidance unavailable; serving labeled reviewed fallback");
+  } catch (e) {
+    req.log.warn({ err: e instanceof Error ? e.message : String(e) }, "Live guidance unavailable; serving labeled reviewed fallback");
     res.json(SendQuestionResponse.parse(fallbackGuidance(input.data.message, input.data.history)));
   }
 });
