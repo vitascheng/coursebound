@@ -30,6 +30,7 @@ _Populate as you build — short repo map plus pointers to the source-of-truth f
 - Online guidance uses Replit AI Integrations. Do not persist raw conversations in the application database or local storage.
 - The privacy threshold is a prototype default of 5 contributions; browser deduplication is not proof of distinct students or anonymity.
 - Readable source view: `scripts/src/format-pages.ts` re-typesets every page/slide/note into Markdown+LaTeX with claude-fable-5-1 (resumable, writes `lib/course-content/src/formatted.json`); the materials page renders it with KaTeX and keeps an "Original extraction" toggle plus per-page verification notes. Rerun the script for new IDs after re-extracting PDFs.
+- Lecture review content is curated separately from the extraction: run `pnpm --filter @workspace/scripts run curate-lectures` (resumable), then `pnpm --filter @workspace/scripts run test:lectures`. Retain the original source IDs for citation auditing rather than deleting the raw slides. Review generated guides against the sources before presenting new content.
 - Textbook pages and lecture slides live in `lib/course-content` (`slides.json` rebuilt by `scripts/extract-slides.py`, which collapses incremental-reveal duplicates and drops logistics slides). Reviewed branches are shared between server and client. The four supplementary notes are exported once from `lib/course-content` (`supplementaryNotes`). Textbook natural numbers include 0; the original supplementary sum exercise deliberately starts at 1.
 
 ## Product
@@ -48,6 +49,9 @@ Reporting windows use UTC and filter the latest update of current opt-in records
 - The user subsequently supplied Clive Newstead's An Infinite Descent into Pure Mathematics v0.7 and requested that it be directly usable during demo testing. It supplements the original induction notes; no real faculty endorsement is implied.
 - The user selected online genuine interaction plus offline preset scenarios and branches, not unrestricted offline questions.
 - The user also supplied 21-128/15-151 lecture slides (Classes 7–28, Kuszmaul & Mackey, Fall 2026). No reuse licence confirmed: show as excerpts, credit instructors, never claim CC licensing for them.
+- Handout lecture browsing must be a numerically ordered Lecture → Sections → focused study pages hierarchy, not a flat dump of slides. Curate useful concepts and examples, omit announcements/repetition/tangential material, and preserve original lecture numbering rather than inventing missing lectures.
+- A review example's problem and solution belong on the same page, with the solution hidden until the student explicitly reveals it. Reset that reveal on navigation and keep solution details out of search previews and visible editorial notes. Source-provided teaching examples are allowed in this library; do not manufacture answers for unsolved prompts or turn homework solution appendices into a new answer bank. Student tutor restrictions are unchanged.
+- Do not add a Featured sources / recommended favorites list to Handout. The creator wants search and the materials directory instead.
 
 ## Gotchas
 

@@ -1,6 +1,7 @@
 import pages from "./textbook.json";
 import slides from "./slides.json";
 import formatted from "./formatted.json";
+export * from "./lecture-study";
 
 export const textbookPages = pages;
 export const slidePages = slides;

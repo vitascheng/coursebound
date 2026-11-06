@@ -8,6 +8,16 @@ import { cn } from '@/lib/utils';
 const remarkPlugins = [remarkGfm, remarkMath];
 const rehypePlugins = [[rehypeKatex, { strict: false, throwOnError: false, output: 'html' }] as const];
 
+/** Inline Markdown/math for headings, study objectives and navigation labels. */
+export function MathText({ source, className }: { source: string; className?: string }) {
+  return (
+    <span className={cn('math-prose', className)}>
+      <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins as never}
+        components={{ p: ({ children }) => <span>{children}</span> }}>{source}</ReactMarkdown>
+    </span>
+  );
+}
+
 /** Renders Markdown with inline ($..$) and display ($$..$$) LaTeX. Used for formatted sources and tutor replies. */
 export function MathMarkdown({ source, className, compact = false }: { source: string; className?: string; compact?: boolean }) {
   return (
