@@ -15,6 +15,12 @@ files = sorted(root.glob("attached_assets/Slides*_nopause_*.pdf"),
 LOGISTICS = re.compile(r"^(news and notes|notes before we start|some reminders|announcements|reminders)", re.I)
 # Deck titles verified against each title slide; the two slide styles don't parse uniformly.
 TITLES = {
+    1: "Statements, Domains, and Proof",
+    2: "Logic, Quantifiers, and Proof Strategy",
+    3: "A Deeper Dive into Logic",
+    4: "Quantifiers at Work: Bounds, SAT, and Sets",
+    5: "Sets, Operations, and Set Proofs",
+    6: "Functions, Images, and Preimages",
     7: "Spending Some More Time with Functions",
     8: "Injections, Surjections, and Bijections",
     9: "More on *jections",

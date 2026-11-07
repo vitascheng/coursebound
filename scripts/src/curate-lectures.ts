@@ -26,6 +26,14 @@ const force = process.env.FORCE === "1";
 const items = [...groups].sort(([a], [b]) => a - b).filter(([number]) =>
   (!selectors.length || selectors.includes(String(number))) && (force || !progress[number]));
 const MODEL = "claude-fable-5-1";
+const EDITORIAL_NOTES: Record<number, string> = {
+  1: "The Finger Game has a complete worked expected-payoff argument on the final slides; retain its exact payoff signs and probabilities if used. Write monetary amounts as USD, not unescaped dollar signs.",
+  2: "The 64=65 rearrangement is diagram-dependent; omit it rather than guessing geometry from flattened text.",
+  3: "Focus on usable logic and proof methods. Omit the informal Goedel/incompleteness aside and complexity tangent rather than turning informal claims about mathematical provability into definitions of propositional equivalence.",
+  4: "The source roster {2,4,6,8} omits zero while its predicate says even natural numbers below 10. In this course N includes zero. Avoid that inconsistent roster/predicate comparison or explicitly flag the discrepancy; never claim those two displayed sets are equal. Schur colors are visual: do not guess them from text. SAT encoding/quantifier concepts are usable without reconstructing colors.",
+  5: "The function-image preview is a definition, not a homework problem or solution. It may be summarized without completing Homework 2. Merge the rational-inequality problem and its provided two-containment solution into one example.",
+  6: "Merge all the image-proof stages into one worked example. Do not invent arrow assignments; explicit image/preimage values and definitions are recoverable without guessing arrows.",
+};
 
 const SYSTEM = String.raw`You are an expert mathematics course editor making concise, accurate REVISION GUIDES, not transcribing slides. The supplied lecture is the ONLY source. Return one JSON object in ENGLISH, without fences:
 {
@@ -90,13 +98,14 @@ function validate(raw: Record<string, any>, number: number): LectureGuide {
 await batchProcess(items, async ([number, pages]) => {
   // Graded-work references and long homework proof appendices are not needed
   // for a review guide and must not consume the generation budget.
-  const forcedExcluded = pages.filter(page => /\b(?:HW\s*\d+|homework\s*\d+)\b/i.test(page.section))
+  const forcedExcluded = pages.filter(page => /\b(?:HW\s*\d+|homework\s*\d+)\b/i.test(page.section) && !/\bpreview\b/i.test(page.section))
     .map(page => ({ sourceIds: [page.id], reason: "Explicit homework reference or assignment solution; not part of the review example library." }));
   const forcedIds = new Set(forcedExcluded.flatMap(e => e.sourceIds));
   const response = await anthropic.messages.create({
     model: MODEL, max_tokens: 8192, output_config: { effort: "low" }, system: SYSTEM,
     messages: [{ role: "user", content: JSON.stringify({
       lecture: number, title: pages[0].title,
+      editorialNotes: EDITORIAL_NOTES[number],
       pages: pages.filter(page => !forcedIds.has(page.id)).map(page => {
         const formatted = formattedFor(page.id);
         return { id: page.id, markdown: formatted?.markdown ?? page.text, checks: formatted?.checks ?? [], rawWhenUncertain: formatted?.checks.length ? page.text : undefined };
@@ -123,6 +132,17 @@ function editorialReview(guide: LectureGuide) {
     "The triangle T_n and the upper bound": "The triangle $T_n$ and the upper bound",
     "Lower bound: n lines never cover T_n": "Lower bound: $n$ lines never cover $T_n$",
   };
+  if (guide.number === 4) {
+    const bonus = new Set(["s4-p24", "s4-p25"]);
+    guide.sections = guide.sections.map(section => ({
+      ...section,
+      cards: section.cards.filter(card => ![...card.sourceIds, ...card.solutionSourceIds].every(id => bonus.has(id))),
+    })).filter(section => section.cards.length > 0);
+    const used = new Set(guide.sections.flatMap(section => section.cards.flatMap(card => [...card.sourceIds, ...card.solutionSourceIds])));
+    const excluded = new Set(guide.excluded.flatMap(item => item.sourceIds));
+    const omit = [...bonus].filter(id => guide.sourceIds.includes(id) && !used.has(id) && !excluded.has(id));
+    if (omit.length) guide.excluded.push({ sourceIds: omit, reason: "Optional chessboard puzzle; omitted to keep this revision guide focused on quantifiers, SAT certificates, and set reasoning." });
+  }
   if (guide.number === 17) {
     const homeworkAppendix = new Set(["s17-p23", "s17-p24", "s17-p25"]);
     guide.sections = guide.sections.map(section => ({
@@ -136,6 +156,9 @@ function editorialReview(guide: LectureGuide) {
   }
   for (const section of guide.sections) for (const card of section.cards) {
     card.title = titleMath[card.title] ?? card.title;
+    if (guide.number === 6) {
+      card.body = card.body.replace("The codomain of $f$ must be the domain of $g$.", "In this setup, the codomain of $f$ matches the domain of $g$.");
+    }
     if (guide.number === 7 && card.kind === "example" && card.sourceIds.includes("s7-p8")) {
       // The five tabulated preimage answers are supplied; the extra nested
       // challenge has no supplied answer and must not enter the answer bank.

@@ -1,5 +1,719 @@
 [
   {
+    "id": "s1-p1",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 1 of 15 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\nClass 1: Statements, Do-\nmains, and Proof\nBill Kuszmaul and John Mackey\nAugust 24, 2026\n∀∃=⇒□"
+  },
+  {
+    "id": "s1-p2",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 2 of 15 · Welcome to Concepts",
+    "text": "Welcome to Concepts\nYou\nBring questions,\nexamples, and the\ncreative juice.\nYou are\nawesome!\nYour teaching\nteam\nSay hello to your\ninstructors and\nTeaching Assistants.\nThey are instrumental\nto your learning.\nThey are\nawesome!\nOur shared goal\nBecome precise,\ncreative, and\nconvincing\nmathematical\nthinkers.\nWe are\nfortunate!\nProof is not a ritual. It is a way to make reasoning visible and\ntrustworthy.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p3",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 3 of 15 · By the end of today, you should be able to. . .",
+    "text": "By the end of today, you should be able to. . .\n▶distinguish an expression, a predicate, and a proposition;\n▶explain why a variable’s domain and quantiﬁers matter;\n▶identify a step that is an implication but not an equivalence;\n▶explain why examples and experiments provide evidence but not\nproof of a universal claim;\n▶improve an incomplete mathematical argument so that a reader can\nverify it.\nToday’s central idea\nA mathematical claim becomes meaningful only after its objects,\ndomains, and quantiﬁers are clear. A proof must then preserve the\ncorrect logical direction and justify its conclusion.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p4",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 4 of 15 · This week: what to do and where to get help",
+    "text": "This week: what to do and where to get help\nBefore the next class\n▶Read the syllabus and early\ncourse notes on Canvas.\n▶Read Clive, Section 1.1.\n▶Read Proof Writing:\nExpectations, Examples, and a\nSelf-Check Guide.\n▶Begin Homework 1. It is due\nWednesday, September 2, at 11\np.m. through Gradescope.\nHelp is part of the course\n▶Teaching Assistants hold two\nweekly recitation sessions; oﬃce\nhours are linked there.\n▶The Student Academic Success\nCenter oﬀers supplemental\ninstruction and tutoring.\n▶LaTeX/Gradescope session:\nSaturday, August 29, noon–2\np.m., DH 2210.\n▶Proof-writing session: Sunday,\nAugust 30, 2–4 p.m., DH 2210.\nMidterms: September 21, October 26, and November 16. Full grading details\nare in the syllabus.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p5",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 5 of 15 · Collaboration and AI: learn together, write your own proof",
+    "text": "Collaboration and AI: learn together, write your own proof\nPermitted and encouraged\n▶Discuss deﬁnitions, examples,\nand possible approaches with\nclassmates, instructors, and\nTAs.\n▶Ask AI to explain a course\nconcept or generate a new,\nanalogous practice problem.\n▶Ask for feedback on a proof\nthat you have already written.\n▶Use help to learn, then write\nthe submitted argument\nyourself.\nNot permitted\n▶Request or copy a solution to\nan assigned problem.\n▶Submit proof text written by\nanother person or by AI.\n▶Ask AI to complete or rewrite\na partial homework solution\nfor submission.\n▶Use an argument that you\ncannot independently explain\nand defend.\nCollaboration should improve your understanding, not replace your\nreasoning.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p6",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 6 of 15 · A purported solution",
+    "text": "A purported solution\nProblem\nFind all real numbers x satisfying\n√\nx −3 = x −5.\nA student’s argument\n√\nx −3 = x−5 =⇒x−3 = (x−5)2 =⇒0 = (x−4)(x−7) =⇒x = 4 or x\nWhat has been\nproved?\nWhich step is not\nreversible?\nWhat still must be\nchecked?\nAt this stage, 4 and 7 are only candidate values.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p7",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 7 of 15 · A complete solution: necessity and veriﬁcation",
+    "text": "A complete solution: necessity and veriﬁcation\nSolution\nSuppose that x ∈R satisﬁes √x −3 = x −5.\nSince the left-hand side is nonnegative, x −5 ≥0, so x ≥5. Squaring\nboth sides gives\nx −3 = (x −5)2\n⇐⇒\n0 = x2 −11x + 28 = (x −4)(x −7).\nThus x = 4 or x = 7. Since x ≥5, only x = 7 is possible.\nConversely,\n√\n7 −3 = 2 = 7 −5,\nso x = 7 really is a solution. Therefore the solution set is {7}.\nNecessity: every solution must be\n7.\nVeriﬁcation: 7 actually works.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p8",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 8 of 15 · Roots, domains, and repaired theorems",
+    "text": "Roots, domains, and repaired theorems\nStatement A\n(√x)2 = x.\nAs written, this is not yet a\nproposition: x is free and its\ndomain is unspeciﬁed.\nHow would you repair it?\nStatement B\n√\nx2 = x.\nIs this true for every real x? Test\nan edge case before trying to\nprove it.\nA true repair\n∀x ∈[0, ∞),\n(√x)2 = x.\nFor negative real x, the real square\nroot √x is not deﬁned.\nCounterexample and repair\nAt x = −3,\n√\nx2 = 3̸ = −3. The\ncorrect theorem is\n∀x ∈R,\n√\nx2 = |x|.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p9",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 9 of 15 · Reading a theorem logically",
+    "text": "Reading a theorem logically\nRecall these handy sets:\nN ⊆Z ⊆Q ⊆R ⊆C\nThe Division Theorem\nFor every a ∈Z and every b ∈Z with b̸ = 0, there is a\nunique pair of integers q, r such that\na = bq + r\nand\n0 ≤r < |b|.\nWhich\nobjects are\nchosen ﬁrst?\nWhich\nobjects may\ndepend on\nthem?\nWhere does\nuniqueness\nappear?\nWhy is b̸ = 0\nrequired?\nIn symbols: ∀a ∈Z ∀b ∈Z \\ {0} ∃! (q, r) ∈Z2 satisfying the displayed\nconditions.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p10",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 10 of 15 · Absolute value over the complex numbers",
+    "text": "Absolute value over the complex numbers\nRecall\nEvery complex number has the\nform\nz = a + bi,\na, b ∈R,\nand its absolute value is\n|z| =\np\na2 + b2.\nTrue or false?\n∀z ∈C,\n|z2| = |z|2.\nTest a few examples, then decide\nwhat a proof would have to\nestablish.\nTheorem\nFor every complex number z,\n|z2| = |z|2.\nThe proof will use the identity\n√\nx2 = |x| from the preceding discussion.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p11",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 11 of 15 · Proof of the complex absolute-value theorem",
+    "text": "Proof of the complex absolute-value theorem\nProof\nLet z = a + bi, where a, b ∈R. Then\nz2 = (a2 −b2) + 2abi,\n|z2| =\np\n(a2 −b2)2 + (2ab)2\n=\np\na4 + 2a2b2 + b4\n=\np\n(a2 + b2)2\n= a2 + b2\n= |z|2.\nThe fourth equality holds because a2 + b2 ≥0. Hence |z2| = |z|2 for every\nz ∈C.\nThe domain and the nonnegativity justiﬁcation are part of the proof.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p12",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 12 of 15 · The Finger Game",
+    "text": "The Finger Game\nRules\nOne player is the odd player; the\nother is the even player. On the\ncount of three, each player shows\none or two ﬁngers.\nThe table gives the payoﬀto the\nodd player:\n▶positive entries: even pays\nodd;\n▶negative entries: odd pays\neven.\nExperiment\nPlay 12 rounds with a partner.\nUse any strategy you like and\nrecord the odd player’s total\nPayoﬀto the odd player\nEven player\nOdd player\n1\n2\n1\n−2\n+3\n2\n+3\n−4\nWhich player has an advantage?\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p13",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 13 of 15 · Experiment, conjecture, proof",
+    "text": "Experiment, conjecture, proof\nWhat did your games\nsuggest?\n▶Which player ﬁnished\nahead?\n▶Did diﬀerent pairs get\ndiﬀerent answers?\n▶Did either player appear to\nhave a reliable strategy?\nWhat could make the\nevidence misleading?\n▶a small sample;\n▶random variation;\n▶diﬀerent strategies;\n▶adapting to an opponent\nduring play.\nThe proof-course distinction\nA particular experiment can motivate a conjecture, test an idea, or reveal\na counterexample. It does not by itself prove the value of the game.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p14",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 14 of 15 · Expected payoﬀ",
+    "text": "Expected payoﬀ\nLet\np = Pr(odd player shows 1),\nq = Pr(even player shows 1).\nThe odd player’s expected payoﬀper round is\nE(p, q) = (−2)pq + 3p(1 −q) + 3(1 −p)q −4(1 −p)(1 −q).\nboth show 1\nodd 1, even 2\nodd 2, even 1\nboth show 2\nAfter collecting like terms\nE(p, q) = −4 + 7p + 7q −12pq.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s1-p15",
+    "title": "Class 1: Statements, Domains, and Proof · 21-128/15-151 lecture slides",
+    "section": "Class 1 · slide 15 of 15 · The odd player can guarantee an advantage",
+    "text": "The odd player can guarantee an advantage\nA revealing form of the expected payoﬀis\nE(p, q) = 1\n12 −12\n\u0012\np −7\n12\n\u0013 \u0012\nq −7\n12\n\u0013\n.\nOdd player’s guarantee\nChoosing p = 7\n12 gives\nE\n\u0012 7\n12, q\n\u0013\n= 1\n12\nfor every strategy q of the even\nplayer.\nWhy the value is exact\nChoosing q = 7\n12 gives\nE\n\u0012\np, 7\n12\n\u0013\n= 1\n12\nfor every strategy p of the odd\nplayer.\nConclusion\nThe game has value exactly $ 1\n12 per round in expected payoﬀto the odd\nplayer. Over 12 rounds the expected advantage is only $1, so one\nexperiment may easily favor either player.\n21-128 and 15-151\n—\nClass 1: Statements, Domains, and Proof"
+  },
+  {
+    "id": "s2-p1",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 1 of 23 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\nClass 2: Logic, Quantiﬁers,\nand Proof Strategy\nBill Kuszmaul and John Mackey\nAugust 26, 2026\n∀every\n∃! exactly one\nhypothesis =⇒conclusion"
+  },
+  {
+    "id": "s2-p2",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 2 of 23 · This week: reading, results, and Homework 1",
+    "text": "This week: reading, results, and Homework 1\nRead before the next class\n▶Clive, Sections 1.2 and 1.3.\n▶Proof Writing: Expectations,\nExamples, and a Self-Check Guide, if\nyou have not already read it.\n▶Keep the Discrete Math Primer nearby\nas a reference.\nWhen you cite a result\n▶You may use named or numbered\nresults from Clive and the Primer.\n▶State clearly which result you are using.\n▶Check that its hypotheses apply in\nyour situation.\nHomework 1\nHomework 1 is due Wednesday, September 2, at 11 p.m. through Gradescope."
+  },
+  {
+    "id": "s2-p3",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 3 of 23 · Help this weekend",
+    "text": "Help this weekend\nLATEX and Proofs\nSaturday, August 29\nnoon–2 p.m.\nDH 2210\nLATEX and Proofs\nSunday, August 30\n2–4 p.m.\nDH 2210\nAsking for help early is part of succeeding in a proof course!"
+  },
+  {
+    "id": "s2-p4",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 4 of 23 · Around CMU this week",
+    "text": "Around CMU this week\nMSCF Trading\nCompetition\nExplore the competition\nand registration informa-\ntion on the MSCF site.\nFilling Space\nExplore a distinctive\ncampus art project.\nIce Cream\nA welcome-week break\nwith the community."
+  },
+  {
+    "id": "s2-p5",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 5 of 23 · Recall Day 1",
+    "text": "Recall Day 1\nDiscuss with the people around you: what were the main mathematical\nlessons from class and recitation?\nOne idea\nName a deﬁnition or\nprinciple that\nmattered.\nOne example\nRecall an equation,\ntheorem, or game\nfrom class.\nOne distinction\nIdentify two things\nthat we learned not\nto confuse.\nBe ready to report one idea from your group."
+  },
+  {
+    "id": "s2-p6",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 6 of 23 · Four mathematical lessons from Day 1",
+    "text": "Four mathematical lessons from Day 1\nDomains and quantiﬁers\nThey are part of the mathematical claim,\nnot optional decoration.\nCandidate solutions\nA nonreversible operation may produce\npossibilities that still need checking.\nNecessity and veriﬁcation\nShow what every solution must be, then\nverify that the proposed solution works.\nEvidence and proof\nExamples and experiments can suggest a\nclaim; they do not prove a universal\nstatement."
+  },
+  {
+    "id": "s2-p7",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 7 of 23 · Today: from formulas to proofs",
+    "text": "Today: from formulas to proofs\nLanguage\nexpression,\npredicate,\nproposition\nLogic\nconnectives,\nimplication,\nquantiﬁers\nMethod\nparse, explore,\nplan, write\nProof\nexistence,\nuniqueness,\nand examples\nWe will ﬁnish by diagnosing a diagram that appears to prove that 0 = 1."
+  },
+  {
+    "id": "s2-p8",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 8 of 23 · Expression, predicate, proposition",
+    "text": "Expression, predicate, proposition\nExpression\nx + 3\nIt denotes a mathematical\nobject, but it is not true or\nfalse.\nPredicate\nx + 3 = 7\nIts truth depends on the\nvalue and domain of the\nfree variable x.\nProposition\n∃x ∈Z (x + 3 = 7)\nIt has no free variables and\nhas a deﬁnite truth value.\nA formula becomes a proposition only after every variable has been assigned a role."
+  },
+  {
+    "id": "s2-p9",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 9 of 23 · Logical connectives",
+    "text": "Logical connectives\nNot\n¬p\n“not p”\nAnd\np ∧q\n“p and q”\nOr\np ∨q\n“p or q”\nImplies\np ⇒q\n“if p, then q”\nIf and only if\np ⇔q\n“p iﬀq”\nParentheses can change the formula\n(p ∧q) ⇒r\nand\np ∧(q ⇒r)\nneed not have the same truth value."
+  },
+  {
+    "id": "s2-p10",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 10 of 23 · Implication is directional",
+    "text": "Implication is directional\np ⇒q\np\nq\np ⇒q\nT\nT\nT\nT\nF\nF\nF\nT\nT\nF\nF\nT\nTo disprove an implication, make\nits hypothesis true and its\nconclusion false.\nAn implication and its converse\nFor x ∈R,\nx = 2\n=⇒\nx2 = 4.\nThe converse is\nx2 = 4\n=⇒\nx = 2,\nand it is false because x = −2 satisﬁes the\nhypothesis but not the conclusion.\nProving q ⇒p does not prove p ⇒q."
+  },
+  {
+    "id": "s2-p11",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 11 of 23 · Quantiﬁers and dependence",
+    "text": "Quantiﬁers and dependence\nChoose n ﬁrst\n∀n ∈Z ∃m ∈Z (m > n).\nThis is true: after n is known, choose\nm = n + 1.\nThe witness m is allowed to depend on n.\nChoose m ﬁrst\n∃m ∈Z ∀n ∈Z (m > n).\nThis is false: no single integer is larger than\nevery integer.\nChanging the order of quantiﬁers can change the truth value."
+  },
+  {
+    "id": "s2-p12",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 12 of 23 · Unique existence means two obligations",
+    "text": "Unique existence means two obligations\n∃! x ∈S P(x)\nExistence\nProduce at least one x ∈S for\nwhich P(x) is true.\nUniqueness\nShow that any two elements of S\nsatisfying P must be equal.\nA theorem we will prove today\nFor every prime p ≥3, there is a unique ordered pair (n, m) ∈(N+)2\nsuch that\np = n2 −m2."
+  },
+  {
+    "id": "s2-p13",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 13 of 23 · A workﬂow for proving a theorem",
+    "text": "A workﬂow for proving a theorem\nParse\nhypotheses,\nconclusion,\ndomains,\nquantiﬁers\nExplore\nexamples, edge\ncases, altered\nhypotheses\nPlan\nunpack\ndeﬁnitions\nand choose\na proof form\nWrite and\ncheck\njustify each\nstep and reach\nthe stated goal\nScratchwork may move backward; the ﬁnal proof must establish the conclusion in a\nvalid direction."
+  },
+  {
+    "id": "s2-p14",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 14 of 23 · Consecutive positive integers: parse the claim",
+    "text": "Consecutive positive integers: parse the claim\nTheorem\nThe product of any two consecutive positive integers is never a perfect square.\nIn symbols\nWe want to prove\n∀n ∈N+ ∀m ∈N,\nn(n + 1)̸ = m2.\nA perfect square is a number of the form m2 for\nsome m ∈N.\nTest the hypothesis\nIs the word positive necessary?\n0 · 1 = 02.\nYes: allowing n = 0 makes the\ntheorem false."
+  },
+  {
+    "id": "s2-p15",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 15 of 23 · Consecutive products: discover the proof",
+    "text": "Consecutive products: discover the proof\nSmall cases\n1 < 2 < 4,\n4 < 6 < 9,\n9 < 12 < 16.\nEach product lies between two\nconsecutive squares.\nThe general pattern\nFor n ∈N+,\nn2 < n(n + 1) < (n + 1)2.\nIndeed,\nn2 < n2 + n\nbecause n > 0, and\nn2 + n < n2 + 2n + 1\nbecause n + 1 > 0.\nWhy does being between n2 and (n + 1)2 rule out every square?"
+  },
+  {
+    "id": "s2-p16",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 16 of 23 · Consecutive products: formal proof",
+    "text": "Consecutive products: formal proof\nFix arbitrary n ∈N+ and m ∈N. We will prove that m2̸ = n(n + 1).\nCase 1: m ≤n\nm2 ≤n2 < n(n + 1).\nTherefore m2̸ = n(n + 1).\nCase 2: m > n\nSince m and n are integers, m ≥n + 1.\nHence\nm2 ≥(n + 1)2 > n(n + 1).\nTherefore m2̸ = n(n + 1).\nConclusion\nThe two cases exhaust all possibilities for m. Thus n(n + 1) is not a perfect square for any\nn ∈N+."
+  },
+  {
+    "id": "s2-p17",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 17 of 23 · A much stronger theorem",
+    "text": "A much stronger theorem\nErd˝os–Selfridge Theorem (1975)\nThe product of two or more consecutive positive integers is never a nontrivial perfect power.\nEquivalently, the equation\nn(n + 1) · · · (n + k −1) = yr\nhas no solution in positive integers when k ≥2 and r ≥2.\nOur elementary theorem is the special case k = 2 and r = 2."
+  },
+  {
+    "id": "s2-p18",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 18 of 23 · A prime as a diﬀerence of squares",
+    "text": "A prime as a diﬀerence of squares\nTheorem\nFor every prime p ≥3, there is a unique ordered pair (n, m) ∈(N+)2 such that\np = n2 −m2.\nExplore small primes\n3 = 22 −12,\n5 = 32 −22,\n7 = 42 −32.\nConjecture\nWhat formulas do these examples\nsuggest?\nn = p + 1\n2\n,\nm = p −1\n2\n."
+  },
+  {
+    "id": "s2-p19",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 19 of 23 · Diﬀerence of squares: existence",
+    "text": "Diﬀerence of squares: existence\nLet p ≥3 be prime. Then p is odd.\nChoose the pair\nSet\nn = p + 1\n2\n,\nm = p −1\n2\n.\nSince p is odd and p ≥3, both numbers lie\nin N+.\nVerify the equation\nn2 −m2 = (n −m)(n + m)\n= 1 · p\n= p.\nThus a suitable ordered pair exists.\nFor existence, oddness is enough; primality will matter for uniqueness."
+  },
+  {
+    "id": "s2-p20",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 20 of 23 · Diﬀerence of squares: identify the factors",
+    "text": "Diﬀerence of squares: identify the factors\nSuppose that (n, m) ∈(N+)2 satisﬁes p = n2 −m2.\nFactor and order\np = (n −m)(n + m).\nSince p > 0 and n, m > 0,\n0 < n −m < n + m.\nThus the two factors are positive and listed\nin increasing order.\nUse primality\nThe only positive factorization of the\nprime p in increasing order is\np = 1 · p.\nTherefore\nn −m = 1,\nn + m = p."
+  },
+  {
+    "id": "s2-p21",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 21 of 23 · Diﬀerence of squares: solve and conclude",
+    "text": "Diﬀerence of squares: solve and conclude\nFrom\nn −m = 1\nand\nn + m = p,\nwe recover the pair.\nAdd the equations\n2n = p + 1\n=⇒\nn = p + 1\n2\n.\nSubtract the equations\n2m = p −1\n=⇒\nm = p −1\n2\n.\nUniqueness\nEvery suitable ordered pair equals\n\u0012p + 1\n2\n, p −1\n2\n\u0013\n.\nTogether with existence, this proves unique existence."
+  },
+  {
+    "id": "s2-p22",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 22 of 23 · Can 64 = 65?",
+    "text": "Can 64 = 65?\nConsider the rearrangement of the same four pieces.\n5\n8\n5\n5\n8\n3\n3\nArea = 13 · 5 = 65.\n3\n5\n5\n3\n8\n3\n5\n5\n3\nIt appears to be an 8 × 8 square.\nWhere is the hidden error?"
+  },
+  {
+    "id": "s2-p23",
+    "title": "Class 2: Logic, Quantifiers, and Proof Strategy · 21-128/15-151 lecture slides",
+    "section": "Class 2 · slide 23 of 23 · Why the rearrangement fails",
+    "text": "Why the rearrangement fails\npurported 8 × 8 square\nwidth 1/13\nheight\n1/13\n8 × 40\n13\n105\n13 × 5\nschematic; the mismatch is exaggerated\nThe drawing hides the true\nmeasurements\n▶The segments labeled “3”\nactually have length 40\n13.\n▶The upper rectangle is 5 × 105\n13 .\n▶The lower rectangle is 8 × 40\n13.\n▶The area remains 65; the union is\nnot an 8 × 8 square."
+  },
+  {
+    "id": "s3-p1",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 1 of 21 · Class 3: A Deeper Dive into Logic",
+    "text": "Class 3: A Deeper Dive into Logic\nSome Reminders:\n▶Please read sections 1.3 and 2.1 of Clive for next week\n▶LaTeX/Gradescope/Proof-Writing sessions:\nThis Saturday 12–2, Sunday 2-4, DH 2210.\n▶Bring laptops for these!"
+  },
+  {
+    "id": "s3-p2",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 2 of 21 · End of Last Lecture",
+    "text": "End of Last Lecture\nTheorem: For every prime p ≥3, there is a unique ordered pair\n(n, m) ∈(N)2 such that\np = n2 −m2.\nLast time:\nProved such a pair exists.\nWarmup for today:\nProve the pair is unique."
+  },
+  {
+    "id": "s3-p3",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 3 of 21 · Suppose p = n2 −m2 where p ≥3 prime and n, m ∈N.",
+    "text": "Suppose p = n2 −m2 where p ≥3 prime and n, m ∈N.\n=⇒p = (n −m)(n + m).\nSince p > 0 and n + m ≥0, must be that n + m and n −m are\npositive.\nSo n −m and n + m are positive factors of p with n −m ≤n + m.\nSince p is prime, must be that n −m = 1 and n + m = p.\nAdding the equations, 2n = p + 1. So n = p+1\n2 .\nThus m = p−1\n2 .\nSo there is only one pair (n, m) ∈(N)2 such that p = n2 −m2."
+  },
+  {
+    "id": "s3-p4",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 4 of 21 · Today’s Lecture: Let’s talk about logic.",
+    "text": "Today’s Lecture: Let’s talk about logic."
+  },
+  {
+    "id": "s3-p9",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 9 of 21 · Tautologies",
+    "text": "Tautologies\nA tautology is a propositional formula that is true, no matter what\nthe truth values of its variables are.\nAre these tautologies?\np ∨(¬p). Yes.\n(p ∨q) ⇒p. No! Take p false, q true.\n(p ⇒q) ∨(q ⇒p). Yes.\nProof by truth table: One can prove formula is a tautology by\nexamining all possible assignments of truth values to its variables\nand showing that it evaluates to true in every case."
+  },
+  {
+    "id": "s3-p10",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 10 of 21 · Beyond Truth Tables",
+    "text": "Beyond Truth Tables\nSometimes there’s a shorter proof.\nExample: (p ∨(¬p)) ∨(q ∨r ∨s ∨t ∨u ∨v)\nTruth table would be 128 lines long!\nGive me a shorter proof...\nMajor open question in computer science: Is there an efficient\nalgorithm to determine if a formula is a tautology?\nSuch an algorithm exists if and only if P=NP!\nYou can learn about this 21-228 or 15-251!"
+  },
+  {
+    "id": "s3-p11",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 11 of 21 · How we use tautologies in proofs",
+    "text": "How we use tautologies in proofs\nWhen we establish a chain of implications vertically:\np\n⇒q\n⇒r\n⇒s\nwe mean (p ⇒q) ∧(q ⇒r) ∧(r ⇒s).\nWe then use the tautology\n[(p ⇒q) ∧(q ⇒r) ∧(r ⇒s)] ⇒(p ⇒s)\nto deduce (p ⇒s).\nThis argument is called hypothetical syllogism."
+  },
+  {
+    "id": "s3-p12",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 12 of 21 · Contradictions",
+    "text": "Contradictions\nA contradiction is a formula that is false no matter how its\nvariables are set.\nAre these contradictions?\np ∧(¬p). Yes!\np ⇒(¬p). No! If p is false, the formula is true.\nProof by contradiction: One can prove a theorem by showing\nthat its negation implies a contradiction!"
+  },
+  {
+    "id": "s3-p13",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 13 of 21 · Logical Equivalence",
+    "text": "Logical Equivalence\nTwo propositional formulae are logically equivalent iff they have\nidentical columns in a truth table.\nExample:\np ∨q and q ∨p.\nTwo mathematical statements are logically equivalent iff each can\nbe logically derived from the other.\nQuestion: Are all true mathematical propositions logically\nequivalent?"
+  },
+  {
+    "id": "s3-p14",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 14 of 21 · Insane Result from Logic",
+    "text": "Insane Result from Logic\nG¨odel’s Incompleteness Theorem: (informal)\nThere exist true statements that can not be proven.\nSo not all true mathematical propositions are logically equivalent.\nYou can also learn about this in 21-228 or 15-251!\nMeanwhile, here’s a video to watch:\nIncompleteness ."
+  },
+  {
+    "id": "s3-p15",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 15 of 21 · Helpful Logical Equivalences",
+    "text": "Helpful Logical Equivalences\nDeMorgan’s Laws: ¬(p ∨q) ≡((¬p) ∧(¬q))\nand ¬(p ∧q) ≡((¬p) ∨(¬q)).\nContrapositive: p ⇒q ≡(¬q) ⇒(¬p).\nImplication Replacement: p ⇒q ≡q ∨(¬p).\nBi-Implication: p ⇔q ≡(p ⇒q) ∧(q ⇒p).\nDistributivity: p ∨(q ∧r) ≡(p ∨q) ∧(p ∨r) and\np ∧(q ∨r) ≡(p ∧q) ∨(p ∧r).\nRemember: Parenthesization matters!"
+  },
+  {
+    "id": "s3-p16",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 16 of 21 · Proving a Theorem",
+    "text": "Proving a Theorem\nTheorem: ∀n ∈N, n is prime ⇒((n is odd) ∨(n = 2)).\nProof: Let n ∈N. We prove the contrapositive\n((n is even) ∧(n̸ = 2)) ⇒n is not prime.\nAssume that (n is even) ∧(n̸ = 2).\nThen n = 2k for some integer k. n̸ = 2 ⇒k̸ = 1.\nn ∈N ⇒k ≥0. We consider 2 exhaustive cases.\n(1) If k = 0, then n = 0 and n is not prime.\n(2) If k > 1, then n has a positive factor (2!) other than 1 and n,\nand hence n is not prime, as desired."
+  },
+  {
+    "id": "s3-p17",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 17 of 21 · Reasoning about Quantified Statements",
+    "text": "Reasoning about Quantified Statements\nCool Fact: Any quantified statement is logically equivalent to a\nstatement where all quantifiers are at the beginning.\nExample:\n(∀x ∈R P(x)) ∧(∃y ∈R Q(y))\nis logically equivalent to\n∀x ∈R ∃y ∈R [P(x) ∧Q(y)].\nThis format is called prenex normal form."
+  },
+  {
+    "id": "s3-p18",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 18 of 21 · Negating Statements in Prenex Normal Form",
+    "text": "Negating Statements in Prenex Normal Form\nCool Fact: To negate a statement in prenex normal form, we\nchange all ∀to ∃, change all ∃to ∀and then negate the predicate.\nExample:\nNegation of\n∀x ∈R ∃y ∈R P(x, y)\nis...\n∃x ∈R ∀y ∈R ¬P(x, y),"
+  },
+  {
+    "id": "s3-p19",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 19 of 21 · Question: Can we swap order of ∃and ∀?",
+    "text": "Question: Can we swap order of ∃and ∀?\n∃y ∈T ∀x ∈S P(x, y)\n∀x ∈S ∃y ∈T P(x, y)\nIs there any relationship between these statements?\nIt turns out that red ⇒blue."
+  },
+  {
+    "id": "s3-p20",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 20 of 21 · Proving and Disproving ∃!x ∈S P(x)",
+    "text": "Proving and Disproving ∃!x ∈S P(x)\n∃!x ∈S P(x) ≡\n(∃x ∈S P(x)) ∧(∀x, y ∈S (P(x) ∧P(y)) ⇒(x = y))\n“There is at least one x and at most one x”\nThe negation is\n(∀x ∈S ¬P(x)) ∨(∃x, y ∈S (P(x) ∧P(y)) ∧(x̸ = y))\n“Either there is no such x or there are two or more such x”."
+  },
+  {
+    "id": "s3-p21",
+    "title": "Class 3: A Deeper Dive into Logic · 21-128/15-151 lecture slides",
+    "section": "Class 3 · slide 21 of 21 · Proving another Theorem",
+    "text": "Proving another Theorem\nTheorem: ∀x ∈R ∃y ∈R\n(y < x) ∧(|x −y| = 1).\nProof: Let x ∈R. We will find y (in terms of x) such that the\npredicate is satisfied.\nConsider y = x −1. Then, y ∈R (by closure), y = x −1 < x, and\n|x −y| = |x −(x −1)| = |1| = 1, as desired.\nThe proof is complete."
+  },
+  {
+    "id": "s4-p1",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 1 of 25 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\nClass 4: Quantiﬁers at Work\nBounds, SAT, and Sets\nBill Kuszmaul and John Mackey\nMonday, August 31, 2026\n1\n∃M ∀x\nSAT/UNSAT {x ∈U : P(x)}"
+  },
+  {
+    "id": "s4-p3",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 3 of 25 · Recall Class 3",
+    "text": "Recall Class 3\nWith your neighbors\nReconstruct the reusable mathematical ideas from Friday’s class!\nHow can we recognize a\ntautology or a\ncontradiction?\nHow do we negate a\nquantiﬁed statement?\nWhat must be proved\nwhen a claim contains ∃!?\nWhat changes when we reverse ∀and ∃?"
+  },
+  {
+    "id": "s4-p4",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 4 of 25 · Four ideas to carry forward",
+    "text": "Four ideas to carry forward\nTautology and contradiction\nA tautology is true under every truth\nassignment; a contradiction is false under\nevery truth assignment.\nContrapositive\np ⇒q\n≡\n¬q ⇒¬p.\nNegating quantiﬁers\n¬∀x P(x) ≡∃x ¬P(x),\n¬∃x P(x) ≡∀x ¬P(x).\nUnique existence\n∃!x P(x) = existence + at most one."
+  },
+  {
+    "id": "s4-p5",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 5 of 25 · Same symbols, radically diﬀerent meanings",
+    "text": "Same symbols, radically diﬀerent meanings\nLet f : R →R.\nOne bound works everywhere\n∃M ≥0 ∀x ∈R,\n|f (x)| ≤M.\nThis says that f is bounded.\nA new bound may be chosen each\ntime\n∀x ∈R ∃M ≥0,\n|f (x)| ≤M.\nHere M may depend on the previously\nchosen x.\nWhich statement is stronger?\nWhich statement is true for every function\nf : R →R?"
+  },
+  {
+    "id": "s4-p6",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 6 of 25 · The weaker statement is automatic",
+    "text": "The weaker statement is automatic\nClaim\nFor every function f : R →R,\n∀x ∈R ∃M ≥0,\n|f (x)| ≤M.\nProof\nFix an arbitrary x ∈R.\nChoose M = |f (x)|.\nThen M ≥0 and\n|f (x)| = M ≤M.\nThus the required M exists. Since x was arbitrary, the claim follows.\nThe witness M = |f (x)| is allowed to depend on x."
+  },
+  {
+    "id": "s4-p7",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 7 of 25 · Negating boundedness",
+    "text": "Negating boundedness\nBounded\n∃M ≥0 ∀x ∈R,\n|f (x)| ≤M.\n¬\nUnbounded\n∀M ≥0 ∃x ∈R,\n|f (x)| > M.\nIn words\nEvery proposed bound can be defeated: no matter how large M is,\nsome value of the function has absolute value greater than M."
+  },
+  {
+    "id": "s4-p8",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 8 of 25 · Example: f (x) = x2 is unbounded",
+    "text": "Example: f (x) = x2 is unbounded\nWhat must we prove?\n∀M ≥0 ∃x ∈R,\nx2 > M.\nWhat would you choose for x after an arbitrary M ≥0 has been ﬁxed?\nProof\nFix an arbitrary M ≥0.\nChoose x = M + 1.\nThen x ∈R and\n|f (x)| = (M + 1)2 = M2 + 2M + 1 > M.\nTherefore f (x) = x2 is unbounded."
+  },
+  {
+    "id": "s4-p9",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 9 of 25 · A combinatorial problem of Schur",
+    "text": "A combinatorial problem of Schur\nQuestion\nCan we color 1, 2, . . . , n with three colors so that no solution of\na + b = c\nis monochromatic? We allow a = b.\nTry n = 6 with your neighbors.\n1\n2\n3\n4\n5\n6\nThis coloring works—but a construction is not yet a veriﬁcation."
+  },
+  {
+    "id": "s4-p10",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 10 of 25 · Verifying the coloring: sums through 4",
+    "text": "Verifying the coloring: sums through 4\nWhat must be checked?\nEvery solution of a + b = c with 1 ≤a ≤b and c ≤6 must use at least two colors.\nc = 2\nc = 3\nc = 4\n1\n+ 1\n= 2\n1\n+ 2\n= 3\n1\n+ 3\n= 4\n2\n+ 2\n= 4\nEach equation uses at least two colors."
+  },
+  {
+    "id": "s4-p11",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 11 of 25 · Verifying the coloring: sums to 5 and 6",
+    "text": "Verifying the coloring: sums to 5 and 6\nc = 5\nc = 6\n1\n+ 4\n= 5\n2\n+ 3\n= 5\n1\n+ 5\n= 6\n2\n+ 4\n= 6\n3\n+ 3\n= 6\nConclusion\nEvery solution of a + b = c in {1, . . . , 6} uses at least two colors. Therefore the displayed\ncoloring is valid."
+  },
+  {
+    "id": "s4-p12",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 12 of 25 · Encoding Schur colorings as SAT",
+    "text": "Encoding Schur colorings as SAT\nFor each integer i and color c, let\nXi,c = “integer i receives color c.”\nAt least one color\nXi,R ∨Xi,G ∨Xi,B.\nAt most one color\n¬Xi,R ∨¬Xi,G,\nand the analogous pairs.\nNo monochromatic sum\nFor a + b = c and every color\nd,\n¬Xa,d ∨¬Xb,d ∨¬Xc,d.\nA satisfying assignment is exactly a valid coloring."
+  },
+  {
+    "id": "s4-p13",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 13 of 25 · A harder benchmark: four colors",
+    "text": "A harder benchmark: four colors\nn = 44: SAT\nThe formula has a satisfying assignment.\nTherefore a four-coloring of {1, . . . , 44}\nwith no monochromatic solution of\na + b = c exists.\n176 variables; 2244 clauses in the basic\nencoding.\nn = 45: UNSAT\nThe formula has no satisfying assignment.\nTherefore every four-coloring of {1, . . . , 45}\ncontains a monochromatic solution of\na + b = c.\n180 variables; 2339 clauses in the basic\nencoding.\nSchur number\nS(4) = 44.\nA SAT assignment is an easily checked witness; an independently checked UNSAT\ncertiﬁcate veriﬁes that all possibilities have been ruled out."
+  },
+  {
+    "id": "s4-p14",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 14 of 25 · Finding an example versus proving optimality",
+    "text": "Finding an example versus proving optimality\nHeuristic search\n▶can ﬁnd good colorings quickly;\n▶can suggest patterns and conjectures;\n▶does not by itself show that no better\ncoloring exists.\nExhaustive search\n▶explores every remaining possibility;\n▶can certify an absolute maximum;\n▶becomes a proof when its certiﬁcate is\nindependently checked.\nGolomb and Baumert used backtracking to establish S(4) = 44 in 1965.\nS. W. Golomb and L. D. Baumert, “Backtrack Programming,” J. ACM 12 (1965), 516–524."
+  },
+  {
+    "id": "s4-p15",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 15 of 25 · Keller’s conjecture: a tiling problem",
+    "text": "Keller’s conjecture: a tiling problem\nThe conjecture\nIn every tiling of Rd by translates of the unit\ncube, must two cubes share a complete\n(d −1)-dimensional face?\n▶In dimension 2, “cubes” are unit squares.\n▶A face-sharing pair shares an entire edge.\n▶Keller proposed the conjecture in 1930.\na full\nshared edge"
+  },
+  {
+    "id": "s4-p16",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 16 of 25 · Keller’s conjecture: the complete answer",
+    "text": "Keller’s conjecture: the complete answer\nBy dimension\ndimension\nconjecture\nd ≤7\ntrue\nd ≥8\nfalse\nWhy SAT enters the proof in dimension 7\n▶A counterexample would give a clique of size\n27 = 128 in one of three ﬁnite Keller graphs.\n▶The clique conditions can be encoded as a\npropositional formula.\n▶SAT solving with symmetry breaking showed\nthat no such clique exists.\n▶A face-sharing-free tiling exists in dimension 8.\nJoshua Brakensiek, Marijn Heule, John Mackey, and David Narv´aez, The Resolution of Keller’s\nConjecture, arXiv:1910.03740."
+  },
+  {
+    "id": "s4-p17",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 17 of 25 · Membership is not containment",
+    "text": "Membership is not containment\nLet\nA = {1, 2}.\nQuestion 1\n1 ∈A ?\nTrue\nQuestion 2\n{1} ∈A ?\nFalse\nQuestion 3\n{1} ⊆A ?\nTrue\nKeep the two relations separate\nx ∈A says that x is one of the elements of A. B ⊆A says that every element of B is an\nelement of A."
+  },
+  {
+    "id": "s4-p18",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 18 of 25 · Two ways to specify a set",
+    "text": "Two ways to specify a set\nRoster notation\nList the elements:\n{2, 4, 6, 8}.\nOrder and repetition do not matter.\nSet-builder notation\nDescribe a property:\n{n ∈N : n is even and n < 10}.\nRestricted set formation\nIf U is an already-given set and P(x) is a property, then\n{x ∈U : P(x)}\ndenotes the subset of U consisting of the elements that satisfy P."
+  },
+  {
+    "id": "s4-p19",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 19 of 25 · Subsets, equality, and double containment",
+    "text": "Subsets, equality, and double containment\nSubset\nA ⊆B\n⇐⇒\n∀x\n\u0000x ∈A ⇒x ∈B\n\u0001\n.\nSet equality\nA = B\n⇐⇒\n∀x\n\u0000x ∈A ⇐⇒x ∈B\n\u0001\n.\nA standard proof strategy\nA = B\n⇐⇒\n(A ⊆B) ∧(B ⊆A).\nProving the two containments separately is called double containment."
+  },
+  {
+    "id": "s4-p20",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 20 of 25 · A set identity is a logical equivalence",
+    "text": "A set identity is a logical equivalence\nClaim\nFor all sets A, B, C,\nA \\ (B ∪C) = (A \\ B) ∩(A \\ C).\nElement proof\nFix an arbitrary object x. Then\nx ∈A \\ (B ∪C) ⇐⇒x ∈A ∧x /∈B ∪C\n⇐⇒x ∈A ∧(x /∈B ∧x /∈C)\n⇐⇒(x ∈A ∧x /∈B) ∧(x ∈A ∧x /∈C)\n⇐⇒x ∈(A \\ B) ∩(A \\ C).\nTherefore the two sets have exactly the same elements, so they are equal."
+  },
+  {
+    "id": "s4-p21",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 21 of 25 · The empty set and the power set",
+    "text": "The empty set and the power set\nLet A = {1, 2}. The power set of A is the set of all subsets of A:\nP(A) = {∅, {1}, {2}, {1, 2}}.\n∅∈P(A)?\nTrue\n∅⊆A?\nTrue\n1 ∈P(A)?\nFalse\n|P(A)|?\n4\nFor a ﬁnite set with n elements, its power set has 2n elements."
+  },
+  {
+    "id": "s4-p22",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 22 of 25 · Russell’s paradox: can there be a set of all sets?",
+    "text": "Russell’s paradox: can there be a set of all sets?\nSuppose\nAssume that there is a set U containing every set.\nSince U is already a set, restricted set-builder notation would allow us to form\nR = {S ∈U : S /∈S}.\nBecause U contains every set, we have R ∈U.\nThe decisive question\nR ∈R ?"
+  },
+  {
+    "id": "s4-p23",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 23 of 25 · Russell’s paradox: the contradiction",
+    "text": "Russell’s paradox: the contradiction\nIf R ∈R\nBy the deﬁning property of R, an element\nof R is a set that is not an element of itself.\nTherefore R /∈R.\nIf R /∈R\nSince R ∈U and R is not an element of\nitself, R satisﬁes the deﬁning property of R.\nTherefore R ∈R.\nWhat follows?\nR ∈R\n⇐⇒\nR /∈R,\na contradiction.\nThe conclusion\nThere is no set containing every set. Russell’s paradox rules out unrestricted set formation."
+  },
+  {
+    "id": "s4-p24",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 24 of 25 · Optional challenge: a line through a chessboard",
+    "text": "Optional challenge: a line through a chessboard\nProblem\nA straight line is drawn across an 8 × 8\nchessboard. It pierces a square if it passes\nthrough an interior point of that square.\nAt most how many squares can the line pierce?\nConstruct a line that pierces many\nsquares."
+  },
+  {
+    "id": "s4-p25",
+    "title": "Class 4: Quantifiers at Work: Bounds, SAT, and Sets · 21-128/15-151 lecture slides",
+    "section": "Class 4 · slide 25 of 25 · Optional challenge: solution",
+    "text": "Optional challenge: solution\nUpper bound\n▶There are seven interior vertical grid\nlines.\n▶There are seven interior horizontal\ngrid lines.\n▶A straight line crosses each at most\nonce.\n▶Each crossing enters at most one\nnew square.\nConclusion\nThe line starts in one square and can enter at\nmost fourteen more:\n1 + 7 + 7 = 15.\nA line running just below one corner and just\nabove the opposite corner pierces 15 squares,\nso the bound is attained."
+  },
+  {
+    "id": "s5-p1",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 1 of 20 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\nClass 5: Sets, Operations, and\nSet Proofs\nBill Kuszmaul and John Mackey\nWednesday, September 2, 2026\n1\nx ∈A\nA ⊆B\nA△B"
+  },
+  {
+    "id": "s5-p3",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 3 of 20 · This weekend in the CMU mathematics community",
+    "text": "This weekend in the CMU mathematics community\nMentor–Mentee Info Session and\nQ&A\nFriday, September 4, 5–7 p.m.\nGates 4307\nMeet upperclass mathematics students, learn\nabout the major and department resources, and\nhear what to expect from the mentorship\nprogram.\nMentor interest form\nMath Club is open to everyone:\nmailing list\ncalendar\nYEET Session: Automated\nReasoning\nLean × SAT\nSaturday, September 5, noon–1 p.m.\nTepper 1403\n▶How can mathematical arguments be\nchecked systematically?\n▶Lean formalizes, type-checks, and can\nautomate parts of proofs.\n▶SAT solvers automate ﬁnite mathematical\nsearch and have helped resolve diﬃcult\nproblems."
+  },
+  {
+    "id": "s5-p4",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 4 of 20 · Where we stopped on Monday",
+    "text": "Where we stopped on Monday\nThe last completed proof\nFor all sets A, B, C,\nA \\ (B ∪C) = (A \\ B) ∩(A \\ C).\nWhat made the proof work?\nWe ﬁxed an arbitrary object x and translated set membership into logical statements. De\nMorgan’s law then became a set identity.\nToday we continue with power sets and Russell’s paradox before\nmoving to new set notation and operations."
+  },
+  {
+    "id": "s5-p5",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 5 of 20 · The empty set and the power set",
+    "text": "The empty set and the power set\nLet A = {1, 2}. The power set of A is the set of all subsets of A:\nP(A) = {∅, {1}, {2}, {1, 2}}.\n∅∈P(A)?\nTrue\n∅⊆A?\nTrue\n1 ∈P(A)?\nFalse\n|P(A)|?\n4\nFor a ﬁnite set with n elements, its power set has 2n elements."
+  },
+  {
+    "id": "s5-p6",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 6 of 20 · Russell’s paradox: can there be a set of all sets?",
+    "text": "Russell’s paradox: can there be a set of all sets?\nSuppose\nAssume that there is a set U containing every set.\nSince U is already a set, restricted set-builder notation would allow us to form\nR = {S ∈U : S /∈S}.\nBecause U contains every set, we have R ∈U.\nThe decisive question\nR ∈R ?"
+  },
+  {
+    "id": "s5-p7",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 7 of 20 · Russell’s paradox: the contradiction",
+    "text": "Russell’s paradox: the contradiction\nIf R ∈R\nBy the deﬁning property of R, an element\nof R is a set that is not an element of itself.\nTherefore R /∈R.\nIf R /∈R\nSince R ∈U and R is not an element of\nitself, R satisﬁes the deﬁning property of R.\nTherefore R ∈R.\nWhat follows?\nR ∈R\n⇐⇒\nR /∈R,\na contradiction.\nThe conclusion\nThere is no set containing every set. Russell’s paradox rules out unrestricted set formation."
+  },
+  {
+    "id": "s5-p8",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 8 of 20 · Two forms of set-builder notation",
+    "text": "Two forms of set-builder notation\nParametric form\nC = {2k : k ∈Z}.\nWe list the values produced as the\nparameter k ranges over Z.\nPredicate form\nC = {n ∈Z : ∃k ∈Z, n = 2k}.\nWe select precisely the integers satisfying a\nstated property.\nSame set, diﬀerent syntax\nBoth descriptions deﬁne the set of even integers. The ﬁrst version is set-builder notation; it\nsimply uses a parameter rather than placing the tested element ﬁrst.\nTranslate between the two forms for the set of odd integers."
+  },
+  {
+    "id": "s5-p9",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 9 of 20 · Proper containment and failure of containment",
+    "text": "Proper containment and failure of containment\nLet\nA = {1, 2},\nB = {1, 2, 3},\nC = {1, 4}.\nProper subset\nA ⊊B\nmeans\nA ⊆B\nand\nA̸ = B.\nEquivalently, every element of A lies in B,\nand at least one element of B does not lie\nin A.\nNot a subset\nC̸ ⊆B\nmeans\n∃x ∈C,\nx /∈B.\nHere, x = 4 is a witness."
+  },
+  {
+    "id": "s5-p10",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 10 of 20 · The notation [n] in Clive, Version 0.7",
+    "text": "The notation [n] in Clive, Version 0.7\nFor every n ∈N, we use\n[n] = {k ∈N : k < n}.\nThus [n] is the set of the ﬁrst n natural numbers:\n[0] = ∅,\n[1] = {0},\n[5] = {0, 1, 2, 3, 4}.\nCourse convention\nThis agrees with the stable Version 0.7 of An Inﬁnite Descent into Pure Mathematics. In\nparticular,\n[n] = {0, 1, . . . , n −1}\nwhen n > 0.\nContext distinguishes the discrete set [n] from a real interval such as [a, b]."
+  },
+  {
+    "id": "s5-p11",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 11 of 20 · Intervals of real numbers",
+    "text": "Intervals of real numbers\nOpen interval\n(a, b) = {x ∈R : a < x < b}.\na\nb\nLeft closed, right open\n[a, b) = {x ∈R : a ≤x < b}.\na\nb\nLeft open, right closed\n(a, b] = {x ∈R : a < x ≤b}.\na\nb\nClosed interval\n[a, b] = {x ∈R : a ≤x ≤b}.\na\nb\nInﬁnite endpoints are always open: for example, [a, ∞) = {x ∈R : a ≤x}."
+  },
+  {
+    "id": "s5-p12",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 12 of 20 · Union, intersection, and diﬀerence",
+    "text": "Union, intersection, and diﬀerence\nA\nB\nx ∈A ∪B ⇐⇒x ∈A\n∨x ∈B.\nA\nB\nx ∈A ∩B ⇐⇒x ∈A\n∧x ∈B.\nA\nB\nx ∈A \\ B ⇐⇒x ∈A\n∧x /∈B.\nEach set operation is a logical operation on membership statements."
+  },
+  {
+    "id": "s5-p13",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 13 of 20 · Complements and symmetric diﬀerence",
+    "text": "Complements and symmetric diﬀerence\nComplement requires a universe\nFix a universe set U and let A ⊆U. Then\nAc = U \\ A = {x ∈U : x /∈A}.\nU\nA\nSymmetric diﬀerence\nA△B = (A \\ B) ∪(B \\ A).\nA\nB\nA△B = (A ∪B) \\ (A ∩B)."
+  },
+  {
+    "id": "s5-p14",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 14 of 20 · Cartesian products: order matters",
+    "text": "Cartesian products: order matters\nUsing Clive’s convention,\n[2] = {0, 1},\n[3] = {0, 1, 2}.\nDeﬁnition\nA × B = {(a, b) : a ∈A and b ∈B}.\nTherefore\n[2] × [3] = {(0, 0), (0, 1), (0, 2),\n(1, 0), (1, 1), (1, 2)}.\na\nb\n0\n1\n0\n1\n2\nOrdered pairs\nIn general, (a, b)̸ = (b, a). Consequently, A × B\nneed not equal B × A."
+  },
+  {
+    "id": "s5-p15",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 15 of 20 · Checking our understanding",
+    "text": "Checking our understanding\nQuestion 1\nCompute P(P(∅)).\nP(∅) = {∅},\nP(P(∅)) = {∅, {∅}}.\nQuestion 2\nIs {1} ⊆{1, 2, 3}?\nTrue\nQuestion 3\nIs 1 ∈{1, 2, 3}?\nTrue\nElement versus singleton\n1 ∈{1, 2, 3},\n{1} ⊆{1, 2, 3}.\nThe relation ∈compares an object with a\nset; ⊆compares two sets."
+  },
+  {
+    "id": "s5-p16",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 16 of 20 · A product of intervals is a region",
+    "text": "A product of intervals is a region\nSketch this set in the plane\n[−2, 1.5) × (2, 3].\n▶The ﬁrst coordinate satisﬁes\n−2 ≤x < 1.5.\n▶The second coordinate satisﬁes\n2 < y ≤3.\n▶Closed inequalities give solid\nboundaries; strict inequalities give\ndashed boundaries.\nx\ny\n−2\n1.5\n2\n3"
+  },
+  {
+    "id": "s5-p17",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 17 of 20 · Homework 2 preview: the image of a function",
+    "text": "Homework 2 preview: the image of a function\nDeﬁnition\nLet f : X →Y and let S ⊆X. The image\nof S under f is\nf [S] = {f (x) : x ∈S} ⊆Y .\nIt is the set of outputs produced by inputs\nfrom S.\nX\nY\nx1\nx2\nx3\nx4\ny1\ny2\ny3\ny4\nS\nf [S]\nOn Friday we will distinguish the domain, codomain, image, and preimage\ncarefully."
+  },
+  {
+    "id": "s5-p18",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 18 of 20 · A set equality that requires sign cases",
+    "text": "A set equality that requires sign cases\nProblem\nProve that\n\u001a\nx ∈R : 2x + 2\nx + 4 > 1\n\u001b\n= (−∞, −4) ∪(2, ∞).\nAlgebraic clue\nFor x̸ = −4,\n2x + 2\nx + 4 > 1\n⇐⇒\nx −2\nx + 4 > 0.\nThe critical numbers are −4 and 2.\nProof plan\n1. Prove the left-hand set is contained in\nthe right-hand set.\n2. Prove the reverse containment.\n3. In each direction, split according to the\nsign of x + 4."
+  },
+  {
+    "id": "s5-p19",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 19 of 20 · Backup: ﬁrst containment in the rational-inequality example",
+    "text": "Backup: ﬁrst containment in the rational-inequality example\nLet\nL =\n\u001a\nx ∈R : 2x + 2\nx + 4 > 1\n\u001b\n,\nR = (−∞, −4) ∪(2, ∞).\nFix x ∈L. Then x̸ = −4 and\n2x + 2\nx + 4 > 1.\nIf x < −4, then x ∈R.\nIf x > −4, then x + 4 > 0, so multiplying by x + 4 preserves the inequality:\n2x + 2 > x + 4.\nThus x > 2, and again x ∈R.\nTherefore L ⊆R."
+  },
+  {
+    "id": "s5-p20",
+    "title": "Class 5: Sets, Operations, and Set Proofs · 21-128/15-151 lecture slides",
+    "section": "Class 5 · slide 20 of 20 · Backup: reverse containment in the rational-inequality example",
+    "text": "Backup: reverse containment in the rational-inequality example\nContinue to write\nL =\n\u001a\nx ∈R : 2x + 2\nx + 4 > 1\n\u001b\n,\nR = (−∞, −4) ∪(2, ∞).\nFix x ∈R.\nIf x < −4, then x + 4 < 0 and x −2 < 0, so\nx −2\nx + 4 > 0.\nHence (2x + 2)/(x + 4) > 1.\nIf x > 2, then x + 4 > 0 and x −2 > 0, so the same quotient is positive.\nThus x ∈L, so R ⊆L. By double containment, L = R."
+  },
+  {
+    "id": "s6-p1",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 1 of 22 · 21-128 and 15-151",
+    "text": "21-128 and 15-151\nClass 6: Functions, Images,\nand Preimages\nBill Kuszmaul and John Mackey\nFriday, September 4, 2026\n1\nX\nf−→Y\nS ⊆X 7−→f [S] ⊆Y"
+  },
+  {
+    "id": "s6-p3",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 3 of 22 · Tonight and tomorrow",
+    "text": "Tonight and tomorrow\nTonight: Mentor–Mentee Q&A\n5–7 p.m., Gates 4307\nMeet upperclass mathematics students, ask\nabout the major and department, and learn\nabout the Math Club mentorship program.\nMentor interest form\nMath Club list\nTomorrow: YEET Session\nAutomated Reasoning: Lean × SAT\nNoon–1 p.m., Tepper 1403\nLean checks formal proofs; SAT solvers\nautomate ﬁnite mathematical search and can\nhelp resolve diﬃcult problems."
+  },
+  {
+    "id": "s6-p4",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 4 of 22 · Completing Wednesday: a set equality",
+    "text": "Completing Wednesday: a set equality\nWrite\nL =\n\u001a\nx ∈R : 2x + 2\nx + 4 > 1\n\u001b\n,\nR = (−∞, −4) ∪(2, ∞).\nThe value x = −4 lies in neither set. For x̸ = −4,\nx ∈L\n⇐⇒\nx −2\nx + 4 > 0.\nx < −4\n−4 < x < 2\nx > 2\nx −2\n−\n−\n+\nx + 4\n−\n+\n+\nquotient\n+\n−\n+\nHence, for every x ∈R,\nx ∈L\n⇐⇒\nx < −4 or x > 2\n⇐⇒\nx ∈R.\nTherefore L = R."
+  },
+  {
+    "id": "s6-p5",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 5 of 22 · How are these two sets related?",
+    "text": "How are these two sets related?\nWith your neighbors\nLet\nS = {(a, b, c) ∈N3 : a + b < c},\nT = {(a, b, c) ∈N3 : a + c < b}.\nDetermine which, if either, of the containments S ⊆T and T ⊆S holds.\nA witness against S ⊆T\n(1, 2, 4) ∈S \\ T.\nA witness against T ⊆S\n(1, 4, 2) ∈T \\ S.\nConclusion—and one stronger fact\nNeither set contains the other. In fact, S ∩T = ∅: if (a, b, c) ∈S ∩T, then adding\na + b < c and a + c < b gives 2a < 0, impossible for a ∈N."
+  },
+  {
+    "id": "s6-p6",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 6 of 22 · What is a function?",
+    "text": "What is a function?\nDeﬁnition\nA function f : X →Y assigns to every\ninput x ∈X exactly one output f (x) ∈Y .\nTwo obligations\n1. Every input in X receives an output in\nY .\n2. No input receives two diﬀerent outputs.\nMany inputs may share the same output; a\nfunction need not be one-to-one.\nX\nY\na\nb\nc\nd\n1\n2\n3\n4"
+  },
+  {
+    "id": "s6-p7",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 7 of 22 · Function or not?",
+    "text": "Function or not?\nEach diagram is an attempted map from the domain X to the codomain Y .\nX\nY\nFunction\nEvery input has exactly one\narrow.\nX\nY\nNot a function\nThe middle input has no\noutput.\nX\nY\nNot a function\nThe middle input has two\noutputs."
+  },
+  {
+    "id": "s6-p8",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 8 of 22 · Domain, codomain, and image",
+    "text": "Domain, codomain, and image\nLet f : X →Y be the function shown below.\ndomain X\ncodomain Y\na\nb\nc\nd\n1\n2\n3\n4\nimage f [X]\nThree diﬀerent objects\n▶X is the domain: the allowed\ninputs.\n▶Y is the codomain: the\ndeclared output set.\n▶f [X] is the image or range: the\noutputs that actually occur.\nImportant\nThe image can be a proper subset of\nthe codomain."
+  },
+  {
+    "id": "s6-p9",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 9 of 22 · When are two functions equal?",
+    "text": "When are two functions equal?\nCourse convention\nTwo functions are equal when they have the same domain, the same codomain, and the\nsame value at every input.\nConsider\nf : R →R,\nf (x) = x2,\ng : R →[0, ∞),\ng(x) = x2.\nWhat agrees?\nThe two rules give the same numerical\nvalue for every real input.\nWhat diﬀers?\nTheir codomains diﬀer. Under our\nconvention, f̸ = g."
+  },
+  {
+    "id": "s6-p10",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 10 of 22 · Composition: domain and codomain",
+    "text": "Composition: domain and codomain\nX\nY\nZ\nf : X →Y\ng : Y →Z\ng ◦f : X →Z\nDeﬁnition\nIf f : X →Y and g : Y →Z, then the composite is the function\ng ◦f : X →Z\ndeﬁned by\n(g ◦f )(x) = g(f (x))\nfor every x ∈X."
+  },
+  {
+    "id": "s6-p11",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 11 of 22 · Composition: order matters",
+    "text": "Composition: order matters\nLet\nf : R →R,\nf (x) = x2,\ng : R →R,\ng(x) = x + 1.\ng ◦f : R →R\n(g ◦f )(x) = g(x2) = x2 + 1.\nf ◦g : R →R\n(f ◦g)(x) = f (x + 1) = (x + 1)2.\nIn general, g ◦f̸ = f ◦g."
+  },
+  {
+    "id": "s6-p12",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 12 of 22 · The image of a subset",
+    "text": "The image of a subset\nLet f : X →Y be a function, and let S ⊆X.\nX\nY\na\nb\nc\nd\n1\n2\n3\n4\nS\nf [S]\nS = {a, c, d}.\nDeﬁnition\nf [S] = {f (x) : x ∈S}.\nStart with the inputs in S and follow\ntheir arrows forward.\nFor this map\nf [S] = {2, 3}.\nRepeated outputs are listed only once\nbecause an image is a set."
+  },
+  {
+    "id": "s6-p13",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 13 of 22 · The preimage of a subset",
+    "text": "The preimage of a subset\nLet f : X →Y be a function, and let T = {2, 3} ⊆Y .\nX\nY\na\nb\nc\nd\n1\n2\n3\n4\nT\nf −1[T]\nDeﬁnition\nf −1[T] = {x ∈X : f (x) ∈T}.\nStart with the outputs in T and collect\nevery input mapping into them.\nFor this map\nf −1[T] = {a, c, d}.\nNotation warning\nThe set f −1[T] is deﬁned even when f has\nno inverse function."
+  },
+  {
+    "id": "s6-p14",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 14 of 22 · Indexed families: the quantiﬁers are the point",
+    "text": "Indexed families: the quantiﬁers are the point\nLet {Ai : i ∈I} be a family of sets indexed by a set I.\nIndexed intersection\nx ∈\n\\\ni∈I\nAi\n⇐⇒\n∀i ∈I, x ∈Ai.\nAn element must belong to every set in the\nfamily.\nIndexed union\nx ∈\n[\ni∈I\nAi\n⇐⇒\n∃i ∈I, x ∈Ai.\nAn element must belong to at least one\nset in the family.\nIntersection corresponds to ∀; union corresponds to ∃."
+  },
+  {
+    "id": "s6-p15",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 15 of 22 · A brief indexed-family example",
+    "text": "A brief indexed-family example\nFor each t ∈R, let At = (t, t + 1).\nQuestion\nDetermine\n\\\nt∈R\nAt\nand\n[\nt∈R\nAt.\nIntersection\n\\\nt∈R\nAt = ∅.\nSince A0 = (0, 1) and A2 = (2, 3) are\ndisjoint, no object can lie in every At.\nUnion\n[\nt∈R\nAt = R.\nGiven x ∈R, choose t = x −1\n2; then\nx ∈(t, t + 1)."
+  },
+  {
+    "id": "s6-p16",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 16 of 22 · Conjecturing the image of a function",
+    "text": "Conjecturing the image of a function\nDeﬁne\nf : R →R,\nf (x) =\nx2\n1 + x2 .\n−4\n−2\n2\n4\n0.5\n1\nx\nf (x)\nEvidence\n▶f (0) = 0.\n▶f (x) ≥0 for every real x.\n▶f (x) < 1 for every real x.\n▶As |x| grows, the graph approaches\ny = 1 without reaching it.\nConjecture\nf [R] = [0, 1)."
+  },
+  {
+    "id": "s6-p17",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 17 of 22 · First containment: f [R] ⊆[0, 1)",
+    "text": "First containment: f [R] ⊆[0, 1)\nContinue with f : R →R, deﬁned by f (t) = t2/(1 + t2).\nFix an arbitrary y ∈f [R]. Then for some x ∈R,\ny =\nx2\n1 + x2 .\nLower bound\nSince x2 ≥0 and 1 + x2 > 0,\ny ≥0.\nUpper bound\nSince x2 < 1 + x2 and the denominator is\npositive,\ny < 1.\nConclusion\nThus y ∈[0, 1). Since y was arbitrary,\nf [R] ⊆[0, 1)."
+  },
+  {
+    "id": "s6-p18",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 18 of 22 · Reverse containment: solve for a preimage",
+    "text": "Reverse containment: solve for a preimage\nContinue with f : R →R, deﬁned by f (t) = t2/(1 + t2).\nFix y ∈[0, 1). To prove [0, 1) ⊆f [R], we need an x ∈R satisfying\ny =\nx2\n1 + x2 .\nScratch work\ny(1 + x2) = x2\ny = x2(1 −y)\nx2 =\ny\n1 −y .\nBecause 0 ≤y < 1, the quotient y/(1 −y) is nonnegative."
+  },
+  {
+    "id": "s6-p19",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 19 of 22 · Choose and verify the witness",
+    "text": "Choose and verify the witness\nContinue with f : R →R, deﬁned by f (t) = t2/(1 + t2).\nFor y ∈[0, 1), choose\nx =\nr\ny\n1 −y ∈R.\nVeriﬁcation\nf (x) =\nx2\n1 + x2\n=\ny\n1−y\n1 +\ny\n1−y\n=\ny\n1−y\n1\n1−y\n= y."
+  },
+  {
+    "id": "s6-p20",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 20 of 22 · Complete the image proof",
+    "text": "Complete the image proof\nFor f : R →R, deﬁned by f (x) = x2/(1 + x2), we have proved:\nFirst containment\nf [R] ⊆[0, 1).\nEvery output of f lies between 0 and 1.\nReverse containment\n[0, 1) ⊆f [R].\nEvery y ∈[0, 1) is produced by\nx =\nr\ny\n1 −y .\nBy double containment\nf [R] = [0, 1)."
+  },
+  {
+    "id": "s6-p21",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 21 of 22 · Backup: the witness as a function",
+    "text": "Backup: the witness as a function\nLet\nef : R →[0, 1),\nef (x) =\nx2\n1 + x2 ,\nand deﬁne\ng : [0, 1) →R,\ng(y) =\nr\ny\n1 −y .\nFor every y ∈[0, 1),\n(ef ◦g)(y) = y.\nThus\nef ◦g : [0, 1) →[0, 1)\nis the identity function on [0, 1). This anticipates the notion of a right inverse."
+  },
+  {
+    "id": "s6-p22",
+    "title": "Class 6: Functions, Images, and Preimages · 21-128/15-151 lecture slides",
+    "section": "Class 6 · slide 22 of 22 · Backup: another indexed family",
+    "text": "Backup: another indexed family\nFor each t ∈R, deﬁne\nBt =\n\u0014\n−\n1\nt2 + 1,\n1\nt2 + 1\n\u0015\n.\nUnion\n[\nt∈R\nBt = [−1, 1].\nEvery Bt ⊆[−1, 1], while B0 = [−1, 1].\nIntersection\n\\\nt∈R\nBt = {0}.\nEvery interval contains 0, while its\nendpoints approach 0 as |t| grows."
+  },
+  {
     "id": "s7-p1",
     "title": "Class 7: Spending Some More Time with Functions · 21-128/15-151 lecture slides",
     "section": "Class 7 · slide 1 of 13 · Class 7: Spending Some More",

@@ -182,7 +182,7 @@ export default function WorkspacePage() {
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-card-border bg-card/80 p-6 md:p-10">
               <p className="text-[11px] uppercase tracking-[0.2em] text-accent">A private place to be unsure</p>
               <h2 className="mt-2 font-display text-3xl leading-tight md:text-[2.6rem]">Which part of the argument feels shaky?</h2>
-              <p className="mt-3 max-w-xl text-muted-foreground">This guide asks questions grounded in Newstead's textbook, the Class 7–28 lecture slides, and the supplementary notes. It retrieves relevant pages and slides rather than sending everything to AI, and it will not hand you a finished proof.</p>
+              <p className="mt-3 max-w-xl text-muted-foreground">This guide asks questions grounded in Newstead's textbook, the Class 1–28 lecture slides, and the supplementary notes. It retrieves relevant pages and slides rather than sending everything to AI, and it will not hand you a finished proof.</p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {STARTERS.map((s, i) => (
                   <button key={s.label} data-testid={`button-starter-${i}`} onClick={() => ask(s.prompt)}

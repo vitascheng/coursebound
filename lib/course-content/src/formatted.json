@@ -3305,6 +3305,788 @@
   ],
   "model": "claude-fable-5-1"
  },
+ "s1-p1": {
+  "markdown": "## Class 1: Statements, Domains, and Proof\n\nBill Kuszmaul and John Mackey\n\nAugust 24, 2026\n\n$\\forall\\ \\exists\\ \\Rightarrow\\ \\square$",
+  "checks": [
+   "the final line \"∀∃=⇒□\" appears to be decorative symbols on the title slide; rendered as spaced logical symbols with an empty square, not as a formula"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p2": {
+  "markdown": "## Welcome to Concepts\n\n**You**\n\nBring questions, examples, and the creative juice.\n\nYou are awesome!\n\n**Your teaching team**\n\nSay hello to your instructors and Teaching Assistants. They are instrumental to your learning.\n\nThey are awesome!\n\n**Our shared goal**\n\nBecome precise, creative, and convincing mathematical thinkers.\n\nWe are fortunate!\n\nProof is not a ritual. It is a way to make reasoning visible and trustworthy.",
+  "checks": [
+   "the three column-style blocks (You / Your teaching team / Our shared goal) were rendered as bold subheadings with their captions; original was likely a three-column layout"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p3": {
+  "markdown": "## By the end of today, you should be able to. . .\n\n- distinguish an expression, a predicate, and a proposition;\n- explain why a variable's domain and quantifiers matter;\n- identify a step that is an implication but not an equivalence;\n- explain why examples and experiments provide evidence but not proof of a universal claim;\n- improve an incomplete mathematical argument so that a reader can verify it.\n\n### Today's central idea\n\nA mathematical claim becomes meaningful only after its objects, domains, and quantifiers are clear. A proof must then preserve the correct logical direction and justify its conclusion.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p4": {
+  "markdown": "## This week: what to do and where to get help\n\n### Before the next class\n\n- Read the syllabus and early course notes on Canvas.\n- Read Clive, Section 1.1.\n- Read Proof Writing: Expectations, Examples, and a Self-Check Guide.\n- Begin Homework 1. It is due Wednesday, September 2, at 11 p.m. through Gradescope.\n\n### Help is part of the course\n\n- Teaching Assistants hold two weekly recitation sessions; office hours are linked there.\n- The Student Academic Success Center offers supplemental instruction and tutoring.\n- LaTeX/Gradescope session: Saturday, August 29, noon–2 p.m., DH 2210.\n- Proof-writing session: Sunday, August 30, 2–4 p.m., DH 2210.\n\nMidterms: September 21, October 26, and November 16. Full grading details are in the syllabus.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p5": {
+  "markdown": "## Collaboration and AI: learn together, write your own proof\n\n### Permitted and encouraged\n\n- Discuss definitions, examples, and possible approaches with classmates, instructors, and TAs.\n- Ask AI to explain a course concept or generate a new, analogous practice problem.\n- Ask for feedback on a proof that you have already written.\n- Use help to learn, then write the submitted argument yourself.\n\n### Not permitted\n\n- Request or copy a solution to an assigned problem.\n- Submit proof text written by another person or by AI.\n- Ask AI to complete or rewrite a partial homework solution for submission.\n- Use an argument that you cannot independently explain and defend.\n\nCollaboration should improve your understanding, not replace your reasoning.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p6": {
+  "markdown": "## A purported solution\n\n### Problem\n\nFind all real numbers $x$ satisfying\n$$\\sqrt{x-3} = x-5.$$\n\n### A student's argument\n\n$$\\sqrt{x-3} = x-5 \\Rightarrow x-3 = (x-5)^2 \\Rightarrow 0 = (x-4)(x-7) \\Rightarrow x = 4 \\text{ or } x = 7$$\n\n- What has been proved?\n- Which step is not reversible?\n- What still must be checked?\n\nAt this stage, $4$ and $7$ are only candidate values.",
+  "checks": [
+   "the final step was truncated in the extraction (\"x = 4 or x\"); completed as \"x = 4 or x = 7\" based on the factorization and the following sentence.",
+   "the three questions were rendered as a bullet list; the source layout (possibly side-by-side boxes) is unclear."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p7": {
+  "markdown": "## A complete solution: necessity and verification\n\n### Solution\n\nSuppose that $x \\in \\mathbb{R}$ satisfies $\\sqrt{x-3} = x-5$.\n\nSince the left-hand side is nonnegative, $x-5 \\ge 0$, so $x \\ge 5$. Squaring both sides gives\n\n$$x - 3 = (x-5)^2 \\iff 0 = x^2 - 11x + 28 = (x-4)(x-7).$$\n\nThus $x = 4$ or $x = 7$. Since $x \\ge 5$, only $x = 7$ is possible.\n\nConversely,\n\n$$\\sqrt{7-3} = 2 = 7-5,$$\n\nso $x = 7$ really is a solution. Therefore the solution set is $\\{7\\}$.\n\n- Necessity: every solution must be $7$.\n- Verification: $7$ actually works.",
+  "checks": [
+   "the radicand is reconstructed as $\\sqrt{x-3}$ (not $\\sqrt{x}-3$), consistent with the step $x-3=(x-5)^2$ and $\\sqrt{7-3}=2$."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p8": {
+  "markdown": "## Roots, domains, and repaired theorems\n\n### Statement A\n\n$$(\\sqrt{x})^2 = x.$$\n\nAs written, this is not yet a proposition: $x$ is free and its domain is unspecified.\n\nHow would you repair it?\n\n### Statement B\n\n$$\\sqrt{x^2} = x.$$\n\nIs this true for every real $x$? Test an edge case before trying to prove it.\n\n### A true repair\n\n$$\\forall x \\in [0, \\infty),\\quad (\\sqrt{x})^2 = x.$$\n\nFor negative real $x$, the real square root $\\sqrt{x}$ is not defined.\n\n### Counterexample and repair\n\nAt $x = -3$, $\\sqrt{x^2} = 3 \\neq -3$. The correct theorem is\n\n$$\\forall x \\in \\mathbb{R},\\quad \\sqrt{x^2} = |x|.$$",
+  "checks": [
+   "\"√ x2\" reconstructed as $\\sqrt{x^2}$ (root over the whole square) in Statement B and the counterexample, consistent with the stated repair $\\sqrt{x^2} = |x|$"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p9": {
+  "markdown": "## Reading a theorem logically\n\nRecall these handy sets:\n\n$$\\mathbb{N} \\subseteq \\mathbb{Z} \\subseteq \\mathbb{Q} \\subseteq \\mathbb{R} \\subseteq \\mathbb{C}$$\n\n### The Division Theorem\n\nFor every $a \\in \\mathbb{Z}$ and every $b \\in \\mathbb{Z}$ with $b \\neq 0$, there is a unique pair of integers $q, r$ such that\n\n$$a = bq + r$$\n\nand\n\n$$0 \\le r < |b|.$$\n\n- Which objects are chosen first?\n- Which objects may depend on them?\n- Where does uniqueness appear?\n- Why is $b \\neq 0$ required?\n\nIn symbols: $\\forall a \\in \\mathbb{Z}\\ \\forall b \\in \\mathbb{Z} \\setminus \\{0\\}\\ \\exists!\\ (q, r) \\in \\mathbb{Z}^2$ satisfying the displayed conditions.",
+  "checks": [
+   "the four questions appeared as separate text fragments without bullet markers; rendered as a bullet list",
+   "\"Z2\" reconstructed as $\\mathbb{Z}^2$"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p10": {
+  "markdown": "## Absolute value over the complex numbers\n\n### Recall\n\nEvery complex number has the form\n$$z = a + bi, \\quad a, b \\in \\mathbb{R},$$\nand its absolute value is\n$$|z| = \\sqrt{a^2 + b^2}.$$\n\n### True or false?\n\n$$\\forall z \\in \\mathbb{C}, \\quad |z^2| = |z|^2.$$\n\nTest a few examples, then decide what a proof would have to establish.\n\n### Theorem\n\nFor every complex number $z$,\n$$|z^2| = |z|^2.$$\n\nThe proof will use the identity $\\sqrt{x^2} = |x|$ from the preceding discussion.",
+  "checks": [
+   "\"|z2| = |z|2\" reconstructed as $|z^2| = |z|^2$ (exponents lost in extraction).",
+   "\"p a2 + b2\" reconstructed as $\\sqrt{a^2 + b^2}$."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p11": {
+  "markdown": "## Proof of the complex absolute-value theorem\n\n### Proof\n\nLet $z = a + bi$, where $a, b \\in \\mathbb{R}$. Then\n\n$$z^2 = (a^2 - b^2) + 2abi,$$\n\n$$\n\\begin{aligned}\n|z^2| &= \\sqrt{(a^2 - b^2)^2 + (2ab)^2} \\\\\n&= \\sqrt{a^4 + 2a^2b^2 + b^4} \\\\\n&= \\sqrt{(a^2 + b^2)^2} \\\\\n&= a^2 + b^2 \\\\\n&= |z|^2.\n\\end{aligned}\n$$\n\nThe fourth equality holds because $a^2 + b^2 \\ge 0$. Hence $|z^2| = |z|^2$ for every $z \\in \\mathbb{C}$.\n\nThe domain and the nonnegativity justification are part of the proof.",
+  "checks": [
+   "the stray \"p\" markers were interpreted as square-root signs spanning the following expression on each line"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p12": {
+  "markdown": "## The Finger Game\n\n### Rules\n\nOne player is the odd player; the other is the even player. On the count of three, each player shows one or two fingers.\n\nThe table gives the payoff to the odd player:\n\n- positive entries: even pays odd;\n- negative entries: odd pays even.\n\n### Experiment\n\nPlay 12 rounds with a partner. Use any strategy you like and record the odd player's total.\n\n**Payoff to the odd player**\n\n| Odd player \\ Even player | 1 | 2 |\n|---|---|---|\n| **1** | $-2$ | $+3$ |\n| **2** | $+3$ | $-4$ |\n\nWhich player has an advantage?",
+  "checks": [
+   "table orientation reconstructed with rows = odd player's fingers and columns = even player's fingers; the extraction listed \"Even player\" before \"Odd player\" so the labels may be transposed, though the symmetric matrix is unaffected",
+   "the sentence \"record the odd player's total\" appears truncated in the source; left as is with a period added"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p13": {
+  "markdown": "## Experiment, conjecture, proof\n\n**What did your games suggest?**\n\n- Which player finished ahead?\n- Did different pairs get different answers?\n- Did either player appear to have a reliable strategy?\n\n**What could make the evidence misleading?**\n\n- a small sample;\n- random variation;\n- different strategies;\n- adapting to an opponent during play.\n\n### The proof-course distinction\n\nA particular experiment can motivate a conjecture, test an idea, or reveal a counterexample. It does not by itself prove the value of the game.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p14": {
+  "markdown": "## Expected payoff\n\nLet\n\n$$p = \\Pr(\\text{odd player shows } 1),$$\n\n$$q = \\Pr(\\text{even player shows } 1).$$\n\nThe odd player's expected payoff per round is\n\n$$E(p, q) = (-2)pq + 3p(1-q) + 3(1-p)q - 4(1-p)(1-q).$$\n\n- both show 1\n- odd 1, even 2\n- odd 2, even 1\n- both show 2\n\nAfter collecting like terms\n\n$$E(p, q) = -4 + 7p + 7q - 12pq.$$",
+  "checks": [
+   "the four labels (\"both show 1\", \"odd 1, even 2\", \"odd 2, even 1\", \"both show 2\") were annotations beneath the four terms of E(p,q) in the slide; rendered as a list in order of the terms"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s1-p15": {
+  "markdown": "## The odd player can guarantee an advantage\n\nA revealing form of the expected payoff is\n\n$$E(p, q) = \\frac{1}{12} - 12\\left(p - \\frac{7}{12}\\right)\\left(q - \\frac{7}{12}\\right).$$\n\n### Odd player's guarantee\n\nChoosing $p = \\frac{7}{12}$ gives\n\n$$E\\left(\\frac{7}{12}, q\\right) = \\frac{1}{12}$$\n\nfor every strategy $q$ of the even player.\n\n### Why the value is exact\n\nChoosing $q = \\frac{7}{12}$ gives\n\n$$E\\left(p, \\frac{7}{12}\\right) = \\frac{1}{12}$$\n\nfor every strategy $p$ of the odd player.\n\n### Conclusion\n\nThe game has value exactly $\\$\\frac{1}{12}$ per round in expected payoff to the odd player. Over 12 rounds the expected advantage is only $\\$1$, so one experiment may easily favor either player.",
+  "checks": [
+   "Reconstructed \"E(p, q) = 1 12 −12 (p −7 12) (q −7 12)\" as $\\frac{1}{12} - 12(p-\\frac{7}{12})(q-\\frac{7}{12})$; the flattened \"1 12 −12\" could alternatively be read with the 12 as a coefficient inside the product, but this form is consistent with $E(7/12,q)=1/12$."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p1": {
+  "markdown": "## Class 2: Logic, Quantifiers, and Proof Strategy\n\nBill Kuszmaul and John Mackey\n\nAugust 26, 2026\n\n- $\\forall$ every\n- $\\exists!$ exactly one\n- hypothesis $\\Rightarrow$ conclusion",
+  "checks": [
+   "the three lines \"∀every\", \"∃! exactly one\", \"hypothesis =⇒conclusion\" rendered as a bullet list of symbol glosses; original layout unclear"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p2": {
+  "markdown": "## This week: reading, results, and Homework 1\n\n### Read before the next class\n\n- Clive, Sections 1.2 and 1.3.\n- Proof Writing: Expectations, Examples, and a Self-Check Guide, if you have not already read it.\n- Keep the Discrete Math Primer nearby as a reference.\n\n### When you cite a result\n\n- You may use named or numbered results from Clive and the Primer.\n- State clearly which result you are using.\n- Check that its hypotheses apply in your situation.\n\n### Homework 1\n\nHomework 1 is due Wednesday, September 2, at 11 p.m. through Gradescope.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p3": {
+  "markdown": "## Help this weekend\n\n- LaTeX and Proofs — Saturday, August 29, noon–2 p.m., DH 2210\n- LaTeX and Proofs — Sunday, August 30, 2–4 p.m., DH 2210\n\nAsking for help early is part of succeeding in a proof course!",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p4": {
+  "markdown": "## Around CMU this week\n\n### MSCF Trading Competition\n\nExplore the competition and registration information on the MSCF site.\n\n### Filling Space\n\nExplore a distinctive campus art project.\n\n### Ice Cream\n\nA welcome-week break with the community.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p5": {
+  "markdown": "## Recall Day 1\n\nDiscuss with the people around you: what were the main mathematical lessons from class and recitation?\n\n### One idea\n\nName a definition or principle that mattered.\n\n### One example\n\nRecall an equation, theorem, or game from class.\n\n### One distinction\n\nIdentify two things that we learned not to confuse.\n\nBe ready to report one idea from your group.",
+  "checks": [
+   "the three \"One idea / One example / One distinction\" blocks were laid out as side-by-side columns in the slide; rendered here as sequential headed sections."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p6": {
+  "markdown": "## Four mathematical lessons from Day 1\n\n**Domains and quantifiers.** They are part of the mathematical claim, not optional decoration.\n\n**Candidate solutions.** A nonreversible operation may produce possibilities that still need checking.\n\n**Necessity and verification.** Show what every solution must be, then verify that the proposed solution works.\n\n**Evidence and proof.** Examples and experiments can suggest a claim; they do not prove a universal statement.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p7": {
+  "markdown": "## Today: from formulas to proofs\n\n- **Language:** expression, predicate, proposition\n- **Logic:** connectives, implication, quantifiers\n- **Method:** parse, explore, plan, write\n- **Proof:** existence, uniqueness, and examples\n\nWe will finish by diagnosing a diagram that appears to prove that $0 = 1$.",
+  "checks": [
+   "the four labelled groups (Language, Logic, Method, Proof) appear to be column headings in a flowchart/grid; rendered as a bullet list with the heading in bold"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p8": {
+  "markdown": "## Expression, predicate, proposition\n\n### Expression\n\n$x + 3$\n\nIt denotes a mathematical object, but it is not true or false.\n\n### Predicate\n\n$x + 3 = 7$\n\nIts truth depends on the value and domain of the free variable $x$.\n\n### Proposition\n\n$\\exists x \\in \\mathbb{Z}\\ (x + 3 = 7)$\n\nIt has no free variables and has a definite truth value.\n\nA formula becomes a proposition only after every variable has been assigned a role.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p9": {
+  "markdown": "## Logical connectives\n\n- Not: $\\neg p$ — \"not $p$\"\n- And: $p \\wedge q$ — \"$p$ and $q$\"\n- Or: $p \\vee q$ — \"$p$ or $q$\"\n- Implies: $p \\Rightarrow q$ — \"if $p$, then $q$\"\n- If and only if: $p \\iff q$ — \"$p$ iff $q$\"\n\nParentheses can change the formula:\n\n$$(p \\wedge q) \\Rightarrow r$$\n\nand\n\n$$p \\wedge (q \\Rightarrow r)$$\n\nneed not have the same truth value.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p10": {
+  "markdown": "## Implication is directional\n\n$p \\Rightarrow q$\n\n| $p$ | $q$ | $p \\Rightarrow q$ |\n|---|---|---|\n| T | T | T |\n| T | F | F |\n| F | T | T |\n| F | F | T |\n\nTo disprove an implication, make its hypothesis true and its conclusion false.\n\n### An implication and its converse\n\nFor $x \\in \\mathbb{R}$,\n$$x = 2 \\Longrightarrow x^2 = 4.$$\n\nThe converse is\n$$x^2 = 4 \\Longrightarrow x = 2,$$\nand it is false because $x = -2$ satisfies the hypothesis but not the conclusion.\n\nProving $q \\Rightarrow p$ does not prove $p \\Rightarrow q$.",
+  "checks": [
+   "truth table columns reconstructed as rows (p, q, p ⇒ q) from flattened T/F values"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p11": {
+  "markdown": "## Quantifiers and dependence\n\n### Choose $n$ first\n\n$$\\forall n \\in \\mathbb{Z}\\ \\exists m \\in \\mathbb{Z}\\ (m > n).$$\n\nThis is true: after $n$ is known, choose $m = n + 1$.\n\nThe witness $m$ is allowed to depend on $n$.\n\n### Choose $m$ first\n\n$$\\exists m \\in \\mathbb{Z}\\ \\forall n \\in \\mathbb{Z}\\ (m > n).$$\n\nThis is false: no single integer is larger than every integer.\n\nChanging the order of quantifiers can change the truth value.",
+  "checks": [
+   "\"Choose n first\" and \"Choose m first\" appear to be side-by-side column headings in the slide; rendered as subsections in order."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p12": {
+  "markdown": "## Unique existence means two obligations\n\n$$\\exists!\\, x \\in S\\ P(x)$$\n\n### Existence\n\nProduce at least one $x \\in S$ for which $P(x)$ is true.\n\n### Uniqueness\n\nShow that any two elements of $S$ satisfying $P$ must be equal.\n\n### A theorem we will prove today\n\nFor every prime $p \\ge 3$, there is a unique ordered pair $(n, m) \\in (\\mathbb{N}^+)^2$ such that\n$$p = n^2 - m^2.$$",
+  "checks": [
+   "\"(N+)2\" reconstructed as $(\\mathbb{N}^+)^2$ (ordered pairs of positive integers).",
+   "\"n2 −m2\" reconstructed as $n^2 - m^2$."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p13": {
+  "markdown": "## A workflow for proving a theorem\n\n1. **Parse** — hypotheses, conclusion, domains, quantifiers\n2. **Explore** — examples, edge cases, altered hypotheses\n3. **Plan** — unpack definitions and choose a proof form\n4. **Write and check** — justify each step and reach the stated goal\n\nScratchwork may move backward; the final proof must establish the conclusion in a valid direction.",
+  "checks": [
+   "the four stages were likely a flowchart of boxes; rendered as a numbered list in left-to-right order"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p14": {
+  "markdown": "## Consecutive positive integers: parse the claim\n\n### Theorem\n\nThe product of any two consecutive positive integers is never a perfect square.\n\n### In symbols\n\nWe want to prove\n\n$$\\forall n \\in \\mathbb{N}^+ \\ \\forall m \\in \\mathbb{N},\\quad n(n+1) \\neq m^2.$$\n\nA perfect square is a number of the form $m^2$ for some $m \\in \\mathbb{N}$.\n\n### Test the hypothesis\n\nIs the word *positive* necessary?\n\n$$0 \\cdot 1 = 0^2.$$\n\nYes: allowing $n = 0$ makes the theorem false.",
+  "checks": [
+   "\"̸ =\" in the extraction read as \\neq in the quantified statement"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p15": {
+  "markdown": "## Consecutive products: discover the proof\n\n### Small cases\n\n$$1 < 2 < 4,$$\n\n$$4 < 6 < 9,$$\n\n$$9 < 12 < 16.$$\n\nEach product lies between two consecutive squares.\n\n### The general pattern\n\nFor $n \\in \\mathbb{N}^+$,\n\n$$n^2 < n(n+1) < (n+1)^2.$$\n\nIndeed,\n\n$$n^2 < n^2 + n$$\n\nbecause $n > 0$, and\n\n$$n^2 + n < n^2 + 2n + 1$$\n\nbecause $n + 1 > 0$.\n\nWhy does being between $n^2$ and $(n+1)^2$ rule out every square?",
+  "checks": [
+   "\"N+\" reconstructed as $\\mathbb{N}^+$ (positive integers), matching \"n > 0\" used in the argument."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p16": {
+  "markdown": "## Consecutive products: formal proof\n\nFix arbitrary $n \\in \\mathbb{N}^+$ and $m \\in \\mathbb{N}$. We will prove that $m^2 \\neq n(n+1)$.\n\n### Case 1: $m \\le n$\n\n$$m^2 \\le n^2 < n(n+1).$$\n\nTherefore $m^2 \\neq n(n+1)$.\n\n### Case 2: $m > n$\n\nSince $m$ and $n$ are integers, $m \\ge n+1$.\n\nHence\n\n$$m^2 \\ge (n+1)^2 > n(n+1).$$\n\nTherefore $m^2 \\neq n(n+1)$.\n\n### Conclusion\n\nThe two cases exhaust all possibilities for $m$. Thus $n(n+1)$ is not a perfect square for any $n \\in \\mathbb{N}^+$.",
+  "checks": [
+   "\"m2̸ = n(n + 1)\" reconstructed as $m^2 \\neq n(n+1)$; \"N+\" rendered as $\\mathbb{N}^+$ (positive naturals)."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p17": {
+  "markdown": "## A much stronger theorem\n\n### Erdős–Selfridge Theorem (1975)\n\nThe product of two or more consecutive positive integers is never a nontrivial perfect power.\n\nEquivalently, the equation\n\n$$\nn(n+1)\\cdots(n+k-1) = y^r\n$$\n\nhas no solution in positive integers when $k \\ge 2$ and $r \\ge 2$.\n\nOur elementary theorem is the special case $k = 2$ and $r = 2$.",
+  "checks": [
+   "\"yr\" reconstructed as $y^r$ (exponent lost in extraction), consistent with \"perfect power\" and the condition $r \\ge 2$."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p18": {
+  "markdown": "## A prime as a difference of squares\n\n### Theorem\n\nFor every prime $p \\ge 3$, there is a unique ordered pair $(n, m) \\in (\\mathbb{N}^+)^2$ such that\n$$p = n^2 - m^2.$$\n\n### Explore small primes\n\n$$3 = 2^2 - 1^2, \\qquad 5 = 3^2 - 2^2, \\qquad 7 = 4^2 - 3^2.$$\n\n### Conjecture\n\nWhat formulas do these examples suggest?\n\n$$n = \\frac{p+1}{2}, \\qquad m = \\frac{p-1}{2}.$$",
+  "checks": [
+   "\"n = p + 1 / 2\" and \"m = p −1 / 2\" reconstructed as the fractions $\\frac{p+1}{2}$ and $\\frac{p-1}{2}$, consistent with the examples (e.g. $p=7$: $n=4$, $m=3$).",
+   "$(N^+)^2$ rendered as $(\\mathbb{N}^+)^2$, the set of ordered pairs of positive integers."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p19": {
+  "markdown": "## Difference of squares: existence\n\nLet $p \\ge 3$ be prime. Then $p$ is odd.\n\n### Choose the pair\n\nSet\n$$n = \\frac{p+1}{2}, \\qquad m = \\frac{p-1}{2}.$$\n\nSince $p$ is odd and $p \\ge 3$, both numbers lie in $\\mathbb{N}^+$.\n\n### Verify the equation\n\n$$n^2 - m^2 = (n-m)(n+m) = 1 \\cdot p = p.$$\n\nThus a suitable ordered pair exists.\n\nFor existence, oddness is enough; primality will matter for uniqueness.",
+  "checks": [
+   "\"n = p + 1 / 2\" and \"m = p −1 / 2\" reconstructed as the fractions (p+1)/2 and (p−1)/2 (not p + 1/2), consistent with n−m = 1 and n+m = p used below",
+   "\"N+\" rendered as $\\mathbb{N}^+$ (positive integers)"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p20": {
+  "markdown": "## Difference of squares: identify the factors\n\nSuppose that $(n, m) \\in (\\mathbb{N}^+)^2$ satisfies $p = n^2 - m^2$.\n\n### Factor and order\n\n$$p = (n - m)(n + m).$$\n\nSince $p > 0$ and $n, m > 0$,\n\n$$0 < n - m < n + m.$$\n\nThus the two factors are positive and listed in increasing order.\n\n### Use primality\n\nThe only positive factorization of the prime $p$ in increasing order is\n\n$$p = 1 \\cdot p.$$\n\nTherefore\n\n$$n - m = 1, \\qquad n + m = p.$$",
+  "checks": [
+   "\"(N+)2\" reconstructed as $(\\mathbb{N}^+)^2$, the set of pairs of positive integers"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p21": {
+  "markdown": "## Difference of squares: solve and conclude\n\nFrom\n$$n - m = 1$$\nand\n$$n + m = p,$$\nwe recover the pair.\n\n### Add the equations\n\n$$2n = p + 1 \\Rightarrow n = \\frac{p+1}{2}.$$\n\n### Subtract the equations\n\n$$2m = p - 1 \\Rightarrow m = \\frac{p-1}{2}.$$\n\n### Uniqueness\n\nEvery suitable ordered pair equals\n$$\\left( \\frac{p+1}{2}, \\frac{p-1}{2} \\right).$$\n\nTogether with existence, this proves unique existence.",
+  "checks": [
+   "the uniqueness statement's ordered pair had lost parentheses in extraction; reconstructed as $\\left(\\frac{p+1}{2}, \\frac{p-1}{2}\\right)$"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p22": {
+  "markdown": "## Can 64 = 65?\n\nConsider the rearrangement of the same four pieces.\n\n(Figure: a $13 \\times 5$ rectangle assembled from four pieces, with side lengths labelled $5$, $8$, $5$, $5$, $8$, $3$, $3$.)\n\nArea $= 13 \\cdot 5 = 65$.\n\n(Figure: the same four pieces assembled into a square, with side lengths labelled $3$, $5$, $5$, $3$, $8$, $3$, $5$, $5$, $3$.)\n\nIt appears to be an $8 \\times 8$ square.\n\nWhere is the hidden error?",
+  "checks": [
+   "the stray numbers (5, 8, 5, 5, 8, 3, 3 and 3, 5, 5, 3, 8, 3, 5, 5, 3) are interpreted as side-length labels on two figures (a 13 × 5 rectangle and an 8 × 8 square) of the classic dissection puzzle; the figures themselves are not recoverable from the text."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s2-p23": {
+  "markdown": "## Why the rearrangement fails\n\n*(Figure: a purported $8 \\times 8$ square; a thin sliver of width $\\frac{1}{13}$ and height $\\frac{1}{13}$ along the pieces; the pieces are labeled $8 \\times \\frac{40}{13}$ and $\\frac{105}{13} \\times 5$. Schematic; the mismatch is exaggerated.)*\n\nThe drawing hides the true measurements.\n\n- The segments labeled “3” actually have length $\\frac{40}{13}$.\n- The upper rectangle is $5 \\times \\frac{105}{13}$.\n- The lower rectangle is $8 \\times \\frac{40}{13}$.\n- The area remains $65$; the union is not an $8 \\times 8$ square.",
+  "checks": [
+   "figure labels \"width 1/13\", \"height 1/13\", \"8 × 40/13\", \"105/13 × 5\" reconstructed from flattened diagram text; the \"width/height 1/13\" labels likely mark the thin gap/overlap sliver"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p1": {
+  "markdown": "## Class 3: A Deeper Dive into Logic\n\nSome Reminders:\n\n- Please read sections 1.3 and 2.1 of Clive for next week\n- LaTeX/Gradescope/Proof-Writing sessions: This Saturday 12–2, Sunday 2–4, DH 2210.\n- Bring laptops for these!",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p2": {
+  "markdown": "## End of Last Lecture\n\n**Theorem:** For every prime $p \\ge 3$, there is a unique ordered pair $(n, m) \\in \\mathbb{N}^2$ such that\n$$p = n^2 - m^2.$$\n\n**Last time:**\n\nProved such a pair exists.\n\n**Warmup for today:**\n\nProve the pair is unique.",
+  "checks": [
+   "\"(N)2\" reconstructed as $\\mathbb{N}^2$ (ordered pairs of natural numbers)",
+   "\"n2 −m2\" reconstructed as $n^2 - m^2$"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p3": {
+  "markdown": "## Class 3: A Deeper Dive into Logic\n\nSuppose $p = n^2 - m^2$ where $p \\ge 3$ prime and $n, m \\in \\mathbb{N}$.\n\n$\\Rightarrow p = (n - m)(n + m)$.\n\nSince $p > 0$ and $n + m \\ge 0$, must be that $n + m$ and $n - m$ are positive.\n\nSo $n - m$ and $n + m$ are positive factors of $p$ with $n - m \\le n + m$.\n\nSince $p$ is prime, must be that $n - m = 1$ and $n + m = p$.\n\nAdding the equations, $2n = p + 1$. So $n = \\frac{p+1}{2}$.\n\nThus $m = \\frac{p-1}{2}$.\n\nSo there is only one pair $(n, m) \\in (\\mathbb{N})^2$ such that $p = n^2 - m^2$.",
+  "checks": [
+   "\"n = p+1 / 2\" and \"m = p−1 / 2\" reconstructed as fractions $\\frac{p+1}{2}$ and $\\frac{p-1}{2}$",
+   "\"(N)2\" reconstructed as $(\\mathbb{N})^2$, keeping the source's parentheses"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p4": {
+  "markdown": "## Today's Lecture: Let's talk about logic.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p9": {
+  "markdown": "## Tautologies\n\nA tautology is a propositional formula that is true, no matter what the truth values of its variables are.\n\nAre these tautologies?\n\n- $p \\lor (\\neg p)$. Yes.\n- $(p \\lor q) \\Rightarrow p$. No! Take $p$ false, $q$ true.\n- $(p \\Rightarrow q) \\lor (q \\Rightarrow p)$. Yes.\n\n**Proof by truth table:** One can prove formula is a tautology by examining all possible assignments of truth values to its variables and showing that it evaluates to true in every case.",
+  "checks": [
+   "the three formulas were rendered as a bullet list; the source has no explicit bullet markers"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p10": {
+  "markdown": "## Beyond Truth Tables\n\nSometimes there's a shorter proof.\n\n### Example\n\n$(p \\vee (\\neg p)) \\vee (q \\vee r \\vee s \\vee t \\vee u \\vee v)$\n\nTruth table would be 128 lines long!\n\nGive me a shorter proof...\n\nMajor open question in computer science: Is there an efficient algorithm to determine if a formula is a tautology?\n\nSuch an algorithm exists if and only if $P = NP$!\n\nYou can learn about this 21-228 or 15-251!",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p11": {
+  "markdown": "## How we use tautologies in proofs\n\nWhen we establish a chain of implications vertically:\n\n$$\n\\begin{aligned}\n&p \\\\\n\\Rightarrow\\ &q \\\\\n\\Rightarrow\\ &r \\\\\n\\Rightarrow\\ &s\n\\end{aligned}\n$$\n\nwe mean $(p \\Rightarrow q) \\wedge (q \\Rightarrow r) \\wedge (r \\Rightarrow s)$.\n\nWe then use the tautology\n\n$$\n[(p \\Rightarrow q) \\wedge (q \\Rightarrow r) \\wedge (r \\Rightarrow s)] \\Rightarrow (p \\Rightarrow s)\n$$\n\nto deduce $(p \\Rightarrow s)$.\n\nThis argument is called hypothetical syllogism.",
+  "checks": [
+   "vertical chain reconstructed as an aligned display with the implication arrows leading each subsequent line, matching the source's line-by-line layout"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p12": {
+  "markdown": "## Contradictions\n\nA contradiction is a formula that is false no matter how its variables are set.\n\nAre these contradictions?\n\n- $p \\land (\\neg p)$. Yes!\n- $p \\Rightarrow (\\neg p)$. No! If $p$ is false, the formula is true.\n\n**Proof by contradiction:** One can prove a theorem by showing that its negation implies a contradiction!",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p13": {
+  "markdown": "## Logical Equivalence\n\nTwo propositional formulae are logically equivalent iff they have identical columns in a truth table.\n\n### Example\n\n$p \\vee q$ and $q \\vee p$.\n\nTwo mathematical statements are logically equivalent iff each can be logically derived from the other.\n\n**Question:** Are all true mathematical propositions logically equivalent?",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p14": {
+  "markdown": "## Insane Result from Logic\n\n### Gödel's Incompleteness Theorem: (informal)\n\nThere exist true statements that can not be proven.\n\nSo not all true mathematical propositions are logically equivalent.\n\nYou can also learn about this in 21-228 or 15-251!\n\nMeanwhile, here's a video to watch:\n\nIncompleteness.",
+  "checks": [
+   "\"Incompleteness .\" appears to be a hyperlink label in the original slide; the link target was not preserved in the extraction."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p15": {
+  "markdown": "## Helpful Logical Equivalences\n\n**DeMorgan's Laws:** $\\neg(p \\vee q) \\equiv ((\\neg p) \\wedge (\\neg q))$ and $\\neg(p \\wedge q) \\equiv ((\\neg p) \\vee (\\neg q))$.\n\n**Contrapositive:** $p \\Rightarrow q \\equiv (\\neg q) \\Rightarrow (\\neg p)$.\n\n**Implication Replacement:** $p \\Rightarrow q \\equiv q \\vee (\\neg p)$.\n\n**Bi-Implication:** $p \\iff q \\equiv (p \\Rightarrow q) \\wedge (q \\Rightarrow p)$.\n\n**Distributivity:** $p \\vee (q \\wedge r) \\equiv (p \\vee q) \\wedge (p \\vee r)$ and $p \\wedge (q \\vee r) \\equiv (p \\wedge q) \\vee (p \\wedge r)$.\n\n**Remember:** Parenthesization matters!",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p16": {
+  "markdown": "## Proving a Theorem\n\n**Theorem:** $\\forall n \\in \\mathbb{N}$, $n$ is prime $\\Rightarrow$ (($n$ is odd) $\\vee$ ($n = 2$)).\n\n### Proof\n\nLet $n \\in \\mathbb{N}$. We prove the contrapositive\n\n$$((n \\text{ is even}) \\wedge (n \\neq 2)) \\Rightarrow n \\text{ is not prime}.$$\n\nAssume that ($n$ is even) $\\wedge$ ($n \\neq 2$).\n\nThen $n = 2k$ for some integer $k$. $n \\neq 2 \\Rightarrow k \\neq 1$.\n\n$n \\in \\mathbb{N} \\Rightarrow k \\ge 0$. We consider 2 exhaustive cases.\n\n1. If $k = 0$, then $n = 0$ and $n$ is not prime.\n2. If $k > 1$, then $n$ has a positive factor ($2$!) other than $1$ and $n$, and hence $n$ is not prime, as desired.",
+  "checks": [
+   "\"(2!)\" reconstructed as a parenthetical exclamation \"(2!)\" referring to the factor 2, not the factorial 2!."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p17": {
+  "markdown": "## Reasoning about Quantified Statements\n\n**Cool Fact:** Any quantified statement is logically equivalent to a statement where all quantifiers are at the beginning.\n\n### Example\n\n$$(\\forall x \\in \\mathbb{R}\\; P(x)) \\land (\\exists y \\in \\mathbb{R}\\; Q(y))$$\n\nis logically equivalent to\n\n$$\\forall x \\in \\mathbb{R}\\; \\exists y \\in \\mathbb{R}\\; [P(x) \\land Q(y)].$$\n\nThis format is called **prenex normal form**.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p18": {
+  "markdown": "## Negating Statements in Prenex Normal Form\n\n**Cool Fact:** To negate a statement in prenex normal form, we change all $\\forall$ to $\\exists$, change all $\\exists$ to $\\forall$ and then negate the predicate.\n\n### Example\n\nNegation of\n$$\\forall x \\in \\mathbb{R}\\ \\exists y \\in \\mathbb{R}\\ P(x, y)$$\nis...\n$$\\exists x \\in \\mathbb{R}\\ \\forall y \\in \\mathbb{R}\\ \\neg P(x, y),$$",
+  "checks": [
+   "the trailing comma after the final formula is kept as in the source; the slide may continue on the next slide"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p19": {
+  "markdown": "## Question: Can we swap order of $\\exists$ and $\\forall$?\n\n$$\\exists y \\in T\\ \\forall x \\in S\\ P(x, y)$$\n\n$$\\forall x \\in S\\ \\exists y \\in T\\ P(x, y)$$\n\nIs there any relationship between these statements?\n\nIt turns out that red $\\Rightarrow$ blue.",
+  "checks": [
+   "\"red\" and \"blue\" refer to color-coded formulas in the original slide; most plausibly red is the first statement (∃y ∀x) and blue the second (∀x ∃y), consistent with the valid implication, but the colors are not recoverable from the extracted text."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p20": {
+  "markdown": "## Proving and Disproving $\\exists! x \\in S\\ P(x)$\n\n$$\\exists! x \\in S\\ P(x) \\equiv (\\exists x \\in S\\ P(x)) \\wedge (\\forall x, y \\in S\\ (P(x) \\wedge P(y)) \\Rightarrow (x = y))$$\n\n\"There is at least one $x$ and at most one $x$\"\n\nThe negation is\n\n$$(\\forall x \\in S\\ \\neg P(x)) \\vee (\\exists x, y \\in S\\ (P(x) \\wedge P(y)) \\wedge (x \\neq y))$$\n\n\"Either there is no such $x$ or there are two or more such $x$\".",
+  "checks": [
+   "\"x̸ = y\" reconstructed as $x \\neq y$ (broken ligature in extraction)."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s3-p21": {
+  "markdown": "## Proving another Theorem\n\n### Theorem\n\n$\\forall x \\in \\mathbb{R}\\ \\exists y \\in \\mathbb{R}\\ \\big((y < x) \\land (|x - y| = 1)\\big)$.\n\n### Proof\n\nLet $x \\in \\mathbb{R}$. We will find $y$ (in terms of $x$) such that the predicate is satisfied.\n\nConsider $y = x - 1$. Then, $y \\in \\mathbb{R}$ (by closure), $y = x - 1 < x$, and $|x - y| = |x - (x - 1)| = |1| = 1$, as desired.\n\nThe proof is complete.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p1": {
+  "markdown": "## Class 4: Quantifiers at Work — Bounds, SAT, and Sets\n\nBill Kuszmaul and John Mackey\n\nMonday, August 31, 2026\n\n$\\exists M\\ \\forall x$\n\nSAT/UNSAT\n\n$\\{x \\in U : P(x)\\}$",
+  "checks": [
+   "the three fragments \"∃M ∀x\", \"SAT/UNSAT\", \"{x ∈ U : P(x)}\" appear to be decorative title-slide graphics; reconstructed as standalone items with \"∃M ∀x\" read as the quantifier prefix $\\exists M\\,\\forall x$"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p3": {
+  "markdown": "## Recall Class 3\n\n### With your neighbors\n\nReconstruct the reusable mathematical ideas from Friday's class!\n\n- How can we recognize a tautology or a contradiction?\n- How do we negate a quantified statement?\n- What must be proved when a claim contains $\\exists!$?\n- What changes when we reverse $\\forall$ and $\\exists$?",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p4": {
+  "markdown": "## Four ideas to carry forward\n\n### Tautology and contradiction\n\nA tautology is true under every truth assignment; a contradiction is false under every truth assignment.\n\n### Contrapositive\n\n$$p \\Rightarrow q \\equiv \\neg q \\Rightarrow \\neg p.$$\n\n### Negating quantifiers\n\n$$\\neg \\forall x\\, P(x) \\equiv \\exists x\\, \\neg P(x),$$\n\n$$\\neg \\exists x\\, P(x) \\equiv \\forall x\\, \\neg P(x).$$\n\n### Unique existence\n\n$\\exists! x\\, P(x)$ = existence + at most one.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p5": {
+  "markdown": "## Same symbols, radically different meanings\n\nLet $f : \\mathbb{R} \\to \\mathbb{R}$.\n\n**One bound works everywhere**\n\n$$\\exists M \\ge 0 \\ \\forall x \\in \\mathbb{R},\\ |f(x)| \\le M.$$\n\nThis says that $f$ is bounded.\n\n**A new bound may be chosen each time**\n\n$$\\forall x \\in \\mathbb{R} \\ \\exists M \\ge 0,\\ |f(x)| \\le M.$$\n\nHere $M$ may depend on the previously chosen $x$.\n\nWhich statement is stronger?\n\nWhich statement is true for every function $f : \\mathbb{R} \\to \\mathbb{R}$?",
+  "checks": [
+   "the two quantified statements were rendered as two side-by-side columns in the source; bold labels used for the column headings \"One bound works everywhere\" / \"A new bound may be chosen each time\""
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p6": {
+  "markdown": "## The weaker statement is automatic\n\n### Claim\n\nFor every function $f : \\mathbb{R} \\to \\mathbb{R}$,\n$$\\forall x \\in \\mathbb{R}\\ \\exists M \\ge 0,\\ |f(x)| \\le M.$$\n\n### Proof\n\nFix an arbitrary $x \\in \\mathbb{R}$.\n\nChoose $M = |f(x)|$.\n\nThen $M \\ge 0$ and\n$$|f(x)| = M \\le M.$$\n\nThus the required $M$ exists. Since $x$ was arbitrary, the claim follows.\n\nThe witness $M = |f(x)|$ is allowed to depend on $x$.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p7": {
+  "markdown": "## Negating boundedness\n\n**Bounded**\n\n$$\\exists M \\ge 0\\ \\forall x \\in \\mathbb{R},\\ |f(x)| \\le M.$$\n\n$\\neg$\n\n**Unbounded**\n\n$$\\forall M \\ge 0\\ \\exists x \\in \\mathbb{R},\\ |f(x)| > M.$$\n\n**In words**\n\nEvery proposed bound can be defeated: no matter how large $M$ is, some value of the function has absolute value greater than $M$.",
+  "checks": [
+   "the standalone \"¬\" between the two boxes is rendered as a negation symbol linking the Bounded and Unbounded statements, matching the two-column slide layout."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p8": {
+  "markdown": "## Example: $f(x) = x^2$ is unbounded\n\nWhat must we prove?\n\n$$\\forall M \\ge 0\\ \\exists x \\in \\mathbb{R},\\ x^2 > M.$$\n\nWhat would you choose for $x$ after an arbitrary $M \\ge 0$ has been fixed?\n\n### Proof\n\nFix an arbitrary $M \\ge 0$.\n\nChoose $x = M + 1$.\n\nThen $x \\in \\mathbb{R}$ and\n\n$$|f(x)| = (M + 1)^2 = M^2 + 2M + 1 > M.$$\n\nTherefore $f(x) = x^2$ is unbounded.",
+  "checks": [
+   "the proof statement was rendered as a single display formula with comma separating the quantifier prefix from \"x^2 > M\", following the source line break"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p9": {
+  "markdown": "## A combinatorial problem of Schur\n\n### Question\n\nCan we color $1, 2, \\ldots, n$ with three colors so that no solution of\n$$a + b = c$$\nis monochromatic? We allow $a = b$.\n\nTry $n = 6$ with your neighbors.\n\n$1 \\quad 2 \\quad 3 \\quad 4 \\quad 5 \\quad 6$\n\nThis coloring works—but a construction is not yet a verification.",
+  "checks": [
+   "the row \"1 2 3 4 5 6\" was likely a colored diagram in the source; colors are lost in extraction and could not be reconstructed."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p10": {
+  "markdown": "## Verifying the coloring: sums through 4\n\n**What must be checked?**\n\nEvery solution of $a + b = c$ with $1 \\le a \\le b$ and $c \\le 6$ must use at least two colors.\n\n- $c = 2$: $1 + 1 = 2$\n- $c = 3$: $1 + 2 = 3$\n- $c = 4$: $1 + 3 = 4$, $2 + 2 = 4$\n\nEach equation uses at least two colors.",
+  "checks": [
+   "the column layout (c = 2, c = 3, c = 4 with equations below each) was reconstructed as a list grouping the equations under their respective values of c"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p11": {
+  "markdown": "## Verifying the coloring: sums to 5 and 6\n\n$c = 5$:\n\n- $1 + 4 = 5$\n- $2 + 3 = 5$\n\n$c = 6$:\n\n- $1 + 5 = 6$\n- $2 + 4 = 6$\n- $3 + 3 = 6$\n\n### Conclusion\n\nEvery solution of $a + b = c$ in $\\{1, \\ldots, 6\\}$ uses at least two colors. Therefore the displayed coloring is valid.",
+  "checks": [
+   "the two columns \"c = 5\" and \"c = 6\" were reconstructed as column headings with the equations grouped under them; the original slide likely color-coded the summands, which is lost in the extraction."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p12": {
+  "markdown": "## Encoding Schur colorings as SAT\n\nFor each integer $i$ and color $c$, let\n\n$$X_{i,c} = \\text{“integer } i \\text{ receives color } c\\text{.”}$$\n\n**At least one color**\n\n$$X_{i,R} \\lor X_{i,G} \\lor X_{i,B}.$$\n\n**At most one color**\n\n$$\\neg X_{i,R} \\lor \\neg X_{i,G},$$\n\nand the analogous pairs.\n\n**No monochromatic sum**\n\nFor $a + b = c$ and every color $d$,\n\n$$\\neg X_{a,d} \\lor \\neg X_{b,d} \\lor \\neg X_{c,d}.$$\n\nA satisfying assignment is exactly a valid coloring.",
+  "checks": [
+   "\"At least one color\", \"At most one color\", \"No monochromatic sum\" treated as sub-headings (bold) within the slide rather than ### items, since they are not labelled Definition/Example/etc."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p13": {
+  "markdown": "## A harder benchmark: four colors\n\n### $n = 44$: SAT\n\nThe formula has a satisfying assignment. Therefore a four-coloring of $\\{1, \\ldots, 44\\}$ with no monochromatic solution of $a + b = c$ exists.\n\n176 variables; 2244 clauses in the basic encoding.\n\n### $n = 45$: UNSAT\n\nThe formula has no satisfying assignment. Therefore every four-coloring of $\\{1, \\ldots, 45\\}$ contains a monochromatic solution of $a + b = c$.\n\n180 variables; 2339 clauses in the basic encoding.\n\n### Schur number\n\n$$S(4) = 44.$$\n\nA SAT assignment is an easily checked witness; an independently checked UNSAT certificate verifies that all possibilities have been ruled out.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p14": {
+  "markdown": "## Finding an example versus proving optimality\n\n**Heuristic search**\n\n- can find good colorings quickly;\n- can suggest patterns and conjectures;\n- does not by itself show that no better coloring exists.\n\n**Exhaustive search**\n\n- explores every remaining possibility;\n- can certify an absolute maximum;\n- becomes a proof when its certificate is independently checked.\n\nGolomb and Baumert used backtracking to establish $S(4) = 44$ in 1965.\n\nS. W. Golomb and L. D. Baumert, \"Backtrack Programming,\" *J. ACM* 12 (1965), 516–524.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p15": {
+  "markdown": "## Keller’s conjecture: a tiling problem\n\n### The conjecture\n\nIn every tiling of $\\mathbb{R}^d$ by translates of the unit cube, must two cubes share a complete $(d-1)$-dimensional face?\n\n- In dimension 2, “cubes” are unit squares.\n- A face-sharing pair shares an entire edge.\n- Keller proposed the conjecture in 1930.\n\n*(Figure: a tiling by unit squares, with a label pointing to “a full shared edge”.)*",
+  "checks": [
+   "\"Rd\" reconstructed as $\\mathbb{R}^d$ and \"(d −1)-dimensional\" as $(d-1)$-dimensional",
+   "\"a full shared edge\" appears to be a figure caption/label; rendered as a figure note rather than body text"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p16": {
+  "markdown": "## Keller's conjecture: the complete answer\n\n### By dimension\n\n| dimension | conjecture |\n|---|---|\n| $d \\le 7$ | true |\n| $d \\ge 8$ | false |\n\n### Why SAT enters the proof in dimension 7\n\n- A counterexample would give a clique of size $2^7 = 128$ in one of three finite Keller graphs.\n- The clique conditions can be encoded as a propositional formula.\n- SAT solving with symmetry breaking showed that no such clique exists.\n- A face-sharing-free tiling exists in dimension 8.\n\nJoshua Brakensiek, Marijn Heule, John Mackey, and David Narváez, *The Resolution of Keller's Conjecture*, arXiv:1910.03740.",
+  "checks": [
+   "\"27 = 128\" reconstructed as $2^7 = 128$ (exponent lost in extraction)."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p17": {
+  "markdown": "## Membership is not containment\n\nLet\n$$A = \\{1, 2\\}.$$\n\n### Question 1\n\n$1 \\in A$?\n\nTrue\n\n### Question 2\n\n$\\{1\\} \\in A$?\n\nFalse\n\n### Question 3\n\n$\\{1\\} \\subseteq A$?\n\nTrue\n\n### Keep the two relations separate\n\n$x \\in A$ says that $x$ is one of the elements of $A$. $B \\subseteq A$ says that every element of $B$ is an element of $A$.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p18": {
+  "markdown": "## Two ways to specify a set\n\n### Roster notation\n\nList the elements:\n$$\\{2, 4, 6, 8\\}.$$\nOrder and repetition do not matter.\n\n### Set-builder notation\n\nDescribe a property:\n$$\\{n \\in \\mathbb{N} : n \\text{ is even and } n < 10\\}.$$\n\n### Restricted set formation\n\nIf $U$ is an already-given set and $P(x)$ is a property, then\n$$\\{x \\in U : P(x)\\}$$\ndenotes the subset of $U$ consisting of the elements that satisfy $P$.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p19": {
+  "markdown": "## Subsets, equality, and double containment\n\n### Subset\n\n$$A \\subseteq B \\iff \\forall x\\,\\bigl(x \\in A \\Rightarrow x \\in B\\bigr).$$\n\n### Set equality\n\n$$A = B \\iff \\forall x\\,\\bigl(x \\in A \\iff x \\in B\\bigr).$$\n\n### A standard proof strategy\n\n$$A = B \\iff (A \\subseteq B) \\land (B \\subseteq A).$$\n\nProving the two containments separately is called double containment.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p20": {
+  "markdown": "## A set identity is a logical equivalence\n\n### Claim\n\nFor all sets $A, B, C$,\n$$A \\setminus (B \\cup C) = (A \\setminus B) \\cap (A \\setminus C).$$\n\n### Element proof\n\nFix an arbitrary object $x$. Then\n$$\n\\begin{aligned}\nx \\in A \\setminus (B \\cup C) &\\iff x \\in A \\wedge x \\notin B \\cup C \\\\\n&\\iff x \\in A \\wedge (x \\notin B \\wedge x \\notin C) \\\\\n&\\iff (x \\in A \\wedge x \\notin B) \\wedge (x \\in A \\wedge x \\notin C) \\\\\n&\\iff x \\in (A \\setminus B) \\cap (A \\setminus C).\n\\end{aligned}\n$$\n\nTherefore the two sets have exactly the same elements, so they are equal.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p21": {
+  "markdown": "## The empty set and the power set\n\nLet $A = \\{1, 2\\}$. The power set of $A$ is the set of all subsets of $A$:\n\n$$\\mathcal{P}(A) = \\{\\emptyset, \\{1\\}, \\{2\\}, \\{1, 2\\}\\}.$$\n\n- $\\emptyset \\in \\mathcal{P}(A)$? True\n- $\\emptyset \\subseteq A$? True\n- $1 \\in \\mathcal{P}(A)$? False\n- $|\\mathcal{P}(A)|$? 4\n\nFor a finite set with $n$ elements, its power set has $2^n$ elements.",
+  "checks": [
+   "\"2n\" reconstructed as $2^n$ (exponent lost in extraction).",
+   "question/answer pairs rendered as a bullet list; the source layout (possibly a two-column or reveal format) was flattened."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p22": {
+  "markdown": "## Russell's paradox: can there be a set of all sets?\n\n### Suppose\n\nAssume that there is a set $U$ containing every set.\n\nSince $U$ is already a set, restricted set-builder notation would allow us to form\n$$R = \\{S \\in U : S \\notin S\\}.$$\n\nBecause $U$ contains every set, we have $R \\in U$.\n\n### The decisive question\n\n$$R \\in R\\,?$$",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p23": {
+  "markdown": "## Russell's paradox: the contradiction\n\n### If $R \\in R$\n\nBy the defining property of $R$, an element of $R$ is a set that is not an element of itself. Therefore $R \\notin R$.\n\n### If $R \\notin R$\n\nSince $R \\in U$ and $R$ is not an element of itself, $R$ satisfies the defining property of $R$. Therefore $R \\in R$.\n\n### What follows?\n\n$$R \\in R \\iff R \\notin R,$$\n\na contradiction.\n\n### The conclusion\n\nThere is no set containing every set. Russell's paradox rules out unrestricted set formation.",
+  "checks": [
+   "\"If R ∈ R\" and \"If R ∉ R\" rendered as ### case headings; they may have been side-by-side boxes on the slide."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p24": {
+  "markdown": "## Optional challenge: a line through a chessboard\n\n### Problem\n\nA straight line is drawn across an $8 \\times 8$ chessboard. It pierces a square if it passes through an interior point of that square. At most how many squares can the line pierce?\n\nConstruct a line that pierces many squares.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s4-p25": {
+  "markdown": "## Optional challenge: solution\n\n### Upper bound\n\n- There are seven interior vertical grid lines.\n- There are seven interior horizontal grid lines.\n- A straight line crosses each at most once.\n- Each crossing enters at most one new square.\n\n### Conclusion\n\nThe line starts in one square and can enter at most fourteen more:\n\n$$1 + 7 + 7 = 15.$$\n\nA line running just below one corner and just above the opposite corner pierces $15$ squares, so the bound is attained.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p1": {
+  "markdown": "## Class 5: Sets, Operations, and Set Proofs\n\nBill Kuszmaul and John Mackey\n\nWednesday, September 2, 2026\n\n$x \\in A$\n\n$A \\subseteq B$\n\n$A \\triangle B$",
+  "checks": [
+   "The three trailing formulas ($x \\in A$, $A \\subseteq B$, $A \\triangle B$) appear as decorative/preview notation on the title slide; rendered as separate inline items since no surrounding prose was present."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p3": {
+  "markdown": "## This weekend in the CMU mathematics community\n\n### Mentor–Mentee Info Session and Q&A\n\nFriday, September 4, 5–7 p.m.\nGates 4307\n\nMeet upperclass mathematics students, learn about the major and department resources, and hear what to expect from the mentorship program.\n\nMentor interest form\n\nMath Club is open to everyone:\n\n- mailing list\n- calendar\n\n### YEET Session: Automated Reasoning\n\nLean × SAT\n\nSaturday, September 5, noon–1 p.m.\nTepper 1403\n\n- How can mathematical arguments be checked systematically?\n- Lean formalizes, type-checks, and can automate parts of proofs.\n- SAT solvers automate finite mathematical search and have helped resolve difficult problems.",
+  "checks": [
+   "\"Mentor interest form\", \"mailing list\", and \"calendar\" were likely hyperlinks in the source; link targets were not present in the extracted text."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p4": {
+  "markdown": "## Where we stopped on Monday\n\n### The last completed proof\n\nFor all sets $A, B, C$,\n$$A \\setminus (B \\cup C) = (A \\setminus B) \\cap (A \\setminus C).$$\n\n### What made the proof work?\n\nWe fixed an arbitrary object $x$ and translated set membership into logical statements. De Morgan's law then became a set identity.\n\nToday we continue with power sets and Russell's paradox before moving to new set notation and operations.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p5": {
+  "markdown": "## The empty set and the power set\n\nLet $A = \\{1, 2\\}$. The power set of $A$ is the set of all subsets of $A$:\n\n$$\\mathcal{P}(A) = \\{\\emptyset, \\{1\\}, \\{2\\}, \\{1, 2\\}\\}.$$\n\n- $\\emptyset \\in \\mathcal{P}(A)$? True\n- $\\emptyset \\subseteq A$? True\n- $1 \\in \\mathcal{P}(A)$? False\n- $|\\mathcal{P}(A)|$? 4\n\nFor a finite set with $n$ elements, its power set has $2^n$ elements.",
+  "checks": [
+   "\"2n elements\" reconstructed as $2^n$ (lost exponent)",
+   "question/answer pairs rendered as a bullet list; source layout (click-to-reveal answers) was flattened"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p6": {
+  "markdown": "## Russell's paradox: can there be a set of all sets?\n\n### Suppose\n\nAssume that there is a set $U$ containing every set.\n\nSince $U$ is already a set, restricted set-builder notation would allow us to form\n\n$$R = \\{S \\in U : S \\notin S\\}.$$\n\nBecause $U$ contains every set, we have $R \\in U$.\n\n### The decisive question\n\n$$R \\in R \\ ?$$",
+  "checks": [
+   "\"S /∈S\" reconstructed as $S \\notin S$ (the standard Russell set condition)."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p7": {
+  "markdown": "## Russell's paradox: the contradiction\n\n### If $R \\in R$\n\nBy the defining property of $R$, an element of $R$ is a set that is not an element of itself. Therefore $R \\notin R$.\n\n### If $R \\notin R$\n\nSince $R \\in U$ and $R$ is not an element of itself, $R$ satisfies the defining property of $R$. Therefore $R \\in R$.\n\n### What follows?\n\n$$R \\in R \\iff R \\notin R,$$\n\na contradiction.\n\n### The conclusion\n\nThere is no set containing every set. Russell's paradox rules out unrestricted set formation.",
+  "checks": [
+   "\"R ∈U\" rendered as $R \\in U$, taking $U$ to be the universal set from the preceding slide; the display \"R ∈R ⇐⇒ R /∈R,\" was split across three lines and recombined into one biconditional."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p8": {
+  "markdown": "## Two forms of set-builder notation\n\n### Parametric form\n\n$$C = \\{2k : k \\in \\mathbb{Z}\\}.$$\n\nWe list the values produced as the parameter $k$ ranges over $\\mathbb{Z}$.\n\n### Predicate form\n\n$$C = \\{n \\in \\mathbb{Z} : \\exists k \\in \\mathbb{Z},\\ n = 2k\\}.$$\n\nWe select precisely the integers satisfying a stated property.\n\n### Same set, different syntax\n\nBoth descriptions define the set of even integers. The first version is set-builder notation; it simply uses a parameter rather than placing the tested element first.\n\n### Your turn\n\nTranslate between the two forms for the set of odd integers.",
+  "checks": [
+   "final sentence treated as a \"Your turn\" prompt; the source line had no explicit label"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p9": {
+  "markdown": "## Proper containment and failure of containment\n\nLet $A = \\{1, 2\\}$, $B = \\{1, 2, 3\\}$, $C = \\{1, 4\\}$.\n\n### Proper subset\n\n$A \\subsetneq B$ means $A \\subseteq B$ and $A \\neq B$. Equivalently, every element of $A$ lies in $B$, and at least one element of $B$ does not lie in $A$.\n\n### Not a subset\n\n$C \\not\\subseteq B$ means $\\exists x \\in C,\\ x \\notin B$. Here, $x = 4$ is a witness.",
+  "checks": [
+   "\"A̸ = B\" reconstructed as $A \\neq B$ and \"C̸ ⊆B\" as $C \\not\\subseteq B$ (broken negation glyphs in extraction)."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p10": {
+  "markdown": "## The notation $[n]$ in Clive, Version 0.7\n\nFor every $n \\in \\mathbb{N}$, we use\n$$[n] = \\{k \\in \\mathbb{N} : k < n\\}.$$\n\nThus $[n]$ is the set of the first $n$ natural numbers:\n$$[0] = \\emptyset, \\quad [1] = \\{0\\}, \\quad [5] = \\{0, 1, 2, 3, 4\\}.$$\n\n### Course convention\n\nThis agrees with the stable Version 0.7 of *An Infinite Descent into Pure Mathematics*. In particular,\n$$[n] = \\{0, 1, \\ldots, n-1\\}$$\nwhen $n > 0$.\n\nContext distinguishes the discrete set $[n]$ from a real interval such as $[a, b]$.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p11": {
+  "markdown": "## Intervals of real numbers\n\n### Open interval\n\n$$(a, b) = \\{x \\in \\mathbb{R} : a < x < b\\}.$$\n\n### Left closed, right open\n\n$$[a, b) = \\{x \\in \\mathbb{R} : a \\le x < b\\}.$$\n\n### Left open, right closed\n\n$$(a, b] = \\{x \\in \\mathbb{R} : a < x \\le b\\}.$$\n\n### Closed interval\n\n$$[a, b] = \\{x \\in \\mathbb{R} : a \\le x \\le b\\}.$$\n\nInfinite endpoints are always open: for example, $[a, \\infty) = \\{x \\in \\mathbb{R} : a \\le x\\}$.",
+  "checks": [
+   "the stray \"a\" / \"b\" lines after each definition are labels from number-line diagrams in the slide; the figures themselves are not reproducible from the extracted text and were omitted"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p12": {
+  "markdown": "## Union, intersection, and difference\n\n$$x \\in A \\cup B \\iff x \\in A \\lor x \\in B.$$\n\n$$x \\in A \\cap B \\iff x \\in A \\land x \\in B.$$\n\n$$x \\in A \\setminus B \\iff x \\in A \\land x \\notin B.$$\n\nEach set operation is a logical operation on membership statements.",
+  "checks": [
+   "The standalone \"A\" and \"B\" lines are labels from Venn diagram figures accompanying each definition; the figures could not be reproduced and the labels were dropped."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p13": {
+  "markdown": "## Complements and symmetric difference\n\n### Complement requires a universe\n\nFix a universe set $U$ and let $A \\subseteq U$. Then\n\n$$A^c = U \\setminus A = \\{x \\in U : x \\notin A\\}.$$\n\n(Diagram: Venn diagram of $U$ with $A$ shaded.)\n\n### Symmetric difference\n\n$$A \\triangle B = (A \\setminus B) \\cup (B \\setminus A).$$\n\n(Diagram: Venn diagram of $A$ and $B$.)\n\n$$A \\triangle B = (A \\cup B) \\setminus (A \\cap B).$$",
+  "checks": [
+   "\"Ac\" reconstructed as $A^c$ (complement notation); the stray labels \"U\", \"A\", \"B\" interpreted as Venn diagram labels and noted as diagram placeholders rather than text."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p14": {
+  "markdown": "## Cartesian products: order matters\n\nUsing Clive's convention,\n$$[2] = \\{0, 1\\}, \\qquad [3] = \\{0, 1, 2\\}.$$\n\n### Definition\n\n$$A \\times B = \\{(a, b) : a \\in A \\text{ and } b \\in B\\}.$$\n\nTherefore\n$$[2] \\times [3] = \\{(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2)\\}.$$\n\n[Figure: grid diagram with $a$ taking values $0, 1$ along one axis and $b$ taking values $0, 1, 2$ along the other.]\n\n### Ordered pairs\n\nIn general, $(a, b) \\neq (b, a)$. Consequently, $A \\times B$ need not equal $B \\times A$.",
+  "checks": [
+   "the stray tokens \"a b 0 1 0 1 2\" were interpreted as axis labels of a grid figure illustrating [2] × [3]; the figure itself is not recoverable from text"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p15": {
+  "markdown": "## Checking our understanding\n\n### Question 1\n\nCompute $\\mathcal{P}(\\mathcal{P}(\\emptyset))$.\n\n$$\\mathcal{P}(\\emptyset) = \\{\\emptyset\\},$$\n\n$$\\mathcal{P}(\\mathcal{P}(\\emptyset)) = \\{\\emptyset, \\{\\emptyset\\}\\}.$$\n\n### Question 2\n\nIs $\\{1\\} \\subseteq \\{1, 2, 3\\}$?\n\nTrue\n\n### Question 3\n\nIs $1 \\in \\{1, 2, 3\\}$?\n\nTrue\n\n### Element versus singleton\n\n$$1 \\in \\{1, 2, 3\\},$$\n\n$$\\{1\\} \\subseteq \\{1, 2, 3\\}.$$\n\nThe relation $\\in$ compares an object with a set; $\\subseteq$ compares two sets.",
+  "checks": [
+   "rendered \"P\" as the power set operator $\\mathcal{P}$ given the context of computing P(∅)"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p16": {
+  "markdown": "## A product of intervals is a region\n\nSketch this set in the plane\n$$[-2, 1.5) \\times (2, 3].$$\n\n- The first coordinate satisfies $-2 \\le x < 1.5$.\n- The second coordinate satisfies $2 < y \\le 3$.\n- Closed inequalities give solid boundaries; strict inequalities give dashed boundaries.\n\n*(Figure: a sketch in the $xy$-plane of the rectangular region with $x$ ranging from $-2$ to $1.5$ and $y$ ranging from $2$ to $3$; axis labels $x$, $y$, with tick marks at $-2$, $1.5$ on the $x$-axis and $2$, $3$ on the $y$-axis.)*",
+  "checks": [
+   "the trailing labels \"x y −2 1.5 2 3\" were interpreted as axis labels and tick marks of a figure, rendered as a figure description"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p17": {
+  "markdown": "## Homework 2 preview: the image of a function\n\n### Definition\n\nLet $f : X \\to Y$ and let $S \\subseteq X$. The **image** of $S$ under $f$ is\n$$f[S] = \\{f(x) : x \\in S\\} \\subseteq Y.$$\nIt is the set of outputs produced by inputs from $S$.\n\n*(Figure: two sets $X$ and $Y$; $X$ contains $x_1, x_2, x_3, x_4$ with a subset $S$ highlighted, $Y$ contains $y_1, y_2, y_3, y_4$ with the subset $f[S]$ highlighted.)*\n\nOn Friday we will distinguish the domain, codomain, image, and preimage carefully.",
+  "checks": [
+   "the labels \"X Y x1 x2 x3 x4 y1 y2 y3 y4 S f[S]\" are read as a diagram; the arrows between elements are not recoverable from the extraction"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p18": {
+  "markdown": "## A set equality that requires sign cases\n\n### Problem\n\nProve that\n$$\\left\\{ x \\in \\mathbb{R} : \\frac{2x + 2}{x + 4} > 1 \\right\\} = (-\\infty, -4) \\cup (2, \\infty).$$\n\n### Algebraic clue\n\nFor $x \\neq -4$,\n$$\\frac{2x + 2}{x + 4} > 1 \\iff \\frac{x - 2}{x + 4} > 0.$$\nThe critical numbers are $-4$ and $2$.\n\n### Proof plan\n\n1. Prove the left-hand set is contained in the right-hand set.\n2. Prove the reverse containment.\n3. In each direction, split according to the sign of $x + 4$.",
+  "checks": [
+   "reconstructed \"2x + 2 / x + 4 > 1\" as the fraction $\\frac{2x+2}{x+4} > 1$ and \"x −2 / x + 4 > 0\" as $\\frac{x-2}{x+4} > 0$; this matches the stated critical numbers −4 and 2.",
+   "set-builder braces were lost in extraction; restored as $\\{ x \\in \\mathbb{R} : \\ldots \\}$."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p19": {
+  "markdown": "## Backup: first containment in the rational-inequality example\n\nLet\n\n$$L = \\left\\{ x \\in \\mathbb{R} : \\frac{2x+2}{x+4} > 1 \\right\\}, \\qquad R = (-\\infty, -4) \\cup (2, \\infty).$$\n\nFix $x \\in L$. Then $x \\neq -4$ and\n\n$$\\frac{2x+2}{x+4} > 1.$$\n\nIf $x < -4$, then $x \\in R$.\n\nIf $x > -4$, then $x + 4 > 0$, so multiplying by $x + 4$ preserves the inequality:\n\n$$2x + 2 > x + 4.$$\n\nThus $x > 2$, and again $x \\in R$.\n\nTherefore $L \\subseteq R$.",
+  "checks": [
+   "reconstructed \"2x + 2 / x + 4 > 1\" as the fraction \\frac{2x+2}{x+4} > 1, consistent with the rational-inequality context and the later step multiplying by x+4"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s5-p20": {
+  "markdown": "## Backup: reverse containment in the rational-inequality example\n\nContinue to write\n$$L = \\left\\{ x \\in \\mathbb{R} : \\frac{2x+2}{x+4} > 1 \\right\\}, \\qquad R = (-\\infty, -4) \\cup (2, \\infty).$$\n\nFix $x \\in R$.\n\nIf $x < -4$, then $x + 4 < 0$ and $x - 2 < 0$, so\n$$\\frac{x-2}{x+4} > 0.$$\nHence $(2x+2)/(x+4) > 1$.\n\nIf $x > 2$, then $x + 4 > 0$ and $x - 2 > 0$, so the same quotient is positive.\n\nThus $x \\in L$, so $R \\subseteq L$. By double containment, $L = R$.",
+  "checks": [
+   "\"L = { x ∈ R : 2x+2 / x+4 > 1 }\" reconstructed as set-builder with fraction (2x+2)/(x+4) > 1, consistent with the later inline form."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p1": {
+  "markdown": "## Class 6: Functions, Images, and Preimages\n\nBill Kuszmaul and John Mackey\n\nFriday, September 4, 2026\n\n$$X \\xrightarrow{f} Y$$\n\n$$S \\subseteq X \\longmapsto f[S] \\subseteq Y$$\n\n Y and S ⊆ X ↦ f[S] ⊆ Y -->",
+  "checks": [
+   "\"1\" after the date read as a slide counter and dropped; the two displayed formulas reconstructed as the title-slide diagram X --f"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p3": {
+  "markdown": "## Tonight and tomorrow\n\n**Tonight: Mentor–Mentee Q&A**\n\n5–7 p.m., Gates 4307\n\nMeet upperclass mathematics students, ask about the major and department, and learn about the Math Club mentorship program.\n\n- Mentor interest form\n- Math Club list\n\n**Tomorrow: YEET Session**\n\nAutomated Reasoning: Lean × SAT\n\nNoon–1 p.m., Tepper 1403\n\nLean checks formal proofs; SAT solvers automate finite mathematical search and can help resolve difficult problems.",
+  "checks": [
+   "\"Mentor interest form\" and \"Math Club list\" appear to be link labels in the source; rendered as a bullet list since link targets were not extracted."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p4": {
+  "markdown": "## Completing Wednesday: a set equality\n\nWrite\n\n$$L = \\left\\{ x \\in \\mathbb{R} : \\frac{2x+2}{x+4} > 1 \\right\\}, \\qquad R = (-\\infty, -4) \\cup (2, \\infty).$$\n\nThe value $x = -4$ lies in neither set. For $x \\neq -4$,\n\n$$x \\in L \\iff \\frac{x-2}{x+4} > 0.$$\n\n| | $x < -4$ | $-4 < x < 2$ | $x > 2$ |\n|---|---|---|---|\n| $x - 2$ | $-$ | $-$ | $+$ |\n| $x + 4$ | $-$ | $+$ | $+$ |\n| quotient | $+$ | $-$ | $+$ |\n\nHence, for every $x \\in \\mathbb{R}$,\n\n$$x \\in L \\iff x < -4 \\text{ or } x > 2 \\iff x \\in R.$$\n\nTherefore $L = R$.",
+  "checks": [
+   "fraction in definition of L reconstructed as (2x+2)/(x+4) > 1 from \"2x + 2 / x + 4 > 1\"; consistent with the equivalence to (x-2)/(x+4) > 0.",
+   "the final \"x ∈R\" in the source read as x ∈ R (the set R), not x ∈ ℝ, since the conclusion is L = R."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p5": {
+  "markdown": "## How are these two sets related?\n\n### With your neighbors\n\nLet\n$$S = \\{(a, b, c) \\in \\mathbb{N}^3 : a + b < c\\},$$\n$$T = \\{(a, b, c) \\in \\mathbb{N}^3 : a + c < b\\}.$$\nDetermine which, if either, of the containments $S \\subseteq T$ and $T \\subseteq S$ holds.\n\n### A witness against $S \\subseteq T$\n\n$(1, 2, 4) \\in S \\setminus T$.\n\n### A witness against $T \\subseteq S$\n\n$(1, 4, 2) \\in T \\setminus S$.\n\n### Conclusion—and one stronger fact\n\nNeither set contains the other. In fact, $S \\cap T = \\emptyset$: if $(a, b, c) \\in S \\cap T$, then adding $a + b < c$ and $a + c < b$ gives $2a < 0$, impossible for $a \\in \\mathbb{N}$.",
+  "checks": [
+   "\"N3\" reconstructed as $\\mathbb{N}^3$ (triples of naturals), consistent with the set-builder notation."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p6": {
+  "markdown": "## What is a function?\n\n### Definition\n\nA function $f : X \\to Y$ assigns to every input $x \\in X$ exactly one output $f(x) \\in Y$.\n\n**Two obligations**\n\n1. Every input in $X$ receives an output in $Y$.\n2. No input receives two different outputs.\n\nMany inputs may share the same output; a function need not be one-to-one.\n\n**Figure.** Arrow diagram of a function from $X$ to $Y$: the set $X$ has elements $a, b, c, d$ and the set $Y$ has elements $1, 2, 3, 4$.",
+  "checks": [
+   "the trailing labels \"X Y a b c d 1 2 3 4\" were rendered as a figure caption for an arrow diagram; the actual arrows (which input maps to which output) are not recoverable from the extracted text"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p7": {
+  "markdown": "## Function or not?\n\nEach diagram is an attempted map from the domain $X$ to the codomain $Y$.\n\n**Function.** Every input has exactly one arrow.\n\n**Not a function.** The middle input has no output.\n\n**Not a function.** The middle input has two outputs.",
+  "checks": [
+   "the three diagrams (arrow pictures from X to Y) are not recoverable from the text; only their captions and labels are kept, with the repeated \"X Y\" axis labels dropped"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p8": {
+  "markdown": "## Domain, codomain, and image\n\nLet $f : X \\to Y$ be the function shown below.\n\n[Figure: a diagram of $f$ with domain $X = \\{a, b, c, d\\}$ on the left, codomain $Y = \\{1, 2, 3, 4\\}$ on the right, and the image $f[X]$ marked as a subset of $Y$.]\n\n### Three different objects\n\n- $X$ is the domain: the allowed inputs.\n- $Y$ is the codomain: the declared output set.\n- $f[X]$ is the image or range: the outputs that actually occur.\n\n### Important\n\nThe image can be a proper subset of the codomain.",
+  "checks": [
+   "the diagram labels \"a b c d\" and \"1 2 3 4\" were extracted as flat text; reconstructed as the elements of X and Y, and the arrows of f are not recoverable from the extraction"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p9": {
+  "markdown": "## When are two functions equal?\n\n### Course convention\n\nTwo functions are equal when they have the same domain, the same codomain, and the same value at every input.\n\nConsider\n\n$$f : \\mathbb{R} \\to \\mathbb{R}, \\qquad f(x) = x^2,$$\n\n$$g : \\mathbb{R} \\to [0, \\infty), \\qquad g(x) = x^2.$$\n\n### What agrees?\n\nThe two rules give the same numerical value for every real input.\n\n### What differs?\n\nTheir codomains differ. Under our convention, $f \\neq g$.",
+  "checks": [],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p10": {
+  "markdown": "## Composition: domain and codomain\n\n$X \\quad Y \\quad Z$\n\n$f : X \\to Y$, $g : Y \\to Z$, $g \\circ f : X \\to Z$\n\n### Definition\n\nIf $f : X \\to Y$ and $g : Y \\to Z$, then the composite is the function\n\n$$g \\circ f : X \\to Z$$\n\ndefined by\n\n$$(g \\circ f)(x) = g(f(x))$$\n\nfor every $x \\in X$.",
+  "checks": [
+   "The isolated labels \"X\", \"Y\", \"Z\" and the three arrows appear to be from a diagram (figure); rendered here as plain text labels since the figure itself is not recoverable."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p11": {
+  "markdown": "## Composition: order matters\n\nLet\n\n$$f : \\mathbb{R} \\to \\mathbb{R}, \\quad f(x) = x^2,$$\n\n$$g : \\mathbb{R} \\to \\mathbb{R}, \\quad g(x) = x + 1.$$\n\n$g \\circ f : \\mathbb{R} \\to \\mathbb{R}$\n\n$$(g \\circ f)(x) = g(x^2) = x^2 + 1.$$\n\n$f \\circ g : \\mathbb{R} \\to \\mathbb{R}$\n\n$$(f \\circ g)(x) = f(x + 1) = (x + 1)^2.$$\n\nIn general, $g \\circ f \\neq f \\circ g$.",
+  "checks": [
+   "\"g ◦f̸ = f ◦g\" reconstructed as $g \\circ f \\neq f \\circ g$ (slash-negated equals displaced by extraction)"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p12": {
+  "markdown": "## The image of a subset\n\nLet $f : X \\to Y$ be a function, and let $S \\subseteq X$.\n\n*(Diagram: sets $X$ and $Y$ with elements $a, b, c, d$ in $X$ and $1, 2, 3, 4$ in $Y$, showing the subset $S$ and its image $f[S]$.)*\n\n$S = \\{a, c, d\\}$.\n\n### Definition\n\n$$f[S] = \\{f(x) : x \\in S\\}.$$\n\nStart with the inputs in $S$ and follow their arrows forward.\n\nFor this map\n\n$$f[S] = \\{2, 3\\}.$$\n\nRepeated outputs are listed only once because an image is a set.",
+  "checks": [
+   "the arrows of the diagram (which element of X maps to which element of Y) are not recoverable from the extracted text; only the labels are preserved"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p13": {
+  "markdown": "## The preimage of a subset\n\nLet $f : X \\to Y$ be a function, and let $T = \\{2, 3\\} \\subseteq Y$.\n\n[Figure: a diagram of $X = \\{a, b, c, d\\}$ and $Y = \\{1, 2, 3, 4\\}$ with the subset $T$ marked in $Y$ and $f^{-1}[T]$ marked in $X$.]\n\n### Definition\n\n$$f^{-1}[T] = \\{x \\in X : f(x) \\in T\\}.$$\n\nStart with the outputs in $T$ and collect every input mapping into them.\n\nFor this map\n$$f^{-1}[T] = \\{a, c, d\\}.$$\n\n### Notation warning\n\nThe set $f^{-1}[T]$ is defined even when $f$ has no inverse function.",
+  "checks": [
+   "the diagram's arrows were not recoverable from the extracted text; only the labels X, Y, a, b, c, d, 1, 2, 3, 4, T, f^{-1}[T] were present, so the figure is described rather than reproduced"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p14": {
+  "markdown": "## Indexed families: the quantifiers are the point\n\nLet $\\{A_i : i \\in I\\}$ be a family of sets indexed by a set $I$.\n\n### Indexed intersection\n\n$$x \\in \\bigcap_{i \\in I} A_i \\iff \\forall i \\in I,\\ x \\in A_i.$$\n\nAn element must belong to every set in the family.\n\n### Indexed union\n\n$$x \\in \\bigcup_{i \\in I} A_i \\iff \\exists i \\in I,\\ x \\in A_i.$$\n\nAn element must belong to at least one set in the family.\n\nIntersection corresponds to $\\forall$; union corresponds to $\\exists$.",
+  "checks": [
+   "the stray \"\\\" and \"[\" glyphs were interpreted as the big intersection and big union symbols \\bigcap_{i\\in I} and \\bigcup_{i\\in I}"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p15": {
+  "markdown": "## A brief indexed-family example\n\nFor each $t \\in \\mathbb{R}$, let $A_t = (t, t+1)$.\n\n### Question\n\nDetermine\n$$\\bigcap_{t \\in \\mathbb{R}} A_t$$\nand\n$$\\bigcup_{t \\in \\mathbb{R}} A_t.$$\n\n### Intersection\n\n$$\\bigcap_{t \\in \\mathbb{R}} A_t = \\emptyset.$$\n\nSince $A_0 = (0, 1)$ and $A_2 = (2, 3)$ are disjoint, no object can lie in every $A_t$.\n\n### Union\n\n$$\\bigcup_{t \\in \\mathbb{R}} A_t = \\mathbb{R}.$$\n\nGiven $x \\in \\mathbb{R}$, choose $t = x - \\frac{1}{2}$; then $x \\in (t, t+1)$.",
+  "checks": [
+   "\"t = x −1 2\" reconstructed as $t = x - \\frac{1}{2}$ (flattened fraction), consistent with x lying in the midpoint of (t, t+1)."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p16": {
+  "markdown": "## Conjecturing the image of a function\n\nDefine\n$$f : \\mathbb{R} \\to \\mathbb{R}, \\qquad f(x) = \\frac{x^2}{1 + x^2}.$$\n\n[Graph of $y = f(x)$ for $-4 \\le x \\le 4$, with the $y$-axis marked at $0.5$ and $1$.]\n\n### Evidence\n\n- $f(0) = 0$.\n- $f(x) \\ge 0$ for every real $x$.\n- $f(x) < 1$ for every real $x$.\n- As $|x|$ grows, the graph approaches $y = 1$ without reaching it.\n\n### Conjecture\n\n$$f[\\mathbb{R}] = [0, 1).$$",
+  "checks": [
+   "the stray numbers −4, −2, 2, 4, 0.5, 1 were interpreted as axis tick labels of a graph of f, rendered as a bracketed figure description"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p17": {
+  "markdown": "## First containment: $f[\\mathbb{R}] \\subseteq [0, 1)$\n\nContinue with $f : \\mathbb{R} \\to \\mathbb{R}$, defined by $f(t) = \\dfrac{t^2}{1 + t^2}$.\n\nFix an arbitrary $y \\in f[\\mathbb{R}]$. Then for some $x \\in \\mathbb{R}$,\n\n$$y = \\frac{x^2}{1 + x^2}.$$\n\n### Lower bound\n\nSince $x^2 \\ge 0$ and $1 + x^2 > 0$,\n\n$$y \\ge 0.$$\n\n### Upper bound\n\nSince $x^2 < 1 + x^2$ and the denominator is positive,\n\n$$y < 1.$$\n\n### Conclusion\n\nThus $y \\in [0, 1)$. Since $y$ was arbitrary,\n\n$$f[\\mathbb{R}] \\subseteq [0, 1).$$",
+  "checks": [
+   "\"R\" read as $\\mathbb{R}$ (the reals) throughout, and \"t2\"/\"x2\" as squares, consistent with the function definition."
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p18": {
+  "markdown": "## Reverse containment: solve for a preimage\n\nContinue with $f : \\mathbb{R} \\to \\mathbb{R}$, defined by $f(t) = \\dfrac{t^2}{1 + t^2}$.\n\nFix $y \\in [0, 1)$. To prove $[0, 1) \\subseteq f[\\mathbb{R}]$, we need an $x \\in \\mathbb{R}$ satisfying\n$$y = \\frac{x^2}{1 + x^2}.$$\n\n### Scratch work\n\n$$\n\\begin{aligned}\ny(1 + x^2) &= x^2 \\\\\ny &= x^2(1 - y) \\\\\nx^2 &= \\frac{y}{1 - y}.\n\\end{aligned}\n$$\n\nBecause $0 \\le y < 1$, the quotient $y/(1 - y)$ is nonnegative.",
+  "checks": [
+   "the three scratch-work lines were reconstructed as an aligned chain of equations; \"y = x2(1 −y)\" was kept as written in the source even though it is equivalent to y = x^2 - x^2 y, not a typo correction"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p19": {
+  "markdown": "## Choose and verify the witness\n\nContinue with $f : \\mathbb{R} \\to \\mathbb{R}$, defined by $f(t) = \\dfrac{t^2}{1 + t^2}$.\n\nFor $y \\in [0, 1)$, choose\n$$\nx = \\sqrt{\\frac{y}{1 - y}} \\in \\mathbb{R}.\n$$\n\n### Verification\n\n$$\nf(x) = \\frac{x^2}{1 + x^2} = \\frac{\\frac{y}{1-y}}{1 + \\frac{y}{1-y}} = \\frac{\\frac{y}{1-y}}{\\frac{1}{1-y}} = y.\n$$",
+  "checks": [
+   "\"r\" followed by \"y / 1 −y\" reconstructed as the square root \\sqrt{y/(1-y)}, consistent with f(x)=y requiring x^2 = y/(1-y)"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p20": {
+  "markdown": "## Complete the image proof\n\nFor $f : \\mathbb{R} \\to \\mathbb{R}$, defined by $f(x) = \\dfrac{x^2}{1 + x^2}$, we have proved:\n\n**First containment**\n\n$$f[\\mathbb{R}] \\subseteq [0, 1).$$\n\nEvery output of $f$ lies between 0 and 1.\n\n**Reverse containment**\n\n$$[0, 1) \\subseteq f[\\mathbb{R}].$$\n\nEvery $y \\in [0, 1)$ is produced by\n\n$$x = \\sqrt{\\frac{y}{1 - y}}.$$\n\nBy double containment\n\n$$f[\\mathbb{R}] = [0, 1).$$",
+  "checks": [
+   "\"r y 1 −y\" reconstructed as $x = \\sqrt{\\frac{y}{1-y}}$ (the stray \"r\" is the radical sign from the extraction)"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p21": {
+  "markdown": "## Backup: the witness as a function\n\nLet\n$$\\tilde{f} : \\mathbb{R} \\to [0, 1), \\qquad \\tilde{f}(x) = \\frac{x^2}{1 + x^2},$$\nand define\n$$g : [0, 1) \\to \\mathbb{R}, \\qquad g(y) = \\sqrt{\\frac{y}{1 - y}}.$$\n\nFor every $y \\in [0, 1)$,\n$$(\\tilde{f} \\circ g)(y) = y.$$\n\nThus\n$$\\tilde{f} \\circ g : [0, 1) \\to [0, 1)$$\nis the identity function on $[0, 1)$. This anticipates the notion of a right inverse.",
+  "checks": [
+   "\"ef\" read as a decorated f (rendered $\\tilde{f}$); could be $\\hat{f}$ or $\\bar{f}$ in the source",
+   "stray \"r\" before \"y / 1 − y\" interpreted as a square root sign: $g(y)=\\sqrt{y/(1-y)}$"
+  ],
+  "model": "claude-fable-5-1"
+ },
+ "s6-p22": {
+  "markdown": "## Backup: another indexed family\n\nFor each $t \\in \\mathbb{R}$, define\n$$B_t = \\left[-\\frac{1}{t^2+1},\\ \\frac{1}{t^2+1}\\right].$$\n\n**Union**\n$$\\bigcup_{t \\in \\mathbb{R}} B_t = [-1, 1].$$\nEvery $B_t \\subseteq [-1, 1]$, while $B_0 = [-1, 1]$.\n\n**Intersection**\n$$\\bigcap_{t \\in \\mathbb{R}} B_t = \\{0\\}.$$\nEvery interval contains $0$, while its endpoints approach $0$ as $|t|$ grows.",
+  "checks": [
+   "bracket type of B_t was lost in extraction; reconstructed as closed interval [−1/(t²+1), 1/(t²+1)] since B_0 = [−1,1] is stated as closed"
+  ],
+  "model": "claude-fable-5-1"
+ },
  "s7-p1": {
   "markdown": "## Class 7: Spending Some More Time with Functions\n\n**Some Reminders:**\n\n- HW2 is due tonight at 11pm. Please select and tag pages for problems when you submit to gradescope!\n- HW3 is out!",
   "checks": [],

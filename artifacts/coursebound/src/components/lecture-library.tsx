@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
-import { ArrowLeft, ArrowRight, BookMarked, ChevronLeft, ChevronRight, Eye, EyeOff, FileSearch, Lightbulb, ListChecks, PenLine, Search, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookMarked, ChevronLeft, ChevronRight, Eye, EyeOff, FileSearch, GraduationCap, Lightbulb, ListChecks, PenLine, Search, ShieldAlert } from 'lucide-react';
 import { MathMarkdown, MathText } from '@/components/math-markdown';
 import { cn } from '@/lib/utils';
-import { lectureGuides, SLIDES, type LectureGuide, type LectureStudyCard, type LectureStudySection } from '@workspace/course-content';
+import { lectureGuides, lectureExams, SLIDES, type LectureGuide, type LectureStudyCard, type LectureStudySection } from '@workspace/course-content';
 
-export const NOT_SUPPLIED = [6, 12, 24];
 export const sortedGuides = (): LectureGuide[] => [...lectureGuides].sort((a, b) => a.number - b.number);
 
 export const libraryHref = () => '/materials?collection=slides';
@@ -54,6 +53,21 @@ function Crumbs({ items }: { items: { label: string; href?: string }[] }) {
 
 /* ---------------- Library ---------------- */
 
+function ExamNotice({ exam, standalone = false }: { exam: typeof lectureExams[number]; standalone?: boolean }) {
+  const Heading = standalone ? 'h1' : 'h2';
+  return (
+    <div data-testid={`notice-midterm-${exam.number}`} className="grid grid-cols-[3rem_1fr] items-start gap-5 rounded-xl border border-primary/20 border-l-4 border-l-accent bg-primary/[0.035] px-5 py-6">
+      <span className="font-display text-4xl font-semibold leading-none tabular-nums text-accent">{exam.number}</span>
+      <div className="min-w-0">
+        <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground"><GraduationCap aria-hidden="true" className="h-3.5 w-3.5" />Lecture {exam.number} · Exam day</p>
+        <Heading className="mt-1 font-display text-2xl font-semibold text-primary">{exam.title}</Heading>
+        <p className="mt-2 font-display text-lg font-semibold text-accent">{exam.message}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Read carefully, keep your reasoning clear, and take it one step at a time.</p>
+      </div>
+    </div>
+  );
+}
+
 export function LectureLibrary() {
   const guides = useMemo(sortedGuides, []);
   const [query, setQuery] = useState('');
@@ -61,15 +75,20 @@ export function LectureLibrary() {
 
   const hits = useMemo(() => {
     if (!words.length) return [];
-    const out: { href: string; lecture: LectureGuide; where: string; title: string; text: string; kind?: LectureStudyCard['kind'] }[] = [];
+    const out: { href: string; where: string; title: string; text: string; kind?: LectureStudyCard['kind'] }[] = [];
     const match = (s: string) => words.every(w => s.toLowerCase().includes(w));
+    for (const exam of lectureExams) {
+      if (match(`lecture ${exam.number} ${exam.title} exam day ${exam.message}`)) {
+        out.push({ href: `${libraryHref()}&lecture=${exam.number}`, where: `Lecture ${exam.number} · Exam day`, title: exam.title, text: exam.message });
+      }
+    }
     for (const l of guides) {
-      if (match(`lecture ${l.number} ${l.title} ${l.summary} ${l.objectives.join(' ')}`)) out.push({ href: lectureHref(l), lecture: l, where: `Lecture ${l.number}`, title: l.title, text: l.summary });
+      if (match(`lecture ${l.number} ${l.title} ${l.summary} ${l.objectives.join(' ')}`)) out.push({ href: lectureHref(l), where: `Lecture ${l.number}`, title: l.title, text: l.summary });
       for (const s of l.sections) {
-        if (match(`${s.title} ${s.summary}`)) out.push({ href: lectureHref(l) + `#${s.id}`, lecture: l, where: `Lecture ${l.number} · Section`, title: s.title, text: s.summary });
+        if (match(`${s.title} ${s.summary}`)) out.push({ href: lectureHref(l) + `#${s.id}`, where: `Lecture ${l.number} · Section`, title: s.title, text: s.summary });
         for (const c of s.cards) {
           // Searches title + body only; solutions are never indexed or shown.
-          if (match(`${c.title} ${c.body}`)) out.push({ href: cardHref(l, s, c), lecture: l, where: `Lecture ${l.number} · ${s.title}`, title: c.title, text: plain(c.body), kind: c.kind });
+          if (match(`${c.title} ${c.body}`)) out.push({ href: cardHref(l, s, c), where: `Lecture ${l.number} · ${s.title}`, title: c.title, text: plain(c.body), kind: c.kind });
         }
       }
     }
@@ -78,19 +97,17 @@ export function LectureLibrary() {
   }, [guides, query]);
 
   const rows = useMemo(() => {
-    const nums = new Set(guides.map(g => g.number));
-    const missing = NOT_SUPPLIED.filter(n => !nums.has(n));
-    const all: ({ kind: 'guide'; g: LectureGuide } | { kind: 'missing'; n: number })[] = [
+    const all: ({ kind: 'guide'; g: LectureGuide } | { kind: 'exam'; exam: typeof lectureExams[number] })[] = [
       ...guides.map(g => ({ kind: 'guide' as const, g })),
-      ...missing.map(n => ({ kind: 'missing' as const, n })),
+      ...lectureExams.map(exam => ({ kind: 'exam' as const, exam })),
     ];
-    return all.sort((a, b) => (a.kind === 'guide' ? a.g.number : a.n) - (b.kind === 'guide' ? b.g.number : b.n));
+    return all.sort((a, b) => (a.kind === 'guide' ? a.g.number : a.exam.number) - (b.kind === 'guide' ? b.g.number : b.exam.number));
   }, [guides]);
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-1 duration-300">
       <Crumbs items={[{ label: 'Handout', href: '/materials' }, { label: 'Lecture revision library' }]} />
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">21-128 / 15-151 · Classes 7–28</p>
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">{SLIDES.title}</p>
       <h1 data-testid="text-lecture-library-title" className="mt-1 font-display text-4xl font-semibold leading-tight text-primary md:text-5xl">Lecture revision library</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">Each lecture is broken into a few focused sections, and each section into single study pages: one concept, one worked example, or one practice prompt at a time. Rehearse the reasoning; open the original slide only to check.</p>
       <p className="mt-3 text-xs text-muted-foreground">Rights to the lecture material remain with {SLIDES.instructors}. Study pages are adapted for this demo and are not endorsed by the instructors.</p>
@@ -137,10 +154,9 @@ export function LectureLibrary() {
         </div>
       ) : (
         <ol className="mt-8 space-y-3">
-          {rows.map(r => r.kind === 'missing' ? (
-            <li key={`m${r.n}`} data-testid={`row-lecture-missing-${r.n}`} className="flex items-center gap-5 rounded-xl border border-dashed border-border px-5 py-3 text-sm text-muted-foreground">
-              <span className="w-12 font-display text-2xl tabular-nums opacity-50">{r.n}</span>
-              <span>Lecture {r.n} was not supplied, so there is no study guide for it.</span>
+          {rows.map(r => r.kind === 'exam' ? (
+            <li key={`exam-${r.exam.number}`} id={`exam-${r.exam.number}`} className="scroll-mt-40">
+              <ExamNotice exam={r.exam} />
             </li>
           ) : (
             <li key={r.g.id}>
@@ -398,10 +414,18 @@ function SolutionReveal({ cardId, solution, sourceIds, checks }: { cardId: strin
 
 export function LectureNotFound({ number }: { number: string }) {
   const n = Number(number);
+  const exam = lectureExams.find(item => item.number === n);
+  if (exam) return (
+    <div>
+      <Crumbs items={[{ label: 'Lecture library', href: libraryHref() }, { label: exam.title }]} />
+      <ExamNotice exam={exam} standalone />
+      <Link href={libraryHref()} data-testid="link-back-library" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary underline"><ArrowLeft className="h-4 w-4" />Back to lecture library</Link>
+    </div>
+  );
   return (
     <div className="rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
       <p className="font-display text-2xl font-semibold text-primary">Lecture {number} is not in this library</p>
-      <p className="mt-2 text-sm text-muted-foreground">{NOT_SUPPLIED.includes(n) ? `Lecture ${n} was not supplied, so no study guide exists for it. Lecture numbering is kept as in the course.` : 'That lecture or page could not be found. It may still be in preparation.'}</p>
+      <p className="mt-2 text-sm text-muted-foreground">That lecture or page could not be found. Please choose a lecture from the library.</p>
       <Link href={libraryHref()} data-testid="link-back-library" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary underline"><ArrowLeft className="h-4 w-4" />Lecture library</Link>
     </div>
   );

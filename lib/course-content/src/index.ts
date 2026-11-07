@@ -6,11 +6,11 @@ export * from "./lecture-study";
 export const textbookPages = pages;
 export const slidePages = slides;
 export const SLIDES = {
-  title: "21-128 / 15-151 lecture slides, Classes 7–28",
+  title: "21-128 / 15-151 lecture slides, Classes 1–28",
   course: "Mathematical Concepts and Proofs (21-128) / Mathematical Foundations for Computer Science (15-151)",
   instructors: "Bill Kuszmaul and John Mackey (and course staff)",
   term: "Fall 2026",
-  attribution: "Lecture slides for Classes 7–28 (Classes 12 and 24 not supplied), user-supplied for demo use. Rights remain with the instructors; no reuse licence has been confirmed, so slide text is shown only as retrieved excerpts for this demo. Incremental-reveal duplicates and logistics-only slides were removed. Not endorsed by the instructors.",
+  attribution: "User-supplied lecture slides for Classes 1–28. Class 12 is Midterm 1 and Class 24 is Midterm 2, not missing teaching lectures; exam papers are not included. Rights remain with the instructors; no reuse licence has been confirmed, so slide text is shown only as retrieved excerpts for this demo. Incremental-reveal duplicates and logistics-only slides were removed. Not endorsed by the instructors.",
 };
 export const supplementaryNotes = [
   { id: "m1", title: "Mathematical Induction", section: "1. The base case",

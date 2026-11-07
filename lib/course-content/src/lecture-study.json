@@ -1,5 +1,1214 @@
 [
   {
+    "id": "lecture-1",
+    "number": 1,
+    "title": "Statements, Domains, and Proof",
+    "summary": "A mathematical claim is meaningful only once its objects, domains, and quantifiers are fixed; a proof must then respect logical direction (implication vs. equivalence) and justify each step, while experiments only supply evidence for conjectures.",
+    "objectives": [
+      "Distinguish expressions, predicates, and propositions, and repair a statement by specifying its domain and quantifiers.",
+      "Recognize when a solution step is an implication but not an equivalence, and separate necessity from verification.",
+      "Read a quantified theorem (such as the Division Theorem) and identify the order of choices, dependencies, and uniqueness.",
+      "Write a complete proof that records domain assumptions and nonnegativity justifications, as in $|z^2|=|z|^2$.",
+      "Explain why experiments give evidence, not proof, and how an expected-value computation settles the Finger Game."
+    ],
+    "sections": [
+      {
+        "id": "l1-s1",
+        "title": "Irreversible steps: candidates versus solutions",
+        "summary": "Squaring an equation is a one-way implication, so derived values are only candidates until verified against the original equation and its domain constraints.",
+        "cards": [
+          {
+            "id": "l1-s1-c1",
+            "kind": "example",
+            "title": "Solve the square-root equation",
+            "body": "Find all real numbers $x$ satisfying\n$$\\sqrt{x-3} = x-5.$$\nA student writes: $\\sqrt{x-3}=x-5 \\Rightarrow x-3=(x-5)^2 \\Rightarrow 0=(x-4)(x-7) \\Rightarrow x=4$ or $x=7$. What has actually been proved, which step is not reversible, and what remains to be checked?",
+            "solution": "The chain only shows *necessity*: any solution must be $4$ or $7$. Squaring is not reversible, so $4$ and $7$ are merely candidates.\n\nComplete argument: suppose $x\\in\\mathbb{R}$ satisfies the equation. The left side is nonnegative, so $x-5\\ge 0$, i.e. $x\\ge 5$. Squaring gives\n$$x-3=(x-5)^2 \\iff 0=x^2-11x+28=(x-4)(x-7),$$\nso $x=4$ or $x=7$; since $x\\ge 5$, only $x=7$ survives.\n\n*Verification*: $\\sqrt{7-3}=2=7-5$, so $7$ works. The solution set is $\\{7\\}$.",
+            "sourceIds": [
+              "s1-p6"
+            ],
+            "solutionSourceIds": [
+              "s1-p6",
+              "s1-p7"
+            ],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l1-s2",
+        "title": "Domains, quantifiers, and repairing statements",
+        "summary": "A formula with a free variable is not yet true or false; adding the right domain and quantifier (and testing edge cases) turns it into a correct theorem.",
+        "cards": [
+          {
+            "id": "l1-s2-c1",
+            "kind": "concept",
+            "title": "Repairing $(\\sqrt{x})^2=x$ and $\\sqrt{x^2}=x$",
+            "body": "**Statement A:** $(\\sqrt{x})^2 = x$. As written it is not a proposition: $x$ is free and its domain is unspecified. A true repair:\n$$\\forall x\\in[0,\\infty),\\ (\\sqrt{x})^2=x,$$\nsince the real square root is undefined for negative $x$.\n\n**Statement B:** $\\sqrt{x^2}=x$. Test an edge case before proving: at $x=-3$, $\\sqrt{x^2}=3\\neq -3$. The correct theorem is\n$$\\forall x\\in\\mathbb{R},\\ \\sqrt{x^2}=|x|.$$\n\n*Pitfall:* an identity that looks obvious may fail on negatives or outside the domain where the expression is defined; always fix the domain first.",
+            "solution": null,
+            "sourceIds": [
+              "s1-p8"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l1-s2-c2",
+            "kind": "concept",
+            "title": "Reading quantifiers: the Division Theorem",
+            "body": "Number systems: $\\mathbb{N}\\subseteq\\mathbb{Z}\\subseteq\\mathbb{Q}\\subseteq\\mathbb{R}\\subseteq\\mathbb{C}$.\n\n**Division Theorem.** For every $a\\in\\mathbb{Z}$ and every $b\\in\\mathbb{Z}$ with $b\\neq 0$, there is a unique pair of integers $q,r$ with\n$$a=bq+r,\\qquad 0\\le r<|b|.$$\nIn symbols: $\\forall a\\in\\mathbb{Z}\\ \\forall b\\in\\mathbb{Z}\\setminus\\{0\\}\\ \\exists!\\,(q,r)\\in\\mathbb{Z}^2$ satisfying these conditions.\n\nReading it logically: $a$ and $b$ are chosen first; $q$ and $r$ may depend on them; uniqueness is the \"$!$\" in $\\exists!$; the hypothesis $b\\neq 0$ is needed because $|b|>r\\ge 0$ would otherwise be impossible.",
+            "solution": null,
+            "sourceIds": [
+              "s1-p9"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l1-s3",
+        "title": "A complete proof over the complex numbers",
+        "summary": "Proving $|z^2|=|z|^2$ shows how a proof fixes the domain, computes, and explicitly justifies the step that uses nonnegativity.",
+        "cards": [
+          {
+            "id": "l1-s3-c1",
+            "kind": "example",
+            "title": "Prove $|z^2|=|z|^2$ for all complex $z$",
+            "body": "Recall every complex number has the form $z=a+bi$ with $a,b\\in\\mathbb{R}$, and $|z|=\\sqrt{a^2+b^2}$.\n\nDecide whether the statement\n$$\\forall z\\in\\mathbb{C},\\ |z^2|=|z|^2$$\nis true, and prove it. (Hint: the identity $\\sqrt{x^2}=|x|$ for real $x$ will be useful.)",
+            "solution": "The statement is true. Let $z=a+bi$ with $a,b\\in\\mathbb{R}$. Then $z^2=(a^2-b^2)+2abi$, so\n$$|z^2|=\\sqrt{(a^2-b^2)^2+(2ab)^2}=\\sqrt{a^4+2a^2b^2+b^4}=\\sqrt{(a^2+b^2)^2}=a^2+b^2=|z|^2.$$\nThe fourth equality uses $\\sqrt{x^2}=|x|$ together with $a^2+b^2\\ge 0$, so $|a^2+b^2|=a^2+b^2$. Hence $|z^2|=|z|^2$ for every $z\\in\\mathbb{C}$. Note that stating the domain ($a,b$ real) and the nonnegativity justification are part of the proof, not optional remarks.",
+            "sourceIds": [
+              "s1-p10"
+            ],
+            "solutionSourceIds": [
+              "s1-p11"
+            ],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l1-s4",
+        "title": "Experiment versus proof: the Finger Game",
+        "summary": "Playing the game suggests conjectures, but only an expected-value computation proves which player has an advantage and by how much.",
+        "cards": [
+          {
+            "id": "l1-s4-c1",
+            "kind": "concept",
+            "title": "Finger Game rules and why experiments are not proof",
+            "body": "Two players, *odd* and *even*, each show one or two fingers simultaneously. Payoff to the odd player (positive: even pays odd; negative: odd pays even):\n\n| odd \\\\ even | 1 | 2 |\n|---|---|---|\n| **1** | $-2$ | $+3$ |\n| **2** | $+3$ | $-4$ |\n\nPlaying 12 rounds gives evidence about who is favored, but the evidence can mislead: small sample, random variation, differing strategies, and players adapting mid-game. An experiment can motivate a conjecture, test an idea, or expose a counterexample; it cannot by itself prove the value of the game.",
+            "solution": null,
+            "sourceIds": [
+              "s1-p12",
+              "s1-p13"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l1-s4-c2",
+            "kind": "example",
+            "title": "Which player has the advantage in the Finger Game?",
+            "body": "Let $p=\\Pr(\\text{odd shows }1)$ and $q=\\Pr(\\text{even shows }1)$, with payoffs to odd: $-2$ (both show 1), $+3$ (odd 1, even 2), $+3$ (odd 2, even 1), $-4$ (both show 2). Compute the odd player's expected payoff per round $E(p,q)$ and determine the value of the game and the optimal strategies.",
+            "solution": "Weighting each outcome by its probability:\n$$E(p,q)=(-2)pq+3p(1-q)+3(1-p)q-4(1-p)(1-q)=-4+7p+7q-12pq.$$\nA revealing rearrangement is\n$$E(p,q)=\\tfrac{1}{12}-12\\left(p-\\tfrac{7}{12}\\right)\\left(q-\\tfrac{7}{12}\\right).$$\nIf odd chooses $p=\\tfrac{7}{12}$, then $E=\\tfrac{1}{12}$ for every $q$, so odd guarantees at least this much. If even chooses $q=\\tfrac{7}{12}$, then $E=\\tfrac{1}{12}$ for every $p$, so odd cannot do better. Hence the game's value is exactly $\\tfrac{1}{12}$ USD per round to the odd player. Over 12 rounds the expected edge is only 1 USD, which is why a single experiment can easily favor either player.",
+            "sourceIds": [
+              "s1-p14"
+            ],
+            "solutionSourceIds": [
+              "s1-p14",
+              "s1-p15"
+            ],
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "excluded": [
+      {
+        "sourceIds": [
+          "s1-p1"
+        ],
+        "reason": "Title page with no mathematical content."
+      },
+      {
+        "sourceIds": [
+          "s1-p2"
+        ],
+        "reason": "Welcome and course-culture remarks, not revision material."
+      },
+      {
+        "sourceIds": [
+          "s1-p3"
+        ],
+        "reason": "Learning-goals slide; its content is distilled into the objectives field."
+      },
+      {
+        "sourceIds": [
+          "s1-p4"
+        ],
+        "reason": "Logistics: readings, homework deadlines, help sessions, and midterm dates."
+      },
+      {
+        "sourceIds": [
+          "s1-p5"
+        ],
+        "reason": "Collaboration and AI policy, not mathematical content."
+      }
+    ],
+    "sourceIds": [
+      "s1-p1",
+      "s1-p2",
+      "s1-p3",
+      "s1-p4",
+      "s1-p5",
+      "s1-p6",
+      "s1-p7",
+      "s1-p8",
+      "s1-p9",
+      "s1-p10",
+      "s1-p11",
+      "s1-p12",
+      "s1-p13",
+      "s1-p14",
+      "s1-p15"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  {
+    "id": "lecture-2",
+    "number": 2,
+    "title": "Logic, Quantifiers, and Proof Strategy",
+    "summary": "Distinguishes expressions, predicates and propositions, explains why implication direction and quantifier order matter, and models a parse–explore–plan–write workflow through two complete proofs: consecutive integer products are never squares, and every odd prime is uniquely a difference of two positive squares.",
+    "objectives": [
+      "Classify formulas as expressions, predicates or propositions and explain the role of free variables and domains",
+      "Disprove an implication with a hypothesis-true/conclusion-false instance and distinguish it from its converse",
+      "Explain how the order of quantifiers controls which variable may depend on which",
+      "Prove a unique-existence statement by separately establishing existence and uniqueness",
+      "Apply the parse, explore, plan, write-and-check workflow to a theorem about integers"
+    ],
+    "sections": [
+      {
+        "id": "l2-s1",
+        "title": "The language of mathematical statements",
+        "summary": "Only formulas with no free variables have truth values, and connectives must be parenthesized carefully.",
+        "cards": [
+          {
+            "id": "l2-s1-c1",
+            "kind": "concept",
+            "title": "Expression vs predicate vs proposition",
+            "body": "- An **expression** such as $x+3$ names an object; it is neither true nor false.\n- A **predicate** such as $x+3=7$ has a free variable; its truth depends on the value and the domain of $x$.\n- A **proposition** such as $\\exists x\\in\\mathbb{Z}\\,(x+3=7)$ has no free variables and a definite truth value.\n\nA formula becomes a proposition only once every variable has been given a role (quantified or fixed). Pitfall: stating a claim without its domain and quantifiers leaves it meaningless; domains are part of the claim, not decoration.",
+            "solution": null,
+            "sourceIds": [
+              "s2-p8",
+              "s2-p6"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l2-s1-c2",
+            "kind": "concept",
+            "title": "Connectives and the danger of missing parentheses",
+            "body": "The basic connectives are $\\neg p$ (not), $p\\wedge q$ (and), $p\\vee q$ (or), $p\\Rightarrow q$ (if $p$ then $q$), and $p\\Leftrightarrow q$ (iff).\n\nGrouping matters: $(p\\wedge q)\\Rightarrow r$ and $p\\wedge(q\\Rightarrow r)$ are different formulas and need not have the same truth value. Always parenthesize compound statements so the intended structure is unambiguous.",
+            "solution": null,
+            "sourceIds": [
+              "s2-p9"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l2-s2",
+        "title": "Implication and quantifiers",
+        "summary": "Implications have a direction, and swapping quantifiers can turn a true statement false.",
+        "cards": [
+          {
+            "id": "l2-s2-c1",
+            "kind": "concept",
+            "title": "Implication is directional; converse is a different claim",
+            "body": "$p\\Rightarrow q$ is false only when $p$ is true and $q$ is false; in every other row of the truth table it is true. So to **disprove** an implication, exhibit a case with the hypothesis true and the conclusion false.\n\nExample: for $x\\in\\mathbb{R}$, $x=2\\Rightarrow x^2=4$ is true, but its converse $x^2=4\\Rightarrow x=2$ is false, witnessed by $x=-2$.\n\nPitfall: proving $q\\Rightarrow p$ does not prove $p\\Rightarrow q$.",
+            "solution": null,
+            "sourceIds": [
+              "s2-p10"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l2-s2-c2",
+            "kind": "concept",
+            "title": "Quantifier order and dependence",
+            "body": "$$\\forall n\\in\\mathbb{Z}\\ \\exists m\\in\\mathbb{Z}\\ (m>n)$$ is true: once $n$ is given, take $m=n+1$. The witness $m$ may depend on $n$ because it is chosen after $n$.\n\n$$\\exists m\\in\\mathbb{Z}\\ \\forall n\\in\\mathbb{Z}\\ (m>n)$$ is false: a single $m$ would have to exceed every integer, including $m$ itself.\n\nRule: a variable may depend only on variables quantified before it. Changing quantifier order can change the truth value.",
+            "solution": null,
+            "sourceIds": [
+              "s2-p11"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l2-s2-c3",
+            "kind": "concept",
+            "title": "Unique existence: two obligations",
+            "body": "$\\exists!\\,x\\in S\\ P(x)$ means two separate things must be proved:\n\n1. **Existence**: produce at least one $x\\in S$ with $P(x)$ true.\n2. **Uniqueness**: show that if $x_1,x_2\\in S$ both satisfy $P$, then $x_1=x_2$.\n\nNeither part alone suffices. A typical uniqueness argument assumes an arbitrary solution and deduces that it must equal a specific value.",
+            "solution": null,
+            "sourceIds": [
+              "s2-p12"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l2-s3",
+        "title": "A workflow for proofs",
+        "summary": "Parse the statement, explore cases, plan a proof form, then write and check each step.",
+        "cards": [
+          {
+            "id": "l2-s3-c1",
+            "kind": "concept",
+            "title": "Parse, explore, plan, write and check",
+            "body": "- **Parse**: identify hypotheses, conclusion, domains and quantifiers.\n- **Explore**: try examples and edge cases; test whether each hypothesis is really needed by altering it.\n- **Plan**: unpack definitions and pick a proof form (cases, direct computation, etc.).\n- **Write and check**: justify every step and make sure the stated goal is reached.\n\nPitfall: scratchwork often runs backward from the goal, but the final proof must argue in a valid direction from hypotheses to conclusion. Examples can suggest a claim but never prove a universal one.",
+            "solution": null,
+            "sourceIds": [
+              "s2-p13",
+              "s2-p6",
+              "s2-p7"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l2-s4",
+        "title": "Worked proof: consecutive products are never squares",
+        "summary": "Trapping the product strictly between consecutive squares, then splitting into cases on $m$.",
+        "cards": [
+          {
+            "id": "l2-s4-c1",
+            "kind": "example",
+            "title": "Product of two consecutive positive integers is not a perfect square",
+            "body": "Prove: for all $n\\in\\mathbb{N}^+$ and all $m\\in\\mathbb{N}$,\n$$n(n+1)\\neq m^2.$$\n(A perfect square is a number of the form $m^2$ with $m\\in\\mathbb{N}$.) Also explain why the word *positive* is necessary.",
+            "solution": "**Hypothesis check**: with $n=0$, $0\\cdot1=0^2$, so dropping *positive* makes the claim false.\n\n**Key inequality**: for $n\\in\\mathbb{N}^+$,\n$$n^2<n(n+1)<(n+1)^2,$$\nsince $n^2<n^2+n$ because $n>0$, and $n^2+n<n^2+2n+1$ because $n+1>0$. Small cases: $1<2<4$, $4<6<9$, $9<12<16$.\n\n**Proof**: fix $n\\in\\mathbb{N}^+$, $m\\in\\mathbb{N}$.\n- Case $m\\le n$: $m^2\\le n^2<n(n+1)$.\n- Case $m>n$: as integers, $m\\ge n+1$, so $m^2\\ge(n+1)^2>n(n+1)$.\n\nIn both cases $m^2\\ne n(n+1)$, and the cases exhaust all $m$. Hence $n(n+1)$ is never a perfect square.",
+            "sourceIds": [
+              "s2-p14",
+              "s2-p15",
+              "s2-p16"
+            ],
+            "solutionSourceIds": [
+              "s2-p14",
+              "s2-p15",
+              "s2-p16"
+            ],
+            "checks": []
+          },
+          {
+            "id": "l2-s4-c2",
+            "kind": "concept",
+            "title": "Context: the Erdős–Selfridge theorem",
+            "body": "The theorem just proved is the smallest case of a much deeper result (Erdős–Selfridge, 1975): a product of two or more consecutive positive integers is never a nontrivial perfect power. Equivalently,\n$$n(n+1)\\cdots(n+k-1)=y^r$$\nhas no solutions in positive integers when $k\\ge2$ and $r\\ge2$. Our result is the case $k=2$, $r=2$.",
+            "solution": null,
+            "sourceIds": [
+              "s2-p17"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l2-s5",
+        "title": "Worked proof: a prime as a difference of squares",
+        "summary": "A complete unique-existence proof using the factorization $n^2-m^2=(n-m)(n+m)$ and primality.",
+        "cards": [
+          {
+            "id": "l2-s5-c1",
+            "kind": "example",
+            "title": "Every prime $p\\ge3$ is uniquely a difference of two positive squares",
+            "body": "Prove: for every prime $p\\ge3$ there is a unique ordered pair $(n,m)\\in(\\mathbb{N}^+)^2$ with\n$$p=n^2-m^2.$$\nHint from exploration: $3=2^2-1^2$, $5=3^2-2^2$, $7=4^2-3^2$. Which hypothesis is needed for existence, and which for uniqueness?",
+            "solution": "**Existence.** Since $p\\ge3$ is prime, $p$ is odd. Set $n=\\frac{p+1}{2}$, $m=\\frac{p-1}{2}$; both are in $\\mathbb{N}^+$. Then\n$$n^2-m^2=(n-m)(n+m)=1\\cdot p=p.$$\nOnly oddness is used here.\n\n**Uniqueness.** Suppose $(n,m)\\in(\\mathbb{N}^+)^2$ with $p=n^2-m^2=(n-m)(n+m)$. Since $p>0$ and $n,m>0$, we get $0<n-m<n+m$, so this is a factorization of $p$ into positive factors in increasing order. Because $p$ is prime, the only such factorization is $1\\cdot p$, so $n-m=1$ and $n+m=p$. Adding gives $2n=p+1$, subtracting gives $2m=p-1$, hence $(n,m)=\\left(\\frac{p+1}{2},\\frac{p-1}{2}\\right)$. Every solution equals this pair, so the pair is unique. Primality is essential for this step.",
+            "sourceIds": [
+              "s2-p18",
+              "s2-p19",
+              "s2-p20",
+              "s2-p21"
+            ],
+            "solutionSourceIds": [
+              "s2-p19",
+              "s2-p20",
+              "s2-p21"
+            ],
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "excluded": [
+      {
+        "sourceIds": [
+          "s2-p1"
+        ],
+        "reason": "Title page with no mathematical content."
+      },
+      {
+        "sourceIds": [
+          "s2-p3",
+          "s2-p4"
+        ],
+        "reason": "Logistics and campus announcements."
+      },
+      {
+        "sourceIds": [
+          "s2-p5"
+        ],
+        "reason": "Discussion prompt recalling Day 1; its content is summarized on the next slide, which is used."
+      },
+      {
+        "sourceIds": [
+          "s2-p22",
+          "s2-p23"
+        ],
+        "reason": "The 64=65 rearrangement puzzle depends on a diagram whose geometry cannot be reconstructed from the flattened text; omitted per editorial note."
+      },
+      {
+        "sourceIds": [
+          "s2-p2"
+        ],
+        "reason": "Explicit homework reference or assignment solution; not part of the review example library."
+      }
+    ],
+    "sourceIds": [
+      "s2-p1",
+      "s2-p2",
+      "s2-p3",
+      "s2-p4",
+      "s2-p5",
+      "s2-p6",
+      "s2-p7",
+      "s2-p8",
+      "s2-p9",
+      "s2-p10",
+      "s2-p11",
+      "s2-p12",
+      "s2-p13",
+      "s2-p14",
+      "s2-p15",
+      "s2-p16",
+      "s2-p17",
+      "s2-p18",
+      "s2-p19",
+      "s2-p20",
+      "s2-p21",
+      "s2-p22",
+      "s2-p23"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  {
+    "id": "lecture-3",
+    "number": 3,
+    "title": "Tautologies, Logical Equivalences, and Quantifier Reasoning",
+    "summary": "This lecture develops the propositional logic toolkit used in proofs: tautologies and contradictions, logical equivalences such as De Morgan's laws and the contrapositive, and rules for manipulating and negating quantified statements. It illustrates these with proofs of uniqueness, a contrapositive argument about primes, and a direct existence proof.",
+    "objectives": [
+      "Decide whether a propositional formula is a tautology or a contradiction, by truth table or by a shorter argument",
+      "Apply the standard logical equivalences (De Morgan, contrapositive, implication replacement, distributivity) accurately with correct parenthesization",
+      "Negate statements in prenex normal form by swapping quantifiers and negating the predicate",
+      "State what unique existence means and what its negation looks like",
+      "Structure proofs by contrapositive, by cases, and by exhibiting a witness for an existential claim"
+    ],
+    "sections": [
+      {
+        "id": "l3-s1",
+        "title": "Tautologies and contradictions",
+        "summary": "Formulas that are always true or always false, and how they justify proof techniques.",
+        "cards": [
+          {
+            "id": "l3-s1-c1",
+            "kind": "concept",
+            "title": "Tautologies, contradictions, and the proof methods they justify",
+            "body": "A **tautology** is a propositional formula true under every assignment of truth values to its variables; a **contradiction** is one that is false under every assignment.\n\n- $p \\vee \\neg p$ is a tautology; $p \\wedge \\neg p$ is a contradiction.\n- Pitfall: $(p \\vee q) \\Rightarrow p$ is *not* a tautology (take $p$ false, $q$ true), and $p \\Rightarrow \\neg p$ is *not* a contradiction (it is true when $p$ is false).\n- $(p \\Rightarrow q) \\vee (q \\Rightarrow p)$ is a tautology.\n\nA truth table over all $2^k$ assignments always suffices as a proof, but can be huge (128 rows for 7 variables), so look for shorter arguments. **Proof by contradiction** rests on showing the negation of a theorem implies a contradiction.",
+            "solution": null,
+            "sourceIds": [
+              "s3-p9",
+              "s3-p10",
+              "s3-p12"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l3-s1-c2",
+            "kind": "example",
+            "title": "A tautology without a 128-row truth table",
+            "body": "Show that\n$$(p \\vee \\neg p) \\vee (q \\vee r \\vee s \\vee t \\vee u \\vee v)$$\nis a tautology without writing out the full truth table over its 7 variables.",
+            "solution": "The left disjunct $p \\vee \\neg p$ is itself a tautology (exactly one of $p$, $\\neg p$ is true under any assignment). A disjunction is true as soon as one disjunct is true, so the whole formula is true under every assignment regardless of $q,\\dots,v$. Hence it is a tautology, with no need for the 128-line table.",
+            "sourceIds": [
+              "s3-p10"
+            ],
+            "solutionSourceIds": [
+              "s3-p9",
+              "s3-p10"
+            ],
+            "checks": []
+          },
+          {
+            "id": "l3-s1-c3",
+            "kind": "concept",
+            "title": "Hypothetical syllogism: chains of implications",
+            "body": "When a proof writes a vertical chain\n$$p \\Rightarrow q \\Rightarrow r \\Rightarrow s$$\nit asserts $(p\\Rightarrow q)\\wedge(q\\Rightarrow r)\\wedge(r\\Rightarrow s)$. The conclusion $p \\Rightarrow s$ is licensed by the tautology\n$$[(p\\Rightarrow q)\\wedge(q\\Rightarrow r)\\wedge(r\\Rightarrow s)] \\Rightarrow (p\\Rightarrow s).$$\nThis pattern is called **hypothetical syllogism**. Each arrow in the chain must genuinely be an implication from the previous line, not merely a related statement.",
+            "solution": null,
+            "sourceIds": [
+              "s3-p11"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l3-s2",
+        "title": "Logical equivalence",
+        "summary": "When two formulas say the same thing, and the standard equivalences used to rewrite statements.",
+        "cards": [
+          {
+            "id": "l3-s2-c1",
+            "kind": "concept",
+            "title": "Key logical equivalences",
+            "body": "Two propositional formulas are **logically equivalent** ($\\equiv$) iff their truth-table columns are identical (e.g. $p\\vee q \\equiv q\\vee p$). For mathematical statements, equivalence means each can be derived from the other.\n\n- **De Morgan:** $\\neg(p\\vee q)\\equiv \\neg p\\wedge\\neg q$, and $\\neg(p\\wedge q)\\equiv \\neg p\\vee\\neg q$.\n- **Contrapositive:** $p\\Rightarrow q \\equiv \\neg q\\Rightarrow\\neg p$.\n- **Implication replacement:** $p\\Rightarrow q \\equiv q\\vee\\neg p$.\n- **Bi-implication:** $p\\Leftrightarrow q \\equiv (p\\Rightarrow q)\\wedge(q\\Rightarrow p)$.\n- **Distributivity:** $p\\vee(q\\wedge r)\\equiv(p\\vee q)\\wedge(p\\vee r)$ and $p\\wedge(q\\vee r)\\equiv(p\\wedge q)\\vee(p\\wedge r)$.\n\nPitfall: parenthesization matters; dropping parentheses can change the meaning.",
+            "solution": null,
+            "sourceIds": [
+              "s3-p13",
+              "s3-p15"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l3-s2-c2",
+            "kind": "example",
+            "title": "Primes are odd or equal to 2 (contrapositive proof)",
+            "body": "Prove: for all $n \\in \\mathbb{N}$, if $n$ is prime then $n$ is odd or $n = 2$.",
+            "solution": "Prove the contrapositive: if $n$ is even and $n \\neq 2$, then $n$ is not prime. Assume $n$ even with $n\\ne 2$, so $n = 2k$ for some integer $k$; since $n\\ne 2$, $k \\ne 1$, and since $n\\in\\mathbb{N}$, $k\\ge 0$. Two exhaustive cases:\n\n1. $k = 0$: then $n = 0$, which is not prime.\n2. $k > 1$: then $2$ is a positive factor of $n$ other than $1$ and $n$, so $n$ is not prime.\n\nIn both cases $n$ is not prime, establishing the contrapositive and hence the theorem. Note that De Morgan was used to negate \"odd or $n=2$\" into \"even and $n\\ne 2$\".",
+            "sourceIds": [
+              "s3-p16"
+            ],
+            "solutionSourceIds": [
+              "s3-p16"
+            ],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l3-s3",
+        "title": "Quantified statements",
+        "summary": "Prenex form, negating quantified statements, swapping quantifier order, and unique existence.",
+        "cards": [
+          {
+            "id": "l3-s3-c1",
+            "kind": "concept",
+            "title": "Prenex normal form and negation of quantified statements",
+            "body": "Every quantified statement is logically equivalent to one with all quantifiers at the front (**prenex normal form**). For example\n$$(\\forall x\\in\\mathbb{R}\\; P(x)) \\wedge (\\exists y\\in\\mathbb{R}\\; Q(y)) \\equiv \\forall x\\in\\mathbb{R}\\;\\exists y\\in\\mathbb{R}\\;[P(x)\\wedge Q(y)].$$\n\nTo **negate** a prenex statement: change every $\\forall$ to $\\exists$, every $\\exists$ to $\\forall$, and negate the predicate. E.g.\n$$\\neg\\big(\\forall x\\in\\mathbb{R}\\;\\exists y\\in\\mathbb{R}\\;P(x,y)\\big) \\equiv \\exists x\\in\\mathbb{R}\\;\\forall y\\in\\mathbb{R}\\;\\neg P(x,y).$$\n\nPitfall: the quantifier order is preserved, not reversed, when negating.",
+            "solution": null,
+            "sourceIds": [
+              "s3-p17",
+              "s3-p18"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l3-s3-c2",
+            "kind": "concept",
+            "title": "Order of ∃ and ∀ matters",
+            "body": "Compare\n$$\\exists y\\in T\\;\\forall x\\in S\\;P(x,y) \\qquad\\text{and}\\qquad \\forall x\\in S\\;\\exists y\\in T\\;P(x,y).$$\nThe first says one single $y$ works for every $x$; the second allows $y$ to depend on $x$. The first implies the second, but not conversely in general. Pitfall: swapping $\\exists$ and $\\forall$ is not a logical equivalence.",
+            "solution": null,
+            "sourceIds": [
+              "s3-p19"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l3-s3-c3",
+            "kind": "concept",
+            "title": "Unique existence and its negation",
+            "body": "$\\exists!\\,x\\in S\\;P(x)$ (\"there is exactly one $x$\") means\n$$(\\exists x\\in S\\;P(x)) \\wedge (\\forall x,y\\in S\\;(P(x)\\wedge P(y))\\Rightarrow x=y),$$\ni.e. at least one and at most one. So a uniqueness proof has two parts: exhibit an $x$, then show any two solutions coincide.\n\nIts negation is\n$$(\\forall x\\in S\\;\\neg P(x)) \\vee (\\exists x,y\\in S\\;P(x)\\wedge P(y)\\wedge x\\ne y),$$\ni.e. either no such $x$ exists or there are at least two.",
+            "solution": null,
+            "sourceIds": [
+              "s3-p20"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l3-s4",
+        "title": "Worked proofs: uniqueness and existence",
+        "summary": "Two complete proofs illustrating the uniqueness half of ∃! and a direct witness construction for ∀∃.",
+        "cards": [
+          {
+            "id": "l3-s4-c1",
+            "kind": "example",
+            "title": "Uniqueness of writing a prime as a difference of squares",
+            "body": "Let $p\\ge 3$ be prime. Existence of $(n,m)\\in\\mathbb{N}^2$ with $p = n^2 - m^2$ was shown previously. Prove the pair is unique.",
+            "solution": "Suppose $p = n^2 - m^2 = (n-m)(n+m)$ with $n,m\\in\\mathbb{N}$. Since $p>0$ and $n+m\\ge 0$, both $n+m$ and $n-m$ must be positive, so they are positive factors of $p$ with $n-m\\le n+m$. As $p$ is prime, the only option is $n-m=1$ and $n+m=p$. Adding gives $2n=p+1$, so $n=\\frac{p+1}{2}$, and then $m=\\frac{p-1}{2}$. Any valid pair is forced to be this one, so the pair is unique.",
+            "sourceIds": [
+              "s3-p2",
+              "s3-p3"
+            ],
+            "solutionSourceIds": [
+              "s3-p3"
+            ],
+            "checks": []
+          },
+          {
+            "id": "l3-s4-c2",
+            "kind": "example",
+            "title": "A ∀∃ proof by exhibiting a witness",
+            "body": "Prove: $\\forall x\\in\\mathbb{R}\\;\\exists y\\in\\mathbb{R}\\;\\big[(y<x)\\wedge(|x-y|=1)\\big]$.",
+            "solution": "Let $x\\in\\mathbb{R}$ be arbitrary. We must produce a $y$ (allowed to depend on $x$). Take $y = x-1$. Then $y\\in\\mathbb{R}$ by closure of the reals under subtraction, $y = x-1 < x$, and $|x-y| = |x-(x-1)| = |1| = 1$. Both conjuncts hold, so the statement is proved. The structure: fix an arbitrary element for $\\forall$, then exhibit an explicit witness for $\\exists$.",
+            "sourceIds": [
+              "s3-p21"
+            ],
+            "solutionSourceIds": [
+              "s3-p21"
+            ],
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "excluded": [
+      {
+        "sourceIds": [
+          "s3-p1"
+        ],
+        "reason": "Course logistics: reading assignment and session times."
+      },
+      {
+        "sourceIds": [
+          "s3-p4"
+        ],
+        "reason": "Transitional title slide with no content."
+      },
+      {
+        "sourceIds": [
+          "s3-p14"
+        ],
+        "reason": "Informal Goedel/incompleteness aside and video link; per editorial notes, not turned into a definition of logical equivalence."
+      }
+    ],
+    "sourceIds": [
+      "s3-p1",
+      "s3-p2",
+      "s3-p3",
+      "s3-p4",
+      "s3-p9",
+      "s3-p10",
+      "s3-p11",
+      "s3-p12",
+      "s3-p13",
+      "s3-p14",
+      "s3-p15",
+      "s3-p16",
+      "s3-p17",
+      "s3-p18",
+      "s3-p19",
+      "s3-p20",
+      "s3-p21"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  {
+    "id": "lecture-4",
+    "number": 4,
+    "title": "Quantifiers at Work: Bounds, SAT, and Sets",
+    "summary": "Quantifier order changes meaning (bounded vs. trivially bounded pointwise), negated quantifiers tell you exactly what a proof must produce, SAT solvers turn finite existence/impossibility questions into checkable certificates, and set relations (membership, subset, equality) reduce to logical statements about elements.",
+    "objectives": [
+      "Distinguish $\\exists M\\,\\forall x$ from $\\forall x\\,\\exists M$ and prove boundedness/unboundedness by choosing witnesses",
+      "Negate quantified statements to find the proof obligation",
+      "Explain how a finite coloring problem is encoded as a SAT formula and what SAT/UNSAT answers certify",
+      "Keep $\\in$ and $\\subseteq$ separate and prove set equality by element-chasing or double containment",
+      "State why unrestricted set formation leads to Russell's paradox"
+    ],
+    "sections": [
+      {
+        "id": "l4-s1",
+        "title": "Quantifier order and bounded functions",
+        "summary": "Swapping $\\exists$ and $\\forall$ turns a substantive property (boundedness) into a triviality, and negation tells you which witness a proof must supply.",
+        "cards": [
+          {
+            "id": "l4-s1-c1",
+            "kind": "concept",
+            "title": "Bounded versus pointwise bounded",
+            "body": "For $f:\\mathbb{R}\\to\\mathbb{R}$:\n\n$$\\exists M\\ge 0\\ \\forall x\\in\\mathbb{R},\\ |f(x)|\\le M$$\n\nsays $f$ is **bounded**: one $M$ works for every $x$.\n\n$$\\forall x\\in\\mathbb{R}\\ \\exists M\\ge 0,\\ |f(x)|\\le M$$\n\nlets $M$ depend on $x$, and holds for **every** function: fix $x$, take $M=|f(x)|$. The first statement is stronger (it implies the second, not conversely). Pitfall: the order of quantifiers decides whether a witness may depend on earlier choices.\n\nNegating boundedness gives the definition of **unbounded**:\n\n$$\\forall M\\ge 0\\ \\exists x\\in\\mathbb{R},\\ |f(x)|>M,$$\n\ni.e. every proposed bound is defeated by some value of $f$.",
+            "solution": null,
+            "sourceIds": [
+              "s4-p5",
+              "s4-p6",
+              "s4-p7",
+              "s4-p4"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l4-s1-c2",
+            "kind": "example",
+            "title": "Prove that $f(x)=x^2$ is unbounded",
+            "body": "Show that $f(x)=x^2$ is unbounded on $\\mathbb{R}$, i.e. prove\n\n$$\\forall M\\ge 0\\ \\exists x\\in\\mathbb{R},\\ x^2>M.$$\n\nWhat should you choose for $x$ once an arbitrary $M\\ge 0$ is fixed?",
+            "solution": "Fix an arbitrary $M\\ge 0$. Choose $x=M+1\\in\\mathbb{R}$. Then\n\n$$|f(x)|=(M+1)^2=M^2+2M+1>M,$$\n\nsince $M^2+M+1>0$. So the required $x$ exists for this $M$; as $M$ was arbitrary, $f$ is unbounded. The structure mirrors the quantifiers: \"fix\" for $\\forall$, \"choose\" for $\\exists$.",
+            "sourceIds": [
+              "s4-p8"
+            ],
+            "solutionSourceIds": [
+              "s4-p8"
+            ],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l4-s2",
+        "title": "Schur colorings and SAT certificates",
+        "summary": "A finite combinatorial question can be encoded as a propositional formula; a satisfying assignment is an easily checked witness, while a verified UNSAT certificate proves impossibility.",
+        "cards": [
+          {
+            "id": "l4-s2-c1",
+            "kind": "concept",
+            "title": "Schur's problem and what verification requires",
+            "body": "Schur's question: can $1,2,\\dots,n$ be colored with three colors so that no solution of $a+b=c$ (with $a=b$ allowed) is monochromatic?\n\nFor $n=6$ a valid coloring exists, but exhibiting a coloring is only a construction. **Verification** means checking every solution of $a+b=c$ with $1\\le a\\le b$, $c\\le 6$:\n\n$$1+1=2,\\ 1+2=3,\\ 1+3=4,\\ 2+2=4,\\ 1+4=5,\\ 2+3=5,\\ 1+5=6,\\ 2+4=6,\\ 3+3=6,$$\n\nand confirming each uses at least two colors. Pitfall: a construction without the exhaustive check is not a proof. (The specific colors were given visually and are not reproduced here.)",
+            "solution": null,
+            "sourceIds": [
+              "s4-p9",
+              "s4-p10",
+              "s4-p11"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l4-s2-c2",
+            "kind": "concept",
+            "title": "Encoding a coloring problem as SAT",
+            "body": "Introduce variables $X_{i,c}=$ \"integer $i$ gets color $c$\". Clauses:\n\n- **At least one color:** $X_{i,R}\\lor X_{i,G}\\lor X_{i,B}$.\n- **At most one color:** $\\neg X_{i,R}\\lor\\neg X_{i,G}$ and the other pairs.\n- **No monochromatic sum:** for each $a+b=c$ and each color $d$, $\\neg X_{a,d}\\lor\\neg X_{b,d}\\lor\\neg X_{c,d}$.\n\nA satisfying assignment is exactly a valid coloring. With four colors: $n=44$ is SAT (176 variables, 2244 clauses) so a good coloring exists; $n=45$ is UNSAT (180 variables, 2339 clauses) so every four-coloring has a monochromatic sum. Hence the Schur number $S(4)=44$. A SAT assignment is a checkable witness; an independently checked UNSAT certificate shows all possibilities are ruled out.",
+            "solution": null,
+            "sourceIds": [
+              "s4-p12",
+              "s4-p13"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l4-s2-c3",
+            "kind": "concept",
+            "title": "Finding examples versus proving optimality",
+            "body": "Two kinds of search play different logical roles:\n\n- **Heuristic search** finds good colorings fast and suggests conjectures, but by itself never shows no better coloring exists (it supports an $\\exists$ claim only).\n- **Exhaustive search** explores every remaining possibility and can certify an absolute maximum; it becomes a proof once its certificate is independently checked (it settles a $\\forall$ claim).\n\nGolomb and Baumert established $S(4)=44$ by backtracking in 1965. The same pattern resolved Keller's conjecture (every tiling of $\\mathbb{R}^d$ by unit cube translates has two cubes sharing a full $(d-1)$-face): true for $d\\le 7$, false for $d\\ge 8$. In dimension 7 a counterexample would give a clique of size $2^7=128$ in one of three finite Keller graphs; SAT solving with symmetry breaking showed none exists.",
+            "solution": null,
+            "sourceIds": [
+              "s4-p14",
+              "s4-p15",
+              "s4-p16"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l4-s3",
+        "title": "Sets: membership, subsets, and equality",
+        "summary": "Set relations are quantified statements about elements, so set identities are proved by logical equivalences or double containment.",
+        "cards": [
+          {
+            "id": "l4-s3-c1",
+            "kind": "concept",
+            "title": "Membership, subset, and ways to specify a set",
+            "body": "$x\\in A$ means $x$ is an element of $A$; $B\\subseteq A$ means $\\forall x\\,(x\\in B\\Rightarrow x\\in A)$. These differ: for $A=\\{1,2\\}$, $1\\in A$ is true, $\\{1\\}\\in A$ is false, $\\{1\\}\\subseteq A$ is true.\n\nSets are given by **roster** (list elements; order and repetition irrelevant, e.g. $\\{2,4,6,8\\}$) or **set-builder** notation. **Restricted set formation**: given a set $U$ and property $P$, $\\{x\\in U: P(x)\\}$ is the subset of $U$ of elements satisfying $P$. Example: $\\{n\\in\\mathbb{N}: n\\text{ even},\\ n<10\\}$; note that in this course $\\mathbb{N}$ contains $0$, so this set also contains $0$.\n\n**Equality:** $A=B\\iff\\forall x\\,(x\\in A\\iff x\\in B)\\iff(A\\subseteq B)\\land(B\\subseteq A)$. Proving both containments is **double containment**.",
+            "solution": null,
+            "sourceIds": [
+              "s4-p17",
+              "s4-p18",
+              "s4-p19"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l4-s3-c2",
+            "kind": "example",
+            "title": "Set identity $A\\setminus(B\\cup C)=(A\\setminus B)\\cap(A\\setminus C)$",
+            "body": "Prove that for all sets $A,B,C$,\n\n$$A\\setminus(B\\cup C)=(A\\setminus B)\\cap(A\\setminus C).$$",
+            "solution": "Fix an arbitrary object $x$ and chase membership through logical equivalences:\n\n$$x\\in A\\setminus(B\\cup C)\\iff x\\in A\\land x\\notin B\\cup C$$\n$$\\iff x\\in A\\land(x\\notin B\\land x\\notin C)$$\n$$\\iff(x\\in A\\land x\\notin B)\\land(x\\in A\\land x\\notin C)$$\n$$\\iff x\\in(A\\setminus B)\\cap(A\\setminus C).$$\n\nThe second step is De Morgan for $\\lor$; the third duplicates $x\\in A$. Since $x$ was arbitrary, both sets have exactly the same elements, so they are equal. A set identity is really a propositional equivalence about membership.",
+            "sourceIds": [
+              "s4-p20"
+            ],
+            "solutionSourceIds": [
+              "s4-p20"
+            ],
+            "checks": []
+          },
+          {
+            "id": "l4-s3-c3",
+            "kind": "concept",
+            "title": "Empty set, power set, and Russell's paradox",
+            "body": "The **power set** $\\mathcal{P}(A)$ is the set of all subsets of $A$. For $A=\\{1,2\\}$: $\\mathcal{P}(A)=\\{\\emptyset,\\{1\\},\\{2\\},\\{1,2\\}\\}$, so $\\emptyset\\in\\mathcal{P}(A)$, $\\emptyset\\subseteq A$, $1\\notin\\mathcal{P}(A)$, $|\\mathcal{P}(A)|=4$. A set with $n$ elements has $2^n$ subsets.\n\n**Russell's paradox:** suppose a set $U$ of all sets existed. Restricted formation gives $R=\\{S\\in U: S\\notin S\\}$, and $R\\in U$. If $R\\in R$, then by definition $R\\notin R$; if $R\\notin R$, then $R$ satisfies the defining property, so $R\\in R$. Thus $R\\in R\\iff R\\notin R$, a contradiction. Conclusion: no set contains every set, and unrestricted set formation is not allowed; always build sets inside an already-given $U$.",
+            "solution": null,
+            "sourceIds": [
+              "s4-p21",
+              "s4-p22",
+              "s4-p23"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "excluded": [
+      {
+        "sourceIds": [
+          "s4-p1"
+        ],
+        "reason": "Title page with no mathematical content."
+      },
+      {
+        "sourceIds": [
+          "s4-p3"
+        ],
+        "reason": "Discussion prompt recalling the previous class; its content is covered by the summary slide s4-p4."
+      },
+      {
+        "sourceIds": [
+          "s4-p24",
+          "s4-p25"
+        ],
+        "reason": "Optional chessboard puzzle; omitted to keep this revision guide focused on quantifiers, SAT certificates, and set reasoning."
+      }
+    ],
+    "sourceIds": [
+      "s4-p1",
+      "s4-p3",
+      "s4-p4",
+      "s4-p5",
+      "s4-p6",
+      "s4-p7",
+      "s4-p8",
+      "s4-p9",
+      "s4-p10",
+      "s4-p11",
+      "s4-p12",
+      "s4-p13",
+      "s4-p14",
+      "s4-p15",
+      "s4-p16",
+      "s4-p17",
+      "s4-p18",
+      "s4-p19",
+      "s4-p20",
+      "s4-p21",
+      "s4-p22",
+      "s4-p23",
+      "s4-p24",
+      "s4-p25"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  {
+    "id": "lecture-5",
+    "number": 5,
+    "title": "Sets, Operations, and Set Proofs",
+    "summary": "Power sets and Russell's paradox motivate restricted set formation; then the core set notation (set-builder, proper subsets, [n], intervals) and operations (union, intersection, difference, complement, symmetric difference, Cartesian product) are read as logical statements about membership, culminating in a double-containment proof of a set equality.",
+    "objectives": [
+      "Compute power sets and explain why there is no set of all sets",
+      "Translate between parametric and predicate set-builder notation and distinguish ∈ from ⊆",
+      "Use the course convention [n] = {0,1,...,n-1} and interval notation correctly",
+      "Express union, intersection, difference, complement, symmetric difference and Cartesian product as membership conditions",
+      "Prove a set equality by double containment, splitting into sign cases where needed"
+    ],
+    "sections": [
+      {
+        "id": "l5-s1",
+        "title": "Power sets and Russell's paradox",
+        "summary": "The power set collects all subsets; trying to form a set of all sets leads to a contradiction.",
+        "cards": [
+          {
+            "id": "l5-s1-c1",
+            "kind": "concept",
+            "title": "Power set and element vs. subset",
+            "body": "For a set $A$, the **power set** $\\mathcal{P}(A)$ is the set of all subsets of $A$. For $A=\\{1,2\\}$:\n$$\\mathcal{P}(A)=\\{\\varnothing,\\{1\\},\\{2\\},\\{1,2\\}\\}.$$\nA finite set with $n$ elements has $2^n$ subsets. Key distinctions: $\\varnothing\\in\\mathcal{P}(A)$ and $\\varnothing\\subseteq A$ are both true, but $1\\in\\mathcal{P}(A)$ is false (the elements of $\\mathcal{P}(A)$ are sets). Likewise $1\\in\\{1,2,3\\}$ while $\\{1\\}\\subseteq\\{1,2,3\\}$: $\\in$ relates an object to a set, $\\subseteq$ relates two sets. Iterating: $\\mathcal{P}(\\varnothing)=\\{\\varnothing\\}$ and $\\mathcal{P}(\\mathcal{P}(\\varnothing))=\\{\\varnothing,\\{\\varnothing\\}\\}$.",
+            "solution": null,
+            "sourceIds": [
+              "s5-p5",
+              "s5-p15"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l5-s1-c2",
+            "kind": "example",
+            "title": "Russell's paradox",
+            "body": "Suppose there were a set $U$ containing every set. Using restricted set-builder notation over $U$, define\n$$R=\\{S\\in U : S\\notin S\\}.$$\nShow that this assumption leads to a contradiction, and state what conclusion follows.",
+            "solution": "Since $U$ contains every set and $R$ is a set, $R\\in U$. Ask whether $R\\in R$.\n\n- If $R\\in R$, then by the defining property of $R$, $R$ is a set not belonging to itself, so $R\\notin R$.\n- If $R\\notin R$, then $R\\in U$ and $R\\notin R$, so $R$ satisfies the defining property and $R\\in R$.\n\nHence $R\\in R\\iff R\\notin R$, a contradiction. Therefore no set contains every set; unrestricted set formation is not allowed, which is why set-builder notation must select from an already existing set.",
+            "sourceIds": [
+              "s5-p6"
+            ],
+            "solutionSourceIds": [
+              "s5-p7"
+            ],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l5-s2",
+        "title": "Set notation",
+        "summary": "Precise ways to describe sets: set-builder forms, containment relations, the discrete set [n], and real intervals.",
+        "cards": [
+          {
+            "id": "l5-s2-c1",
+            "kind": "concept",
+            "title": "Two forms of set-builder notation; subset relations",
+            "body": "**Parametric form** lists outputs as a parameter ranges: $C=\\{2k : k\\in\\mathbb{Z}\\}$. **Predicate form** selects elements of a known set by a property: $C=\\{n\\in\\mathbb{Z} : \\exists k\\in\\mathbb{Z},\\ n=2k\\}$. Both give the even integers; the tested element appears first only in the predicate form. (Exercise: write the odd integers both ways.)\n\n**Proper subset**: $A\\subsetneq B$ means $A\\subseteq B$ and $A\\neq B$, i.e. every element of $A$ is in $B$ and some element of $B$ is not in $A$. **Not a subset**: $C\\not\\subseteq B$ means $\\exists x\\in C,\\ x\\notin B$; a single witness suffices. E.g. $\\{1,2\\}\\subsetneq\\{1,2,3\\}$ and $\\{1,4\\}\\not\\subseteq\\{1,2,3\\}$ with witness $4$.",
+            "solution": null,
+            "sourceIds": [
+              "s5-p8",
+              "s5-p9"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l5-s2-c2",
+            "kind": "concept",
+            "title": "The set [n] and real intervals",
+            "body": "Course convention (Clive, Version 0.7): for $n\\in\\mathbb{N}$,\n$$[n]=\\{k\\in\\mathbb{N} : k<n\\}=\\{0,1,\\dots,n-1\\}\\ (n>0),$$\nso $[0]=\\varnothing$, $[1]=\\{0\\}$, $[5]=\\{0,1,2,3,4\\}$. Pitfall: $[n]$ starts at $0$, not $1$, and has $n$ elements.\n\n**Real intervals** are different objects, distinguished by context: $(a,b)=\\{x\\in\\mathbb{R}: a<x<b\\}$, $[a,b)=\\{x: a\\le x<b\\}$, $(a,b]=\\{x: a<x\\le b\\}$, $[a,b]=\\{x: a\\le x\\le b\\}$. A square bracket includes the endpoint; a round bracket excludes it. Infinite endpoints are always open, e.g. $[a,\\infty)=\\{x\\in\\mathbb{R}: a\\le x\\}$.",
+            "solution": null,
+            "sourceIds": [
+              "s5-p10",
+              "s5-p11"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l5-s3",
+        "title": "Set operations as logic",
+        "summary": "Each operation on sets is defined by a logical condition on membership.",
+        "cards": [
+          {
+            "id": "l5-s3-c1",
+            "kind": "concept",
+            "title": "Union, intersection, difference, complement, symmetric difference",
+            "body": "For any object $x$:\n$$x\\in A\\cup B\\iff x\\in A\\lor x\\in B,\\quad x\\in A\\cap B\\iff x\\in A\\land x\\in B,\\quad x\\in A\\setminus B\\iff x\\in A\\land x\\notin B.$$\nThis is why set identities reduce to propositional logic (e.g. De Morgan gave $A\\setminus(B\\cup C)=(A\\setminus B)\\cap(A\\setminus C)$).\n\n**Complement needs a universe**: fix $U$ with $A\\subseteq U$; then $A^c=U\\setminus A=\\{x\\in U: x\\notin A\\}$. Without a universe, \"complement\" is undefined.\n\n**Symmetric difference**: elements in exactly one of the sets,\n$$A\\triangle B=(A\\setminus B)\\cup(B\\setminus A)=(A\\cup B)\\setminus(A\\cap B).$$",
+            "solution": null,
+            "sourceIds": [
+              "s5-p12",
+              "s5-p13",
+              "s5-p4"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l5-s3-c2",
+            "kind": "concept",
+            "title": "Cartesian products and products of intervals",
+            "body": "$$A\\times B=\\{(a,b): a\\in A \\text{ and } b\\in B\\},$$ the set of ordered pairs. Since $(a,b)\\neq(b,a)$ in general, $A\\times B$ need not equal $B\\times A$. Example with the course convention $[2]=\\{0,1\\}$, $[3]=\\{0,1,2\\}$:\n$$[2]\\times[3]=\\{(0,0),(0,1),(0,2),(1,0),(1,1),(1,2)\\}.$$\nA product of real intervals is a rectangular region in the plane: $[-2,1.5)\\times(2,3]$ is the set of points with $-2\\le x<1.5$ and $2<y\\le 3$. When sketching, draw boundaries from non-strict inequalities solid and those from strict inequalities dashed.",
+            "solution": null,
+            "sourceIds": [
+              "s5-p14",
+              "s5-p16"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l5-s3-c3",
+            "kind": "concept",
+            "title": "Preview: image of a set under a function",
+            "body": "Let $f:X\\to Y$ and $S\\subseteq X$. The **image** of $S$ under $f$ is\n$$f[S]=\\{f(x): x\\in S\\}\\subseteq Y,$$\nthe set of all outputs produced by inputs from $S$. Note it is a subset of the codomain $Y$, not of $X$. The distinction between domain, codomain, image and preimage is developed in the next class.",
+            "solution": null,
+            "sourceIds": [
+              "s5-p17"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l5-s4",
+        "title": "Proving set equality by double containment",
+        "summary": "A set equality is proved by showing each side is contained in the other, often with case splits.",
+        "cards": [
+          {
+            "id": "l5-s4-c1",
+            "kind": "example",
+            "title": "A set defined by a rational inequality",
+            "body": "Prove that\n$$\\left\\{x\\in\\mathbb{R} : \\frac{2x+2}{x+4}>1\\right\\}=(-\\infty,-4)\\cup(2,\\infty).$$\nHint: for $x\\neq-4$, $\\frac{2x+2}{x+4}>1 \\iff \\frac{x-2}{x+4}>0$; the critical numbers are $-4$ and $2$. Plan: prove both containments, splitting on the sign of $x+4$.",
+            "solution": "Let $L$ be the left set and $R=(-\\infty,-4)\\cup(2,\\infty)$.\n\n**$L\\subseteq R$.** Fix $x\\in L$; then $x\\neq-4$ and $\\frac{2x+2}{x+4}>1$. If $x<-4$, then $x\\in R$ immediately. If $x>-4$, then $x+4>0$, so multiplying preserves the inequality: $2x+2>x+4$, giving $x>2$, so $x\\in R$.\n\n**$R\\subseteq L$.** Fix $x\\in R$. If $x<-4$, then $x+4<0$ and $x-2<0$, so $\\frac{x-2}{x+4}>0$, hence $\\frac{2x+2}{x+4}>1$. If $x>2$, then $x+4>0$ and $x-2>0$, so the quotient is again positive. Thus $x\\in L$.\n\nBy double containment, $L=R$. Pitfall: never multiply an inequality by $x+4$ without knowing its sign.",
+            "sourceIds": [
+              "s5-p18"
+            ],
+            "solutionSourceIds": [
+              "s5-p19",
+              "s5-p20"
+            ],
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "excluded": [
+      {
+        "sourceIds": [
+          "s5-p1"
+        ],
+        "reason": "Title page with no mathematical content."
+      },
+      {
+        "sourceIds": [
+          "s5-p3"
+        ],
+        "reason": "Community event announcements and logistics."
+      }
+    ],
+    "sourceIds": [
+      "s5-p1",
+      "s5-p3",
+      "s5-p4",
+      "s5-p5",
+      "s5-p6",
+      "s5-p7",
+      "s5-p8",
+      "s5-p9",
+      "s5-p10",
+      "s5-p11",
+      "s5-p12",
+      "s5-p13",
+      "s5-p14",
+      "s5-p15",
+      "s5-p16",
+      "s5-p17",
+      "s5-p18",
+      "s5-p19",
+      "s5-p20"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  {
+    "id": "lecture-6",
+    "number": 6,
+    "title": "Functions, Images, and Preimages",
+    "summary": "Defines functions precisely (domain, codomain, image, equality, composition), introduces the image $f[S]$ and preimage $f^{-1}[T]$ of subsets, recalls indexed unions/intersections via quantifiers, and proves an image equality by double containment with a constructed witness.",
+    "objectives": [
+      "State the two obligations a rule must satisfy to be a function and distinguish domain, codomain and image.",
+      "Apply the course convention for equality of functions and compute composites in both orders.",
+      "Compute images $f[S]$ and preimages $f^{-1}[T]$ of subsets from a definition, without assuming $f$ is invertible.",
+      "Translate indexed intersections and unions into $\\forall$ and $\\exists$ statements and evaluate simple families.",
+      "Prove $f[X]=B$ by double containment, solving for and verifying a preimage witness."
+    ],
+    "sections": [
+      {
+        "id": "l6-s1",
+        "title": "What a function is",
+        "summary": "A function is a total, single-valued assignment; its codomain is declared while its image is what actually occurs.",
+        "cards": [
+          {
+            "id": "l6-s1-c1",
+            "kind": "concept",
+            "title": "Function: two obligations; domain vs codomain vs image",
+            "body": "A function $f:X\\to Y$ assigns to **every** $x\\in X$ **exactly one** $f(x)\\in Y$. Two obligations:\n\n1. every input gets an output in $Y$ (no input left out);\n2. no input gets two different outputs.\n\nSeveral inputs may share an output; functions need not be one-to-one.\n\nThree distinct objects: the **domain** $X$ (allowed inputs), the **codomain** $Y$ (declared output set), and the **image/range** $f[X]=\\{f(x):x\\in X\\}$ (outputs that actually occur). Pitfall: the image may be a proper subset of the codomain. In arrow diagrams, a missing arrow or a double arrow from one input both disqualify the map as a function.",
+            "solution": null,
+            "sourceIds": [
+              "s6-p6",
+              "s6-p7",
+              "s6-p8"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l6-s1-c2",
+            "kind": "concept",
+            "title": "Equality of functions and composition",
+            "body": "**Course convention:** $f=g$ iff same domain, same codomain, and $f(x)=g(x)$ for every input. Example: $f:\\mathbb R\\to\\mathbb R$, $f(x)=x^2$ and $g:\\mathbb R\\to[0,\\infty)$, $g(x)=x^2$ agree at every input but have different codomains, so $f\\ne g$.\n\n**Composition:** for $f:X\\to Y$ and $g:Y\\to Z$,\n$$g\\circ f:X\\to Z,\\qquad (g\\circ f)(x)=g(f(x)).$$\nIn this setup, the codomain of $f$ matches the domain of $g$. Order matters: with $f(x)=x^2$, $g(x)=x+1$ on $\\mathbb R$, $(g\\circ f)(x)=x^2+1$ but $(f\\circ g)(x)=(x+1)^2$; in general $g\\circ f\\ne f\\circ g$.",
+            "solution": null,
+            "sourceIds": [
+              "s6-p9",
+              "s6-p10",
+              "s6-p11"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l6-s2",
+        "title": "Images and preimages of subsets",
+        "summary": "Forward images and backward preimages of sets are defined for any function, inverse or not.",
+        "cards": [
+          {
+            "id": "l6-s2-c1",
+            "kind": "concept",
+            "title": "Image $f[S]$ and preimage $f^{-1}[T]$",
+            "body": "Let $f:X\\to Y$.\n\n- For $S\\subseteq X$, the **image** is $f[S]=\\{f(x):x\\in S\\}\\subseteq Y$: follow the arrows from $S$ forward. Repeated outputs appear once, since it is a set. In the lecture's diagram, $S=\\{a,c,d\\}$ gave $f[S]=\\{2,3\\}$.\n- For $T\\subseteq Y$, the **preimage** is $f^{-1}[T]=\\{x\\in X:f(x)\\in T\\}\\subseteq X$: collect every input landing in $T$. In the same diagram, $T=\\{2,3\\}$ gave $f^{-1}[T]=\\{a,c,d\\}$.\n\n**Notation warning:** $f^{-1}[T]$ is a set defined for every function; it does not require an inverse function $f^{-1}$ to exist.",
+            "solution": null,
+            "sourceIds": [
+              "s6-p12",
+              "s6-p13"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l6-s3",
+        "title": "Indexed families of sets",
+        "summary": "Membership in indexed intersections and unions is a quantified statement over the index set.",
+        "cards": [
+          {
+            "id": "l6-s3-c1",
+            "kind": "concept",
+            "title": "Indexed intersection is $\\forall$, indexed union is $\\exists$",
+            "body": "For a family $\\{A_i:i\\in I\\}$:\n$$x\\in\\bigcap_{i\\in I}A_i\\iff \\forall i\\in I,\\ x\\in A_i,\\qquad x\\in\\bigcup_{i\\in I}A_i\\iff \\exists i\\in I,\\ x\\in A_i.$$\nTo show $x$ is in the intersection, you must handle every index; to show $x$ is in the union, one index suffices. To show the intersection is empty it is enough to exhibit two disjoint members of the family.",
+            "solution": null,
+            "sourceIds": [
+              "s6-p14"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          },
+          {
+            "id": "l6-s3-c2",
+            "kind": "example",
+            "title": "Union and intersection of the intervals $(t,t+1)$",
+            "body": "For each $t\\in\\mathbb R$ let $A_t=(t,t+1)$. Determine\n$$\\bigcap_{t\\in\\mathbb R}A_t\\quad\\text{and}\\quad\\bigcup_{t\\in\\mathbb R}A_t.$$",
+            "solution": "**Intersection:** $\\bigcap_t A_t=\\varnothing$. The members $A_0=(0,1)$ and $A_2=(2,3)$ are disjoint, so no $x$ lies in every $A_t$.\n\n**Union:** $\\bigcup_t A_t=\\mathbb R$. Each $A_t\\subseteq\\mathbb R$; conversely, given $x\\in\\mathbb R$, choose $t=x-\\tfrac12$. Then $t<x<t+1$, so $x\\in A_t$.",
+            "sourceIds": [
+              "s6-p15"
+            ],
+            "solutionSourceIds": [
+              "s6-p15"
+            ],
+            "checks": []
+          },
+          {
+            "id": "l6-s3-c3",
+            "kind": "example",
+            "title": "Union and intersection of $B_t=\\left[-\\tfrac{1}{t^2+1},\\tfrac{1}{t^2+1}\\right]$",
+            "body": "For each $t\\in\\mathbb R$ define $B_t=\\left[-\\dfrac{1}{t^2+1},\\dfrac{1}{t^2+1}\\right]$. Find $\\bigcup_{t\\in\\mathbb R}B_t$ and $\\bigcap_{t\\in\\mathbb R}B_t$.",
+            "solution": "**Union:** $[-1,1]$. Since $t^2+1\\ge1$, every $B_t\\subseteq[-1,1]$, and $B_0=[-1,1]$ itself is in the family.\n\n**Intersection:** $\\{0\\}$. Every interval contains $0$, but the endpoints $\\pm\\frac{1}{t^2+1}$ approach $0$ as $|t|$ grows, so no nonzero number lies in all $B_t$.",
+            "sourceIds": [
+              "s6-p22"
+            ],
+            "solutionSourceIds": [
+              "s6-p22"
+            ],
+            "checks": []
+          }
+        ]
+      },
+      {
+        "id": "l6-s4",
+        "title": "Proving an image equality",
+        "summary": "The image of a function is determined by double containment: bound the outputs, then solve for a witness and verify it.",
+        "cards": [
+          {
+            "id": "l6-s4-c1",
+            "kind": "example",
+            "title": "Image of $f(x)=\\dfrac{x^2}{1+x^2}$",
+            "body": "Define $f:\\mathbb R\\to\\mathbb R$ by $f(x)=\\dfrac{x^2}{1+x^2}$. Conjecture the image $f[\\mathbb R]$ (note $f(0)=0$, $f(x)\\ge0$, $f(x)<1$, and the graph approaches $y=1$) and prove your conjecture by double containment.",
+            "solution": "**Conjecture:** $f[\\mathbb R]=[0,1)$.\n\n**$f[\\mathbb R]\\subseteq[0,1)$:** let $y\\in f[\\mathbb R]$, so $y=\\frac{x^2}{1+x^2}$ for some real $x$. As $x^2\\ge0$ and $1+x^2>0$, $y\\ge0$. As $x^2<1+x^2$ with positive denominator, $y<1$. Hence $y\\in[0,1)$.\n\n**$[0,1)\\subseteq f[\\mathbb R]$:** fix $y\\in[0,1)$. Scratch: $y(1+x^2)=x^2\\Rightarrow y=x^2(1-y)\\Rightarrow x^2=\\frac{y}{1-y}$, which is $\\ge0$ since $0\\le y<1$. Choose $x=\\sqrt{\\frac{y}{1-y}}\\in\\mathbb R$. Verify:\n$$f(x)=\\frac{\\frac{y}{1-y}}{1+\\frac{y}{1-y}}=\\frac{\\frac{y}{1-y}}{\\frac{1}{1-y}}=y.$$\nSo $y\\in f[\\mathbb R]$.\n\nBy double containment, $f[\\mathbb R]=[0,1)$.",
+            "sourceIds": [
+              "s6-p16",
+              "s6-p17",
+              "s6-p18",
+              "s6-p19",
+              "s6-p20"
+            ],
+            "solutionSourceIds": [
+              "s6-p17",
+              "s6-p18",
+              "s6-p19",
+              "s6-p20"
+            ],
+            "checks": []
+          },
+          {
+            "id": "l6-s4-c2",
+            "kind": "concept",
+            "title": "The witness as a function: a right inverse in disguise",
+            "body": "Restrict the codomain: $\\tilde f:\\mathbb R\\to[0,1)$, $\\tilde f(x)=\\frac{x^2}{1+x^2}$, and package the witness formula as $g:[0,1)\\to\\mathbb R$, $g(y)=\\sqrt{\\frac{y}{1-y}}$. The verification step says exactly that $(\\tilde f\\circ g)(y)=y$ for all $y\\in[0,1)$, i.e. $\\tilde f\\circ g$ is the identity on $[0,1)$. Finding a preimage for every element of the target is the same as building such a $g$; this anticipates the notion of a *right inverse*. Note the codomain had to be shrunk to $[0,1)$ for the composite to be the identity on the whole codomain.",
+            "solution": null,
+            "sourceIds": [
+              "s6-p21"
+            ],
+            "solutionSourceIds": [],
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "excluded": [
+      {
+        "sourceIds": [
+          "s6-p1"
+        ],
+        "reason": "Title page."
+      },
+      {
+        "sourceIds": [
+          "s6-p3"
+        ],
+        "reason": "Event announcements and logistics."
+      },
+      {
+        "sourceIds": [
+          "s6-p4",
+          "s6-p5"
+        ],
+        "reason": "Review of previous lecture's set-equality and containment material, not this lecture's topic."
+      }
+    ],
+    "sourceIds": [
+      "s6-p1",
+      "s6-p3",
+      "s6-p4",
+      "s6-p5",
+      "s6-p6",
+      "s6-p7",
+      "s6-p8",
+      "s6-p9",
+      "s6-p10",
+      "s6-p11",
+      "s6-p12",
+      "s6-p13",
+      "s6-p14",
+      "s6-p15",
+      "s6-p16",
+      "s6-p17",
+      "s6-p18",
+      "s6-p19",
+      "s6-p20",
+      "s6-p21",
+      "s6-p22"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  {
     "id": "lecture-7",
     "number": 7,
     "title": "Images, Preimages, and Inverses of Functions",

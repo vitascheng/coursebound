@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import katex from '../../artifacts/coursebound/node_modules/katex/dist/katex.mjs';
-import { lectureLocationForSource } from '../../lib/course-content/src/lecture-study.ts';
+import { lectureLocationForSource, lectureExams } from '../../lib/course-content/src/lecture-study.ts';
 
 const json = (file) => JSON.parse(readFileSync(new URL(`../../lib/course-content/src/${file}`, import.meta.url), 'utf8'));
 const guides = json('lecture-study.json');
@@ -12,7 +12,13 @@ const cards = guides.flatMap(l => l.sections.flatMap(s => s.cards));
 
 test('every supplied lecture has one numerically ordered revision guide', () => {
   assert.deepEqual(guides.map(l => l.number), expected);
-  assert.equal(guides.some(l => [6, 12, 24].includes(l.number)), false, 'Do not fabricate missing lecture sources');
+  assert.equal(guides.some(l => [12, 24].includes(l.number)), false, 'Exam days are not fabricated teaching guides');
+});
+
+test('the full sequence has 26 teaching lectures and two accurately labelled exam days', () => {
+  assert.deepEqual(lectureExams.map(e => [e.number, e.title]), [[12, 'Midterm 1'], [24, 'Midterm 2']]);
+  assert.deepEqual([...guides.map(l => l.number), ...lectureExams.map(e => e.number)].sort((a, b) => a - b), Array.from({ length: 28 }, (_, i) => i + 1));
+  assert.ok(lectureExams.every(e => e.message === 'Good luck on your exam!'));
 });
 
 test('lecture sections and individual study pages are complete and uniquely addressable', () => {

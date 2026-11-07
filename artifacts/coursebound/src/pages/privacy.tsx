@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         <p>An instructor sees a theme only once at least {THRESHOLD} contributions mention it. Below that, neither the theme name nor its count is shown.</p>
         <h2>Demo limitations</h2>
         <ul>
-          <li>The textbook was supplied for this demo, not approved by real faculty. Textbook extracts and teaching adaptations credit Clive Newstead and retain CC BY-SA 4.0 licensing. The original induction notes are supplementary demo material. The Class 7–28 lecture slides were also user-supplied; their rights remain with the instructors and no reuse licence is claimed. Online questions and retrieved excerpts are sent to the AI service ; nothing is stored server-side.</li>
+          <li>The textbook was supplied for this demo, not approved by real faculty. Textbook extracts and teaching adaptations credit Clive Newstead and retain CC BY-SA 4.0 licensing. The original induction notes are supplementary demo material. The teaching slides for Classes 1–28 were also user-supplied; Classes 12 and 24 are exam days, not missing lectures. Slide rights remain with the instructors and no reuse licence is claimed. Online questions and retrieved excerpts are sent to the AI service ; nothing is stored server-side.</li>
           <li>Counts combine a simulated cohort baseline with browser-based contributions. They are not verified distinct students.</li>
           <li>The instructor view has no login. Switching views is a demo convenience, not authorization.</li>
           <li>Recitation plans are drafts. Nothing is published automatically.</li>

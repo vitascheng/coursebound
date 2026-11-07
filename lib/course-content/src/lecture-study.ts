@@ -31,6 +31,11 @@ export interface LectureGuide {
 }
 
 export const lectureGuides = guides as LectureGuide[];
+/** Exam-day positions in the course sequence, not absent lecture material. */
+export const lectureExams = [
+  { number: 12, title: "Midterm 1", message: "Good luck on your exam!" },
+  { number: 24, title: "Midterm 2", message: "Good luck on your exam!" },
+] as const;
 
 export function lectureLocationForSource(sourceId: string, preferredCardId?: string) {
   const lecture = lectureGuides.find(l => l.sourceIds.includes(sourceId));
