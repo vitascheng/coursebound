@@ -1,4 +1,14 @@
 import guides from "./lecture-study.json";
+import practiceAnswers from "./lecture-practice-solutions.json";
+
+export interface LecturePracticeAnswer {
+  problem: string;
+  solution: string;
+  contextSourceIds: string[];
+  checks: string[];
+  model: string;
+}
+export const lecturePracticeAnswers = practiceAnswers as Record<string, LecturePracticeAnswer>;
 
 export interface LectureStudyCard {
   id: string;
@@ -6,6 +16,8 @@ export interface LectureStudyCard {
   title: string;
   body: string;
   solution: string | null;
+  solutionKind?: "source" | "ai";
+  solutionContextSourceIds?: string[];
   sourceIds: string[];
   solutionSourceIds: string[];
   checks: string[];
@@ -30,7 +42,25 @@ export interface LectureGuide {
   model: string;
 }
 
-export const lectureGuides = guides as LectureGuide[];
+/** Attach AI practice answers without presenting their grounding as published solutions.
+ * An edited question must be regenerated, never paired with a stale answer.
+ */
+export const lectureGuides: LectureGuide[] = (guides as LectureGuide[]).map(lecture => ({
+  ...lecture,
+  sections: lecture.sections.map(section => ({
+    ...section,
+    cards: section.cards.map(card => {
+      const answer = lecturePracticeAnswers[card.id];
+      if (card.kind !== "practice" || !answer || answer.problem !== card.body) return card;
+      return {
+        ...card, solution: answer.solution, solutionKind: "ai" as const,
+        solutionSourceIds: [],
+        solutionContextSourceIds: answer.contextSourceIds,
+        checks: [...card.checks.filter(note => !/no answer is supplied here/i.test(note)), ...answer.checks],
+      };
+    }),
+  })),
+}));
 /** Exam-day positions in the course sequence, not absent lecture material. */
 export const lectureExams = [
   { number: 12, title: "Midterm 1", message: "Good luck on your exam!" },

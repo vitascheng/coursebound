@@ -316,21 +316,24 @@ export function StudyPage({ lecture, section, card, navigate }: { lecture: Lectu
         <article key={card.id} data-testid={`card-study-${card.id}`} className="animate-in fade-in slide-in-from-right-2 rounded-2xl border border-card-border bg-card p-6 shadow-lg duration-300 md:p-10">
           <div className="flex flex-wrap items-center gap-2">
             <KindTag kind={card.kind} />
+            {card.solutionKind === 'ai' && <span data-testid="tag-lecture-ai-solution" className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">AI reference solution</span>}
             <span className="font-mono text-xs text-muted-foreground">Lecture {lecture.number} · §{si + 1} · page {ci + 1} of {section.cards.length}</span>
           </div>
           <h1 data-testid="text-card-title" className="mt-3 font-display text-2xl font-semibold leading-tight text-primary md:text-3xl"><MathText source={card.title} /></h1>
           <MathMarkdown source={card.body} className="mt-5 font-display" />
 
-          {card.kind === 'example' && (card.solution
-            ? <SolutionReveal key={card.id} cardId={card.id} solution={card.solution} sourceIds={card.solutionSourceIds} checks={card.checks} />
-            : <p className="mt-8 rounded-lg border border-dashed border-border bg-secondary/40 p-4 text-sm text-muted-foreground">The original slides do not include a worked solution for this example.</p>)}
-          {card.kind === 'practice' && (
+          {(card.kind === 'example' || card.kind === 'practice') && card.solution && (
+            <SolutionReveal key={card.id} cardId={card.id} solution={card.solution}
+              ai={card.solutionKind === 'ai'} sourceIds={card.solutionKind === 'ai' ? card.sourceIds : card.solutionSourceIds} checks={card.checks} />
+          )}
+          {card.kind === 'example' && !card.solution && <p className="mt-8 rounded-lg border border-dashed border-border bg-secondary/40 p-4 text-sm text-muted-foreground">The original slides do not include a worked solution for this example.</p>}
+          {card.kind === 'practice' && !card.solution && (
             <p data-testid="text-practice-note" className="mt-8 rounded-lg border border-accent/30 bg-accent/5 p-4 text-sm text-foreground/80">
               <span className="font-semibold text-accent">No solution is provided for this one.</span> The lecture slides leave it as an exercise. Write your own attempt, then check your reasoning with the tutor or in class.
             </p>
           )}
 
-          {card.kind !== 'example' && card.checks.length > 0 && (
+          {card.kind !== 'example' && !card.solution && card.checks.length > 0 && (
             <div className="mt-8 rounded-lg border border-accent/40 bg-accent/5 p-4 text-sm">
               <p className="flex items-center gap-1.5 font-semibold text-accent"><ShieldAlert className="h-4 w-4" />Verify against the original slide</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-foreground/80">{card.checks.map((c, k) => <li key={k}><MathText source={c} /></li>)}</ul>
@@ -383,7 +386,7 @@ export function StudyPage({ lecture, section, card, navigate }: { lecture: Lectu
   );
 }
 
-function SolutionReveal({ cardId, solution, sourceIds, checks }: { cardId: string; solution: string; sourceIds: string[]; checks: string[] }) {
+function SolutionReveal({ cardId, solution, sourceIds, checks, ai = false }: { cardId: string; solution: string; sourceIds: string[]; checks: string[]; ai?: boolean }) {
   const [shown, setShown] = useState(false);
   return (
     <div className="mt-8">
@@ -392,10 +395,11 @@ function SolutionReveal({ cardId, solution, sourceIds, checks }: { cardId: strin
           shown ? 'border border-border bg-background text-foreground hover:border-primary' : 'bg-primary text-primary-foreground shadow-md hover:-translate-y-0.5')}>
         {shown ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}{shown ? 'Hide solution' : 'Show solution'}
       </button>
-      {!shown && <p className="mt-2 text-xs text-muted-foreground">Try it on paper first. The solution comes from the lecture slides.</p>}
+      {!shown && <p className="mt-2 text-xs text-muted-foreground">Try it on paper first. {ai ? 'An AI reference solution is available, following the lecture methods.' : 'The solution comes from the lecture slides.'}</p>}
       {shown && (
-        <div id="study-solution" data-testid="text-solution" className="mt-4 animate-in fade-in slide-in-from-top-1 rounded-xl border border-[hsl(var(--sage)/0.35)] bg-[hsl(var(--sage)/0.06)] p-5 duration-300 margin-rule">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[hsl(var(--sage))]">Solution</p>
+        <div id="study-solution" data-testid="text-solution" className={cn('mt-4 animate-in fade-in slide-in-from-top-1 rounded-xl border p-5 duration-300 margin-rule', ai ? 'border-accent/40 bg-accent/[0.05]' : 'border-[hsl(var(--sage)/0.35)] bg-[hsl(var(--sage)/0.06)]')}>
+          <p className={cn('mb-2 text-[11px] font-semibold uppercase tracking-[0.2em]', ai ? 'text-accent' : 'text-[hsl(var(--sage))]')}>{ai ? 'AI reference solution' : 'Solution'}</p>
+          {ai && <p className="mb-3 text-xs text-foreground/75">Prepared by AI using the lecture definitions, notation, and proof-writing style. This is not an instructor-written or approved answer; check the reasoning as you study.</p>}
           <MathMarkdown source={solution} compact />
           {checks.length > 0 && (
             <div className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
@@ -404,7 +408,7 @@ function SolutionReveal({ cardId, solution, sourceIds, checks }: { cardId: strin
             </div>
           )}
           {sourceIds.length > 0 && (
-            <p className="mt-3 text-xs text-muted-foreground">From {sourceIds.map((id, j) => <span key={id}>{j > 0 && ', '}<Link href={originalHref(id, cardId)} className="underline hover:text-primary">{sourceLabel(id)}</Link></span>)}</p>
+            <p className="mt-3 text-xs text-muted-foreground">{ai ? 'Course context, not a published answer: ' : 'From '}{sourceIds.map((id, j) => <span key={id}>{j > 0 && ', '}<Link href={originalHref(id, cardId)} className="underline hover:text-primary">{sourceLabel(id)}</Link></span>)}</p>
           )}
         </div>
       )}

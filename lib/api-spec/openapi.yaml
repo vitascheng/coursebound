@@ -29,6 +29,8 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/QuestionInput" }
       responses:
+        "404":
+          description: The supplied exercise ID does not exist.
         "200":
           description: Course grounded guidance
           content:
@@ -178,6 +180,14 @@ components:
       required: [message, history]
       properties:
         message: { type: string, minLength: 1, maxLength: 3000 }
+        problemId:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: Optional Additional Problem Set exercise ID; the server loads its trusted context.
+        solutionRevealed:
+          type: boolean
+          description: Whether the student has explicitly opened the reference solution.
         history:
           type: array
           maxItems: 20

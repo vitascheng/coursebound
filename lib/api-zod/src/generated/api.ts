@@ -26,6 +26,8 @@ export const GetCourseResponse = zod.object({
 
 export const sendQuestionBodyMessageMax = 3000;
 
+export const sendQuestionBodyProblemIdMax = 80;
+
 export const sendQuestionBodyHistoryItemContentMax = 3000;
 
 export const sendQuestionBodyHistoryMax = 20;
@@ -34,6 +36,8 @@ export const sendQuestionBodyHistoryMax = 20;
 
 export const SendQuestionBody = zod.object({
   "message": zod.string().min(1).max(sendQuestionBodyMessageMax),
+  "problemId": zod.string().min(1).max(sendQuestionBodyProblemIdMax).optional().describe('Optional Additional Problem Set exercise ID; the server loads its trusted context.'),
+  "solutionRevealed": zod.boolean().optional().describe('Whether the student has explicitly opened the reference solution.'),
   "history": zod.array(zod.object({
   "role": zod.enum(['user', 'assistant']),
   "content": zod.string().max(sendQuestionBodyHistoryItemContentMax)

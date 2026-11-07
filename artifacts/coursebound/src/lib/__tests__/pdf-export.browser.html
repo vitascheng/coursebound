@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- Development-only browser regression fixture; not a production HTML entry.
+     Open /src/lib/__tests__/pdf-export.browser.html through Vite.
+     Intercepts only this fixture's download, parses the real PDF bytes, and
+     renders its first/last pages. No network upload or application data. -->
+<html lang="en">
+<head><meta charset="UTF-8"><title>PDF export regression check</title>
+<style>body{margin:20px;font:15px Arial;background:#e5e7eb;color:#172740}#pages{display:flex;gap:20px}section{flex:1;min-width:0}canvas{width:100%;max-width:600px;height:auto;display:block;background:white}pre{white-space:pre-wrap}</style>
+</head>
+<body><h1>PDF export regression check</h1><pre id="result">Generating and reading an actual multi-page PDF…</pre><div id="pages"></div>
+<script type="module">
+import 'katex/dist/katex.min.css';
+import * as pdfjs from 'pdfjs-dist';
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { downloadInstructorPdf } from '../download-instructor-pdf';
+import { instructorReplyPdf } from '../instructor-pdf-document';
+
+pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+let blob, filename;
+const createUrl = URL.createObjectURL.bind(URL);
+URL.createObjectURL = value => {
+  if (value.type === 'application/pdf') blob = value;
+  return createUrl(value);
+};
+const click = HTMLAnchorElement.prototype.click;
+HTMLAnchorElement.prototype.click = function () {
+  if (this.download.endsWith('.pdf')) { filename = this.download; return; }
+  return click.call(this);
+};
+try {
+  const sections = Array.from({ length: 24 }, (_, i) =>
+    `## Activity ${i + 1}\n\nAsk pairs to explain the temporary assumption and the target. Compare two approaches, identify which statement still needs justification, then use a private exit check. This is illustrative teaching material, not a student's transcript.\n\n`);
+  const doc = instructorReplyPdf({
+    content: String.raw`## Mathematical notation and multilingual text
+
+中文备注：这是教学计划的导出测试，不是学生个人记录。
+
+Check $P(0)$ and distinguish $P(k)$ from $P(k+1)$.
+
+$$
+\frac{n(n+1)}{2} = \sum_{i=1}^{n} i
+$$
+
+| Duration | Activity |
+| --- | --- |
+| 2 minutes | Elicit the reasoning |
+| 3 minutes | Compare approaches |
+
+` + sections.join('') + '\n\n**END OF REPORT — final activity and source context preserved.**',
+    mode: 'fallback',
+    snapshot: {
+      scope: 'demo', period: 'this_week', periodLabel: 'This week',
+      start: null, end: '2026-11-07T12:00:00.000Z', generatedAt: '2026-11-07T12:00:00.000Z',
+      threshold: 5, themes: [], note: 'Undated simulated sample, not actual weekly student activity.',
+    },
+  }, 'Generate a teaching plan');
+  await downloadInstructorPdf(doc);
+  if (!blob) throw new Error('No PDF Blob was generated.');
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const header = new TextDecoder().decode(bytes.slice(0, 5));
+  if (header !== '%PDF-') throw new Error('Download is not a PDF.');
+  if (filename !== 'coursebound-teaching-plan-2026-11-07.pdf') throw new Error('Incorrect filename.');
+  const pdf = await pdfjs.getDocument({ data: bytes, useSystemFonts: true, isEvalSupported: false }).promise;
+  if (pdf.numPages < 2) throw new Error('Long content was not paginated.');
+  const metadata = await pdf.getMetadata();
+  const rendered = [];
+  for (const index of [1, pdf.numPages]) {
+    const page = await pdf.getPage(index);
+    const viewport = page.getViewport({ scale: 1 });
+    if (Math.abs(viewport.width - 595.28) > 1 || Math.abs(viewport.height - 841.89) > 1) throw new Error('Page is not A4.');
+    const section = document.createElement('section');
+    const label = document.createElement('p'); label.textContent = `Actual PDF page ${index} / ${pdf.numPages}`;
+    const canvas = document.createElement('canvas'); canvas.width = viewport.width; canvas.height = viewport.height;
+    section.append(label, canvas); document.getElementById('pages').append(section);
+    await page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport }).promise;
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    let dark = 0;
+    for (let p = 0; p < pixels.length; p += 4) if (pixels[p] < 190 && pixels[p + 1] < 190 && pixels[p + 2] < 190) dark++;
+    const fraction = dark / (pixels.length / 4);
+    if (fraction < .003) throw new Error(`PDF page ${index} is blank or only contains a footer.`);
+    rendered.push({ page: index, nonBlankFraction: fraction });
+  }
+  const result = { pass: true, filename, header, bytes: blob.size, pages: pdf.numPages, title: metadata.info.Title, rendered };
+  document.getElementById('result').textContent = JSON.stringify(result);
+  console.log('PDF_EXPORT_CHECK', JSON.stringify(result));
+} catch (error) {
+  document.getElementById('result').textContent = `FAIL: ${error.stack || error}`;
+  console.error('PDF_EXPORT_CHECK_FAILED', error);
+}
+</script></body></html>

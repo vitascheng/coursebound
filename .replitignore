@@ -5,3 +5,4 @@
 .local
 .pythonlibs
 __pycache__
+/generated-artifacts/

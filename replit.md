@@ -41,6 +41,8 @@ Instructor Demo View also has an analysis conversation for weekly reports, confu
 
 Reporting windows use UTC and filter the latest update of current opt-in records, not a complete question-event history. Withdrawals/replacements change the current evidence; do not claim historical trends or total question counts. Shared-data queries are server-owned and rebuilt for each instructor request.
 
+Material placement previews are browser-local and change student homepage shortcuts only, not source files or chapter structure. Do not label them as published to the class. Live file uploads, textbook replacement and class-wide placement changes require persistent storage and authenticated instructor authorization; public demo role switching must never enable server-side file writes.
+
 ## User preferences
 
 - Communicate with the creator in Chinese; all website content must be English.
@@ -51,8 +53,12 @@ Reporting windows use UTC and filter the latest update of current opt-in records
 - The user supplied 21-128/15-151 teaching slides covering Classes 1–28 (Kuszmaul & Mackey, Fall 2026), including the revised Lecture 1. No reuse licence confirmed: show as excerpts, credit instructors, never claim CC licensing for them.
 - Lecture 12 is Midterm 1 and Lecture 24 is Midterm 2, not missing material. Keep their positions in the numbered directory as encouraging exam-day notices (“Good luck on your exam!”), not empty lecture placeholders or invented exam papers.
 - Handout lecture browsing must be a numerically ordered Lecture → Sections → focused study pages hierarchy, not a flat dump of slides. Curate useful concepts and examples, omit announcements/repetition/tangential material, and preserve original lecture numbering rather than inventing missing lectures.
-- A review example's problem and solution belong on the same page, with the solution hidden until the student explicitly reveals it. Reset that reveal on navigation and keep solution details out of search previews and visible editorial notes. Source-provided teaching examples are allowed in this library; do not manufacture answers for unsolved prompts or turn homework solution appendices into a new answer bank. Student tutor restrictions are unchanged.
+- A review example's problem and solution belong on the same page, with the solution hidden until the student explicitly reveals it. Reset that reveal on navigation and keep solution details out of search previews and visible editorial notes. Source-provided teaching examples are allowed. The creator also explicitly approved AI reference answers for ungraded lecture practice, following the lecture definitions, notation and proof-writing style; clearly label them as AI, not instructor-written or approved. Do not turn excluded homework/exam solution appendices into an answer bank. General student tutor restrictions are unchanged.
+- Generate lecture practice references separately with `pnpm --filter @workspace/scripts run solve-lecture-practice`. They are bound to the exact question text, so changed questions need regenerated answers; re-curating source guides must not overwrite this separate enrichment.
 - Do not add a Featured sources / recommended favorites list to Handout. The creator wants search and the materials directory instead.
+- Textbook browsing must use the book's actual Chapter → Section hierarchy, not a flat catalogue of PDF pages. Keep original page IDs available for citations and source auditing.
+- Additional Problem Set is a separate, chapter/section-organized collection of textbook exercises. The creator explicitly approved supplementing missing textbook answers with labelled AI reference solutions that follow the textbook and lecture definitions, notation, and proof-writing style. Distinguish published solutions, published hints, and AI adaptations; do not fabricate resolutions to open problems or incomplete questions. This permission does not change the general workspace tutor's assignment restrictions.
+- Every Additional Problem Set exercise has its own session-only explanation conversation below it. Send only an exercise ID and reveal state; construct trusted context on the server. Do not persist those conversations or add them to instructor analytics. Before a reference solution is opened, offer hints rather than exposing the final answer.
 
 ## Gotchas
 

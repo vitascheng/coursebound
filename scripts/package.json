@@ -4,10 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "curate-textbook": "tsx ./src/curate-textbook-problems.ts",
+    "test:textbook": "tsx --test ./tests/textbook-study.test.mjs",
+    "test:material-layout": "tsx --test ./tests/student-material-layout.test.mjs",
+    "test:instructor-pdf": "tsx --test ./tests/instructor-pdf.test.mjs",
     "hello": "tsx ./src/hello.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "format-pages": "tsx ./src/format-pages.ts",
     "curate-lectures": "tsx ./src/curate-lectures.ts",
+    "solve-lecture-practice": "tsx ./src/solve-lecture-practice.ts",
     "test:lectures": "tsx --test ./tests/lecture-study.test.mjs"
   },
   "devDependencies": {

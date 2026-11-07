@@ -3,13 +3,14 @@ import { Link } from 'wouter';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSendQuestion, useSetContribution, getGetInsightsQueryKey, type Turn } from '@workspace/api-client-react';
-import { ArrowUp, BookMarked, Eye, Lock, RefreshCcw, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowUp, BookMarked, Eye, Lock, RefreshCcw, ShieldAlert } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { MathMarkdown } from '@/components/math-markdown';
 import { useAppState, errorText, type ChatMessage, type ReplySource } from '@/lib/app-state';
 import { offlineGuidance, STARTERS, TAGS, TAG_LABEL } from '@/lib/offline-data';
 import { useCourse } from '@/hooks/use-course';
 import { cn } from '@/lib/utils';
+import { StudentCourseFiles } from '@/components/student-course-files';
 
 const SOURCE_LABEL: Record<ReplySource, string> = {
   live: 'Live guide',
@@ -180,18 +181,15 @@ export default function WorkspacePage() {
         <div className="flex-1 space-y-4">
           {messages.length === 0 ? (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-card-border bg-card/80 p-6 md:p-10">
-              <p className="text-[11px] uppercase tracking-[0.2em] text-accent">A private place to be unsure</p>
-              <h2 className="mt-2 font-display text-3xl leading-tight md:text-[2.6rem]">Which part of the argument feels shaky?</h2>
-              <p className="mt-3 max-w-xl text-muted-foreground">This guide asks questions grounded in Newstead's textbook, the Class 1–28 lecture slides, and the supplementary notes. It retrieves relevant pages and slides rather than sending everything to AI, and it will not hand you a finished proof.</p>
+              <h2 className="font-display text-3xl leading-tight md:text-[2.6rem]">What questions do you have today?</h2>
               <div className="mt-6 flex flex-wrap gap-2">
-                {STARTERS.map((s, i) => (
+                {STARTERS.slice(0, 2).map((s, i) => (
                   <button key={s.label} data-testid={`button-starter-${i}`} onClick={() => ask(s.prompt)}
-                    className={cn('rounded-full border px-3.5 py-2 text-sm transition hover:-translate-y-0.5 active:scale-95', i === STARTERS.length - 1 ? 'border-dashed border-accent/60 text-accent hover:bg-accent/10' : 'border-border bg-background hover:border-primary hover:text-primary')}>
+                    className="rounded-full border border-border bg-background px-3.5 py-2 text-sm transition hover:-translate-y-0.5 hover:border-primary hover:text-primary active:scale-95">
                     {s.label}
                   </button>
                 ))}
               </div>
-              <p className="mt-3 text-xs text-muted-foreground">The dashed prompt shows how the guide declines requests outside approved material.</p>
             </motion.div>
           ) : (
             <AnimatePresence initial={false}>{messages.map((m) => <Message key={m.id} m={m} sectionOf={sectionOf} />)}</AnimatePresence>
@@ -217,21 +215,8 @@ export default function WorkspacePage() {
       </section>
 
       <aside className="space-y-5 lg:sticky lg:top-40 lg:self-start">
+        <StudentCourseFiles />
         <ConsentPanel sessionTags={sessionTags} />
-        <section className="rounded-xl border border-card-border bg-card/70 p-5">
-          <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Sparkles className="h-4 w-4 text-accent" />Supplementary notes</h2>
-          <ul className="mt-3 space-y-1">
-            {course.materials.slice(0, 4).map((m) => (
-              <li key={m.id}>
-                <Link href={`/materials?s=${m.id}`} data-testid={`link-aside-section-${m.id}`} className="flex gap-2 rounded-md px-2 py-1.5 text-sm transition hover:bg-secondary hover:text-primary">
-                  <span className="font-mono text-xs text-accent">{m.id}</span>{m.section}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link href="/materials" className="mt-3 block text-sm font-semibold text-primary underline">Search the textbook and slide library</Link>
-          <p className="mt-3 text-[11px] text-muted-foreground">Aggregate labels: {TAGS.map((t) => TAG_LABEL[t]).join(', ')}. Textbook and slide topics outside induction use the general proof-structure label.</p>
-        </section>
       </aside>
     </div>
   );

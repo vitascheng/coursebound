@@ -3,3 +3,5 @@
 - [PDF math re-typesetting pipeline](pdf-math-typesetting.md) — LLM re-typesets flattened PDF text to Markdown+LaTeX with check notes; batch jobs must save incrementally and be resumable.
 - [Long-lived preview failures](preview-runtime-diagnosis.md) — a clean page capture does not rule out a runtime failure in an existing cached/HMR session.
 - [Preview JSX instrumentation](preview-jsx-instrumentation.md) — explicit generic type arguments on JSX tags can pass tsc yet break the dev preview transform.
+- [Instructor workspace scope](instructor-materials-scope.md) — chat-first, separate reporting/files; teacher file management includes built-in textbook replacement.
+- [Browser PDF verification](browser-pdf-verification.md) — remote downloads may not reach the workspace; verify actual PDF bytes and rendered pages, not download-started text.

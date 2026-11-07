@@ -5,12 +5,14 @@ import { AlertTriangle, ArrowUp, MessagesSquare, RotateCcw, ShieldCheck } from '
 import { useAppState, errorText } from '@/lib/app-state';
 import { instructorDemoReply } from '@/lib/instructor-demo';
 import { MathMarkdown } from '@/components/math-markdown';
+import { InstructorPdfButton } from '@/components/instructor-pdf-button';
+import { instructorReplyPdf } from '@/lib/instructor-pdf-document';
 import { cn } from '@/lib/utils';
 
 type Msg = { id: string; role: 'user' | 'assistant'; content: string; reply?: InstructorReply };
 
 const MAX = 3000;
-const STARTERS = ['Generate a weekly report', 'Which concepts need attention?', 'How should I respond in class?'];
+const STARTERS = ['Which concepts need attention?', 'How should I respond in class?'];
 const FOLLOWUPS = ['Explain the top theme and its limits', 'Suggest one in-class question for that theme', 'What evidence is too thin to act on?'];
 const SCOPES: { v: InstructorScope; label: string; hint: string }[] = [
   { v: 'demo', label: 'Simulated sample only', hint: 'Undated demo sample. Not actual weekly student data.' },
@@ -90,20 +92,18 @@ export function InstructorChat() {
 
   return (
     <section data-testid="section-instructor-chat" aria-label="Instructor analysis conversation" className="overflow-hidden rounded-xl border border-card-border bg-card shadow-md">
-      <header className="paper-grid border-b border-border p-5 md:p-6">
+      <header className="paper-grid border-b border-border p-4 md:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-accent">Ask about the themes</p>
-            <h2 className="font-display text-2xl font-semibold text-primary md:text-3xl">Analysis conversation</h2>
-            <p className="mt-1 max-w-xl text-sm text-muted-foreground">Discusses aggregated question themes, never homework answers or individual conversations. This chat lives only in this tab and disappears on reload.</p>
-            <p className="mt-1 max-w-xl text-xs text-muted-foreground">Online, your instructor prompts and the released aggregate snapshot are sent to AI; this app does not save the conversation.</p>
+            <h2 className="font-display text-xl font-semibold text-primary md:text-2xl">Analysis conversation</h2>
+            <p className="mt-1 max-w-xl text-xs text-muted-foreground">Aggregated question themes only, never homework answers or individual conversations. Separate from student chat. Kept while you switch tabs; cleared on reload. Online, your prompts and the released aggregate snapshot are sent to AI; this app does not save the conversation.</p>
           </div>
           <button type="button" data-testid="button-new-conversation" onClick={reset} disabled={pending || (msgs.length === 0 && !failed)}
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm transition hover:border-primary active:scale-95 disabled:opacity-40">
             <RotateCcw className="h-3.5 w-3.5" />New conversation
           </button>
         </div>
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
           <div>
             <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Data source</p>
             <ScopePicker label="Data source" testid="select-chat-source" value={scope} options={SCOPES} onChange={setScope} disabled={pending} />
@@ -120,7 +120,7 @@ export function InstructorChat() {
         </p>
       </header>
 
-      <div data-testid="list-chat-messages" aria-live="polite" className="max-h-[560px] min-h-[220px] space-y-4 overflow-y-auto p-5 md:p-6">
+      <div data-testid="list-chat-messages" aria-live="polite" className="max-h-[min(52dvh,460px)] min-h-[180px] space-y-4 overflow-y-auto p-4 md:p-5">
         {msgs.length === 0 && !pending && !failed && (
           <div data-testid="empty-chat" className="grid place-items-center py-6 text-center">
             <MessagesSquare className="h-8 w-8 text-muted-foreground/60" />
@@ -156,6 +156,10 @@ export function InstructorChat() {
                   {' | '}snapshot {fmt(m.reply.snapshot.generatedAt)}{' | '}threshold {m.reply.snapshot.threshold}{' | '}{m.reply.snapshot.themes.filter((t) => t.count >= m.reply!.snapshot.threshold).length} visible themes
                 </p>
                 {m.reply.snapshot.scope === 'demo' && <p className="mt-1">Undated demo sample: not actual weekly student data. Counts may overlap across themes.</p>}
+                <div className="mt-3">
+                  <InstructorPdfButton document={instructorReplyPdf(m.reply, msgs[i - 1]?.role === 'user' ? msgs[i - 1].content : '')}
+                    testId={`button-download-instructor-pdf-${i}`} />
+                </div>
               </footer>
             )}
           </motion.article>

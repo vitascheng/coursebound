@@ -278,6 +278,7 @@
   padding: 0.25rem 0;
 }
 .math-prose .katex { font-size: 1.05em; }
+.math-prose table { display: block; max-width: 100%; overflow-x: auto; }
 .math-prose h2 { font-family: var(--app-font-serif); margin-top: 0; }
 .math-prose h3 { margin-top: 1.5em; margin-bottom: 0.4em; }
 .math-prose p { line-height: 1.75; }

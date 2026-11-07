@@ -1,0 +1,194 @@
+{
+  "l7-s4-c1": {
+    "problem": "Composition is not commutative. Give two functions $f,g:\\mathbb{R}\\to\\mathbb{R}$ such that $f\\circ g\\neq g\\circ f$. Aim for the simplest possible pair, and remember that to show two functions differ you need one specific input $x$ with $f(g(x))\\ne g(f(x))$.",
+    "solution": "**Example.** Let $f,g:\\mathbb{R}\\to\\mathbb{R}$ be\n$$f(x)=x+1,\\qquad g(x)=2x.$$\nBoth are functions $\\mathbb{R}\\to\\mathbb{R}$, so both composites $f\\circ g$ and $g\\circ f$ are defined and have domain and codomain $\\mathbb{R}$.\n\n**Compute the two composites.** By the definition $(f\\circ g)(x)=f(g(x))$:\n$$(f\\circ g)(x)=f(2x)=2x+1,\\qquad (g\\circ f)(x)=g(x+1)=2(x+1)=2x+2.$$\n\n**Exhibit one input where they differ.** Two functions with the same domain and codomain are equal exactly when they agree at every input, so to show $f\\circ g\\ne g\\circ f$ it suffices to find a single $x$ with $f(g(x))\\ne g(f(x))$. Take $x=0$:\n$$f(g(0))=f(0)=1,\\qquad g(f(0))=g(1)=2.$$\nSince $1\\ne 2$, we have $(f\\circ g)(0)\\ne(g\\circ f)(0)$, hence $f\\circ g\\neq g\\circ f$. (In fact $2x+1\\ne 2x+2$ for every real $x$, so the two composites disagree everywhere, but one input is all that is required.)",
+    "checks": [
+      "Arithmetic verified: f(g(0))=f(0)=0+1=1; g(f(0))=g(1)=2·1=2; 1≠2.",
+      "Formulas verified: f(g(x))=2x+1 and g(f(x))=2x+2 differ by 1 for all x, consistent with the single witness.",
+      "Both f and g are genuinely functions R→R, so both composites are defined on all of R as required.",
+      "Alternative example checked: (1+1)^2=4 vs 1^2+1=2."
+    ],
+    "contextSourceIds": [
+      "s7-p3",
+      "s7-p4",
+      "s7-p5",
+      "s7-p6",
+      "s7-p7",
+      "s7-p8",
+      "s7-p9",
+      "s7-p10",
+      "s7-p11",
+      "s7-p13"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  "l8-s4-c1": {
+    "problem": "Define $L : \\mathbb{R}^2 \\to \\mathbb{R}^2$ by\n$$L(x, y) = (2x + y,\\ x - y),$$\nequivalently multiplication by the matrix $\\begin{pmatrix} 2 & 1 \\\\ 1 & -1 \\end{pmatrix}$. Let\n$$S = \\{(x,y) \\in \\mathbb{R}^2 \\mid 0 \\le x \\le 1,\\ 0 \\le y \\le 1\\}.$$\nDescribe the image $L[S] = \\{L(p) \\mid p \\in S\\}$. (Hint for discussion: where do the four corners of $S$ go, and what does linearity say about the edges?)",
+    "solution": "**Corners.** Compute $L$ at the four corners of $S$:\n$$L(0,0)=(0,0),\\quad L(1,0)=(2,1),\\quad L(0,1)=(1,-1),\\quad L(1,1)=(3,0).$$\n\n**Edges (linearity).** For $p,q\\in\\mathbb{R}^2$ and $t\\in[0,1]$, $L(tp+(1-t)q)=tL(p)+(1-t)L(q)$, since $L$ is matrix multiplication. So the segment from $p$ to $q$ is sent onto the segment from $L(p)$ to $L(q)$. The four edges of $S$ therefore go to the four segments joining $(0,0)\\to(2,1)\\to(3,0)\\to(1,-1)\\to(0,0)$, and we expect $L[S]$ to be the (filled) parallelogram with these vertices. Now we prove this from the definition of image.\n\n**Solving for the preimage (scratch work).** Write $(u,v)=L(x,y)$, so $u=2x+y$ and $v=x-y$. Adding: $u+v=3x$, so $x=\\frac{u+v}{3}$. Also $u-2v=(2x+y)-(2x-2y)=3y$, so $y=\\frac{u-2v}{3}$.\n\n**Claim.** \n$$L[S]=\\{(u,v)\\in\\mathbb{R}^2 \\mid 0\\le u+v\\le 3 \\text{ and } 0\\le u-2v\\le 3\\}.$$\n\n*($\\subseteq$)* Let $(u,v)\\in L[S]$. By definition there is $(x,y)\\in S$ with $(u,v)=L(x,y)=(2x+y,\\,x-y)$. Then $u+v=3x$ and $u-2v=3y$. Since $0\\le x\\le 1$ and $0\\le y\\le 1$, we get $0\\le u+v\\le 3$ and $0\\le u-2v\\le 3$.\n\n*($\\supseteq$)* Let $(u,v)$ satisfy $0\\le u+v\\le 3$ and $0\\le u-2v\\le 3$. Define $x=\\frac{u+v}{3}$ and $y=\\frac{u-2v}{3}$ (well-defined: only addition and division by $3\\neq 0$). Dividing the inequalities by $3$ gives $0\\le x\\le 1$ and $0\\le y\\le 1$, so $(x,y)\\in S$. Moreover\n$$L(x,y)=\\Big(\\tfrac{2(u+v)+(u-2v)}{3},\\ \\tfrac{(u+v)-(u-2v)}{3}\\Big)=\\Big(\\tfrac{3u}{3},\\tfrac{3v}{3}\\Big)=(u,v),$$\nso $(u,v)=L(x,y)\\in L[S]$.\n\nBoth inclusions hold, proving the claim.\n\n**Geometric description.** The four boundary lines are $u+v=0$ (through $(0,0)$ and $(1,-1)$), $u+v=3$ (through $(2,1)$ and $(3,0)$), $u-2v=0$ (through $(0,0)$ and $(2,1)$), and $u-2v=3$ (through $(1,-1)$ and $(3,0)$). So $L[S]$ is exactly the closed parallelogram with vertices $(0,0),(2,1),(3,0),(1,-1)$, including its interior and edges.",
+    "checks": [
+      "Corner images: (0,0)→(0,0), (1,0)→(2,1), (0,1)→(1,−1), (1,1)→(3,0); each satisfies 0≤u+v≤3 and 0≤u−2v≤3.",
+      "Inverse formulas verified both ways: L(M(u,v))=(u,v) and M(L(x,y))=(x,y).",
+      "Both inclusions of the image equality proved directly from the definition of L[S], without invoking linear-algebra theorems."
+    ],
+    "contextSourceIds": [
+      "s8-p2",
+      "s8-p3",
+      "s8-p4",
+      "s8-p5",
+      "s8-p8",
+      "s8-p9",
+      "s8-p11",
+      "s8-p13",
+      "s8-p14",
+      "s8-p15",
+      "s8-p16",
+      "s8-p18",
+      "s8-p19",
+      "s8-p20",
+      "s8-p21",
+      "s8-p22",
+      "s8-p23"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  "l10-s2-c3": {
+    "problem": "**Challenge 1.** Find a *different* bijection $P_{\\text{odd}} \\to P_{\\text{even}}$ that also proves $|P_{\\text{odd}}| = |P_{\\text{even}}|$. (Hint: there is a simple involution on $P$ that toggles area parity.)\n\n**Challenge 2 (harder).** Let $p$ be prime and $a + b = p$. Prove that among the $\\uparrow/\\rightarrow$ paths across an $a \\times b$ grid, the number whose area is congruent to $i \\pmod p$ is the same for every $i \\in \\{0, 1, \\ldots, p-1\\}$.\n\n**Challenge 3.** Let $A_n$ be the diagrams with $n$ squares, non-increasing row lengths, and symmetry across the diagonal; let $B_n$ be the diagrams with $n$ squares, strictly decreasing row lengths, all odd. Find a bijection showing $|A_n| = |B_n|$.",
+    "solution": "## Challenge 1: the swap involution\n\nFor $p\\in P$ let $c(p)$ be the string obtained by replacing every $\\rightarrow$ by $\\uparrow$ and every $\\uparrow$ by $\\rightarrow$. Since $p$ has seven of each, so does $c(p)$, so $c:P\\to P$. Swapping twice restores $p$, so $c\\circ c=\\mathrm{id}_P$: $c$ is an **involution**, hence a bijection with $c^{-1}=c$.\n\n**Effect on area.** Geometrically $c(p)$ is the reflection of $p$ across the line $y=x$. A unit square of the $7\\times7$ board lies *below* $p$ iff its mirror image lies *above* $c(p)$, so the squares under $c(p)$ are the mirror images of the squares above $p$. The board has $49$ squares, hence\n$$\\mathrm{Area}(c(p)) = 49-\\mathrm{Area}(p).$$\nSince $49$ is odd, $\\mathrm{Area}(p)$ and $\\mathrm{Area}(c(p))$ have opposite parity.\n\n**The bijection.** Define $g:P_{\\text{odd}}\\to P_{\\text{even}}$ by $g(p)=c(p)$. It is well defined by the parity toggle; its inverse is $h:P_{\\text{even}}\\to P_{\\text{odd}}$, $h(q)=c(q)$ (also well defined), and $h(g(p))=c(c(p))=p$, $g(h(q))=q$. Hence $|P_{\\text{odd}}|=|P_{\\text{even}}|$.\n\nThis differs from $r$: for $p={\\to}^7{\\uparrow}^7$ we get $r(p)={\\uparrow}{\\to}^7{\\uparrow}^6$ but $c(p)={\\uparrow}^7{\\to}^7$.\n\n## Challenge 2: residues mod a prime\n\n**Interpretation.** An $a\\times b$ path has $a$ steps $\\rightarrow$ and $b$ steps $\\uparrow$ (width $a$, height $b$), and we take $a,b\\ge 1$ integers with $a+b=p$. (If $a=0$ or $b=0$ there is exactly one path, which cannot be shared equally among $p\\ge2$ residue classes, so positive side lengths are necessary.) Let $Q$ be the set of such paths and $Q_i=\\{q\\in Q\\mid \\mathrm{Area}(q)\\equiv i\\pmod p\\}$; the $Q_i$ partition $Q$.\n\n**Rotation.** Let $r:Q\\to Q$ move the final step to the front; it is a bijection (inverse: move the first step to the end).\n- Final step $\\rightarrow$: it runs along the top edge at height $b$; moved to the front it runs at height $0$, so $\\mathrm{Area}(r(q))=\\mathrm{Area}(q)-b$.\n- Final step $\\uparrow$: moved to the front it is a vertical step at $x=0$ instead of $x=a$, so each of the $a$ columns gains one square: $\\mathrm{Area}(r(q))=\\mathrm{Area}(q)+a$.\n\nSince $-b\\equiv a\\pmod p$, in **both** cases $\\mathrm{Area}(r(q))\\equiv\\mathrm{Area}(q)+a\\pmod p$.\n\n**Equal classes.** For each $i$, $r$ restricts to a well-defined map $Q_i\\to Q_{i+a}$ (indices mod $p$), and $r^{-1}$ (which shifts the residue by $-a$) restricts to $Q_{i+a}\\to Q_i$; the two restrictions compose to identities, so $|Q_i|=|Q_{i+a}|$ for every $i$. Iterating, $|Q_i|=|Q_{i+ka}|$ for all $k\\in\\mathbb N$. Because $1\\le a\\le p-1$ and $p$ is prime, $\\gcd(a,p)=1$, so $a$ has an inverse mod $p$ and for any $j$ the choice $k\\equiv (j-i)a^{-1}$ gives $i+ka\\equiv j$. Thus $|Q_i|=|Q_j|$ for all $i,j$, each equal to $\\binom{p}{a}/p$.\n\n## Challenge 3: symmetric diagrams $\\leftrightarrow$ distinct odd parts\n\n**Empty diagram.** If $n=0$, each set contains just the empty diagram, and the bijection sends it to itself. For the construction below, assume $n>0$.\n\n**Setup.** A diagram $\\lambda\\in A_n$ has rows $\\lambda_1\\ge\\lambda_2\\ge\\cdots$, squares $(i,j)$ with $1\\le j\\le\\lambda_i$, $\\sum\\lambda_i=n$, and symmetry: $(i,j)\\in\\lambda\\iff(j,i)\\in\\lambda$. Let $d=\\max\\{i:\\lambda_i\\ge i\\}$, so the diagonal squares are exactly $(1,1),\\dots,(d,d)$. For $i\\le d$ define the **diagonal hook**\n$$H_i=\\{(i,j):i\\le j\\le\\lambda_i\\}\\cup\\{(j,i):i<j\\le\\lambda_i\\},$$\nusing symmetry (column $i$ has length $\\lambda_i$). Its size is $h_i=2(\\lambda_i-i)+1$, odd and positive.\n\n**Strictly decreasing.** $\\lambda_{i+1}\\le\\lambda_i$ gives $\\lambda_{i+1}-(i+1)<\\lambda_i-i$, so $h_1>h_2>\\cdots>h_d$.\n\n**Hooks partition $\\lambda$.** A square $(i,j)$ with $i\\le j$ lies in $H_i$ (indeed $\\lambda_i\\ge j\\ge i$ forces $i\\le d$); if $i>j$ it lies in $H_j$ (its mirror $(j,i)$ is in row $j$). Squares of different hooks are different (a square's hook index is $\\min(i,j)$). Hence $h_1+\\cdots+h_d=n$.\n\nDefine $F:A_n\\to B_n$, $F(\\lambda)=$ the diagram with row lengths $h_1>h_2>\\cdots>h_d$ (all odd, sum $n$). Well defined by the above.\n\n**Inverse.** Given $\\mu\\in B_n$ with rows $h_1>\\cdots>h_d$ odd, set $r_i=(h_i-1)/2\\in\\mathbb N$; then $r_1>r_2>\\cdots>r_d\\ge0$. Define $G(\\mu)$ as the set of squares\n$$\\bigcup_{i=1}^d\\Big(\\{(i,j):i\\le j\\le i+r_i\\}\\cup\\{(j,i):i<j\\le i+r_i\\}\\Big),$$\ni.e. the hook with corner $(i,i)$, arm and leg of length $r_i$. These hooks are disjoint (the hook index of $(i,j)$ is $\\min(i,j)$), so the total is $\\sum(2r_i+1)=n$, and the set is symmetric by construction. We check it is a diagram:\n- *Rows are left-justified and lengths non-increasing.* Since $r_{j+1}\\le r_j-1$, the numbers $j+r_j$ are non-increasing in $j$. For $i\\le d$, row $i$ contains $(i,j)$ for $j<i$ because $j+r_j\\ge i+r_i\\ge i$, and $(i,j)$ for $i\\le j\\le i+r_i$; so row $i$ is $\\{1,\\dots,i+r_i\\}$ with $\\lambda_i=i+r_i$, and $\\lambda_i-\\lambda_{i+1}=r_i-r_{i+1}-1\\ge0$. For $i>d$, row $i$ is $\\{j\\le d: j+r_j\\ge i\\}$, an initial segment $\\{1,\\dots,k\\}$ (monotonicity of $j+r_j$), of length $\\le d\\le\\lambda_d$ and non-increasing in $i$.\nSo $G(\\mu)\\in A_n$.\n\n**Mutual inverses.** In $G(\\mu)$ the diagonal squares are $(1,1),\\dots,(d,d)$ (row $d+1$ has length $\\le d$), and the hook at $(i,i)$ has $\\lambda_i-i=r_i$, so its size is $2r_i+1=h_i$; hence $F(G(\\mu))=\\mu$. Conversely, $\\lambda\\in A_n$ is the disjoint union of its hooks $H_i$, each of which is the hook with corner $(i,i)$ and arm length $\\lambda_i-i=(h_i-1)/2$; rebuilding from $F(\\lambda)$ reproduces exactly these hooks, so $G(F(\\lambda))=\\lambda$. Thus $F$ is a bijection and $|A_n|=|B_n|$.\n\n*Example ($n=4$):* the $2\\times2$ square has hooks of sizes $3,1\\mapsto$ rows $(3,1)$; the single row $(4)$ is not symmetric, matching $B_4=\\{(3,1)\\}$ ... indeed $|A_4|=|B_4|=1$.",
+    "checks": [
+      "Challenge 2 interpreted with positive integer side lengths a,b≥1, a+b=p; the degenerate case a=0 or b=0 (one path, p≥2 classes) is explicitly excluded as the claim fails there.",
+      "Area change under rotation: −b for a final → step, +a for a final ↑ step; both ≡ +a mod p since a+b=p.",
+      "Challenge 1 uses Area(c(p)) = 49 − Area(p) via reflection in y=x; 49 odd gives the parity toggle, and c is shown to differ from r on an explicit path.",
+      "Challenge 3: hook lengths 2(λ_i−i)+1 are odd and strictly decreasing; inverse construction verified to give a left-justified, non-increasing, symmetric diagram, and both compositions checked to be identities."
+    ],
+    "contextSourceIds": [
+      "s10-p4",
+      "s10-p5",
+      "s10-p6",
+      "s10-p7",
+      "s10-p8",
+      "s10-p10",
+      "s10-p11",
+      "s10-p12",
+      "s10-p13",
+      "s10-p14",
+      "s10-p16",
+      "s10-p17",
+      "s10-p19"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  "l25-s3-c1": {
+    "problem": "Find a subset $S\\subseteq\\{1,2,\\dots,2n\\}$ with $|S|=n$ such that for every pair of distinct $a,b\\in S$, $a\\nmid b$.",
+    "solution": "**Construction.** If $n=0$, take $S=\\emptyset$; the condition is vacuous. For $n\\ge1$, take\n$$S=\\{n+1,n+2,\\ldots,2n\\}.$$\nThis is a subset of $\\{1,\\ldots,2n\\}$. The map $f:[n]\\to S$, $f(i)=n+1+i$, is a bijection (recall $[n]=\\{0,\\ldots,n-1\\}$), so $|S|=n$.\n\n**Verify divisibility.** Let $a,b\\in S$ be distinct.\n- If $a>b$, then $a\\nmid b$: a positive multiple of $a$ is at least $a>b$.\n- If $a<b$, suppose $a\\mid b$. Then $b=ka$ for a positive integer $k$. Since $b>a$, we have $k\\ge2$, and therefore\n$$b\\ge2a\\ge2(n+1)>2n,$$\ncontrary to $b\\in S$.\n\nThus $a\\nmid b$ for every pair of distinct $a,b\\in S$. This constructs the required $n$-element subset. $\\blacksquare$",
+    "checks": [
+      "Proposed set S={n+1,...,2n}; verified |S|=n via explicit bijection from [n] (course convention [n]={0,...,n-1}).",
+      "Key inequality: distinct a<b in S implies b<2(n+1)≤2a, so a∤b; the reverse direction fails since a larger number cannot divide a smaller positive one.",
+      "Boundary cases n=0 (S=∅, vacuous) and n=1 (S={2}, vacuous) stated explicitly, consistent with 0∈N."
+    ],
+    "contextSourceIds": [
+      "s25-p3",
+      "s25-p4",
+      "s25-p5",
+      "s25-p6",
+      "s25-p7"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  "l25-s3-c2": {
+    "problem": "Let $S\\subseteq\\{1,2,\\dots,2n\\}$ with $|S|=n+1$. Show there exist distinct $a,b\\in S$ with $a\\mid b$.\n\n*Hint (from lecture):* partition $\\{1,\\dots,2n\\}$ into the chains\n$$\\{1,2,4,8,\\dots\\},\\ \\{3,6,12,\\dots\\},\\ \\{5,10,20,\\dots\\},\\ \\{7,14,28,\\dots\\},\\ \\dots$$\nindexed by odd numbers, and count how many chains there are.",
+    "solution": "**Setup.** Every positive integer $k$ can be written uniquely as $k=2^e\\cdot q$ with $e\\in\\mathbb{N}$ and $q$ odd (divide out factors of $2$ until an odd number remains; uniqueness follows since the odd part is what is left after removing the exact power of $2$ dividing $k$). Call $q$ the **odd part** of $k$.\n\n**The holes.** For each odd $q\\in\\{1,3,5,\\dots,2n-1\\}$ let\n$$C_q=\\{\\,k\\in\\{1,\\dots,2n\\}: \\text{odd part of }k\\text{ is }q\\,\\}=\\{q,\\,2q,\\,4q,\\,8q,\\dots\\}\\cap\\{1,\\dots,2n\\}.$$\nThese are exactly the chains in the hint. Every $k\\in\\{1,\\dots,2n\\}$ lies in exactly one chain $C_q$ (its odd part $q$ satisfies $q\\le k\\le 2n$, and $q$ is odd, so $q\\le 2n-1$), so the chains partition $\\{1,\\dots,2n\\}$. The odd numbers in $\\{1,\\dots,2n\\}$ are $1,3,\\dots,2n-1$, i.e. $2i+1$ for $i\\in[n]=\\{0,\\dots,n-1\\}$, so there are exactly $n$ chains.\n\n**Pigeonhole.** Define $g:S\\to\\{1,3,\\dots,2n-1\\}$ by $g(k)=$ odd part of $k$. Since $|S|=n+1>n$, the Pigeonhole Principle (contrapositive form from lecture: $n+1$ pigeons, $n$ holes) says $g$ is not injective. Hence there are distinct $a,b\\in S$ with the same odd part $q$:\n$$a=2^{e_1}q,\\qquad b=2^{e_2}q .$$\nBecause $a\\ne b$ we have $e_1\\ne e_2$; relabel so that $e_1<e_2$. Then\n$$b=2^{e_2}q=2^{e_2-e_1}\\cdot 2^{e_1}q=2^{e_2-e_1}\\,a,$$\nwith $2^{e_2-e_1}$ a positive integer, so $a\\mid b$.\n\n**Conclusion.** Any $S\\subseteq\\{1,\\dots,2n\\}$ with $n+1$ elements contains distinct $a,b$ with $a\\mid b$. $\\blacksquare$\n\n**Remarks.** The bound is sharp: $S=\\{n+1,n+2,\\dots,2n\\}$ has $n$ elements and no divisor pair, since if $a<b\\le 2n$ with $a\\ge n+1$ then $b<2a$, so $b$ cannot be a multiple of $a$ (this is the companion practice card). Boundary case $n=0$: the statement requires $|S|=1$ inside the empty set, which is impossible, so it holds vacuously; for $n=1$, $S=\\{1,2\\}$ and $1\\mid 2$.",
+    "checks": [
+      "Partition: each $k\\le 2n$ has a unique odd part $q\\le k\\le 2n$, hence $q\\le 2n-1$; chains are disjoint and cover.",
+      "Count: odd numbers in $\\{1,\\dots,2n\\}$ are $2i+1$, $i\\in[n]$, giving exactly $n$ chains.",
+      "Pigeonhole used in the lecture's contrapositive form: $n+1>n$ so the odd-part map on $S$ is not injective.",
+      "Divisibility: same odd part and $e_1<e_2$ gives $b=2^{e_2-e_1}a$ with $a\\ne b$.",
+      "Sharpness example $\\{n+1,\\dots,2n\\}$ verified: $b<2a$ prevents $a\\mid b$."
+    ],
+    "contextSourceIds": [
+      "s25-p3",
+      "s25-p4",
+      "s25-p5",
+      "s25-p6",
+      "s25-p7"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  "l26-s3-c3": {
+    "problem": "Determine the number of 7-character license plates whose first four characters are capital letters and whose last three characters are digits. Which version of the multiplication principle applies?",
+    "solution": "**Setting up.** Let $L=\\{A,B,\\dots,Z\\}$ be the set of capital letters, so $|L|=26$, and let $D=\\{0,1,\\dots,9\\}$ be the set of digits, so $|D|=10$. A license plate is a string of 7 characters whose first four characters lie in $L$ and whose last three lie in $D$. Repetition is allowed: nothing in the problem forbids a letter or digit from appearing more than once (e.g. `AAAA000` is a valid plate), so each position is chosen from its full set regardless of the other positions.\n\n**Identifying the set with a Cartesian product.** The set $P$ of license plates is in bijection with\n$$L\\times L\\times L\\times L\\times D\\times D\\times D$$\nvia the map sending the plate $c_1c_2c_3c_4c_5c_6c_7$ to the 7-tuple $(c_1,c_2,c_3,c_4,c_5,c_6,c_7)$. This is injective because two plates with the same tuple agree in every position, hence are the same string; it is surjective because any tuple $(\\ell_1,\\ell_2,\\ell_3,\\ell_4,d_1,d_2,d_3)$ with $\\ell_i\\in L$, $d_j\\in D$ is the tuple of the plate $\\ell_1\\ell_2\\ell_3\\ell_4d_1d_2d_3$. By Theorem 6.1.14(c), $|P|$ equals the size of the product.\n\n**Counting.** By Proposition 6.1.23 and its inductive extension,\n$$|P| = |L|^4\\cdot|D|^3 = 26^4\\cdot 10^3 = 456{,}976\\cdot 1000 = 456{,}976{,}000.$$\n(Check: $26^2=676$, $676^2=456{,}976$.)\n\n**Which version applies.** Each coordinate is chosen from its own fixed set ($L$ for positions 1–4, $D$ for positions 5–7), independently of the other coordinates, so this is exactly the **independent version** of the Multiplication Principle: $|S_1\\times\\cdots\\times S_7|=|S_1|\\cdots|S_7|$. (The dependent version would also give the same answer with $n_1=\\dots=n_4=26$, $n_5=n_6=n_7=10$, but it is not needed, since the *sets* of choices never depend on earlier choices.)\n\n**Answer:** $26^4\\cdot10^3 = 456{,}976{,}000$ license plates; the independent version of the multiplication principle applies.",
+    "checks": [
+      "Assumed the standard 26-letter alphabet and 10 digits, with repetition of characters allowed (no restriction stated).",
+      "Arithmetic verified: 26^2 = 676, 676^2 = 456,976, times 1000 gives 456,976,000."
+    ],
+    "contextSourceIds": [
+      "s26-p3",
+      "s26-p5",
+      "s26-p6",
+      "s26-p7",
+      "s26-p8",
+      "s26-p9"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  "l26-s4-c2": {
+    "problem": "1. Determine the number of permutations of $\\{1,2,3\\}$.\n2. Determine the number of 2-card hands, where order matters, drawn without replacement from a standard 52-card deck.\n\nUse the dependent version of the multiplication principle and explain why the number of choices at each step does not depend on earlier choices.",
+    "solution": "**1. Permutations of $\\{1,2,3\\}$.** A permutation is a bijection $f:[3]\\to\\{1,2,3\\}$, where $[3]=\\{0,1,2\\}$. Its ordered list is $(f(0),f(1),f(2))$.\n\n- There are $3$ choices for $f(0)$.\n- Once $f(0)$ is chosen, there are $2$ choices for $f(1)$, since the entries must be distinct.\n- Once those two entries are chosen, there is $1$ choice for $f(2)$.\n\nThe sets of remaining choices depend on the preceding choices, but their **sizes** are always $3,2,1$. The dependent multiplication principle gives\n$$3\\cdot2\\cdot1=3!=\\boxed{6}.$$\nIndeed, the six ordered lists are $(1,2,3),(1,3,2),(2,1,3),(2,3,1),(3,1,2),(3,2,1)$.\n\n**2. Ordered two-card hands.** Let $D$ be a standard deck of $52$ distinct cards, with no jokers. An ordered hand drawn without replacement is an injection $g:[2]\\to D$, with entries $(g(0),g(1))$.\n\nThere are $52$ choices for the first card. Whichever card it is, exactly $51$ cards remain available for the second. The allowed second-card set changes, but its size is always $51$. Again, the dependent multiplication principle gives\n$$52\\cdot51=\\boxed{2652}.$$\n\nWe do **not** divide by $2!$: the question says order matters, so $(A,B)$ and $(B,A)$ are different hands.",
+    "checks": [
+      "Arithmetic verified: 3·2·1 = 6 and 52·51 = 2652.",
+      "Interpreted 'standard 52-card deck' as 52 distinct cards with no jokers; 'order matters' means ordered lists, matching the lecture's definition of arrangement."
+    ],
+    "contextSourceIds": [
+      "s26-p3",
+      "s26-p5",
+      "s26-p6",
+      "s26-p7",
+      "s26-p8",
+      "s26-p9"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  "l27-s1-c2": {
+    "problem": "(a) How many permutations of $\\{1,2,3\\}$ are there?\n\n(b) How many 2-card hands, where order matters, can be drawn without replacement from a standard 52-card deck?\n\nUse the arrangement formula $n(n-1)\\cdots(n-(k-1))$ and identify $n$ and $k$ in each case.",
+    "solution": "**(a) Permutations of $\\{1,2,3\\}$.**\n\nBy definition, a permutation of $X=\\{1,2,3\\}$ is a bijection $[3]\\to X$, i.e. an arrangement of all $n=3$ elements, so $k=n=3$. Building the list position by position (without repetition): position 1 has $3$ options, position 2 has $3-1=2$ remaining options, position 3 has $3-2=1$ remaining option. By the multiplication principle the number of permutations is\n$$n(n-1)\\cdots(n-(k-1)) = 3\\cdot 2\\cdot 1 = 3! = 6.$$\nCheck by listing: $123,\\ 132,\\ 213,\\ 231,\\ 312,\\ 321$ — six lists, no repeated entries, all three elements used, and every bijection $[3]\\to X$ appears exactly once.\n\n**(b) Ordered 2-card hands without replacement.**\n\nHere $X$ is the deck, $n=|X|=52$, and an ordered 2-card hand drawn without replacement is an ordered list of length $2$ with no repeated card, i.e. an arrangement of $k=2$ elements from $X$ (an injection $[2]\\to X$). Position 1 (first card) has $52$ options; position 2 (second card) has $52-1=51$ remaining options regardless of the first choice. By the multiplication principle,\n$$n(n-1)\\cdots(n-(k-1)) = 52\\cdot 51 = 2652.$$\nSince $n\\ge k$ this equals $\\dfrac{52!}{50!}=2652$ as well.\n\nRemark (order matters): each unordered pair of cards is counted twice here ($2!=2$ orderings), so the number of *unordered* 2-card hands would be $2652/2!=\\binom{52}{2}=1326$. Because the question says order matters, the answer is $\\boxed{2652}$; for (a) the answer is $\\boxed{6}$.",
+    "checks": [
+      "(a) $3\\cdot2\\cdot1=6$ matches the explicit list of all 6 orderings of $\\{1,2,3\\}$.",
+      "(b) $52\\cdot51=2652$; consistency check: $2652/2=1326=\\binom{52}{2}$, agreeing with the lecture's bijection arrangements $\\leftrightarrow$ (subset, permutation).",
+      "No instructor solution exists for this card; answers derived from the arrangement formula on slides s27-p3/p4."
+    ],
+    "contextSourceIds": [
+      "s27-p2",
+      "s27-p3",
+      "s27-p4",
+      "s27-p5",
+      "s27-p6",
+      "s27-p7",
+      "s27-p8"
+    ],
+    "model": "claude-fable-5-1"
+  },
+  "l28-s4-c2": {
+    "problem": "Prove that for all $n\\in\\mathbb{N}$,\n$$2^n=\\sum_{k=0}^{n}\\binom{n}{k}.$$\nHint: apply the Binomial Theorem with $a=b=1$. Can you also explain the identity by counting subsets of an $n$-element set?",
+    "solution": "**Proof 1 (Binomial Theorem).** The Binomial Theorem says that for every $n\\in\\mathbb{N}$ and all $a,b$,\n$$(a+b)^n=\\sum_{k=0}^{n}\\binom{n}{k}a^kb^{n-k}.$$\nTake $a=b=1$. The left side is $(1+1)^n=2^n$. On the right side, $a^kb^{n-k}=1^k\\cdot 1^{n-k}=1$ for every $k$ (including $k=0$ and $k=n$, since $1^0=1$), so each term is just $\\binom{n}{k}$. Hence\n$$2^n=\\sum_{k=0}^{n}\\binom{n}{k}\\cdot 1=\\sum_{k=0}^{n}\\binom{n}{k}.\\qquad\\blacksquare$$\n\n**Proof 2 (counting subsets).** Let $S=[n]=\\{0,\\dots,n-1\\}$ and count the subsets of $S$ in two ways.\n\n*First way.* A subset $T\\subseteq S$ is determined by deciding, for each element $i\\in S$, whether $i\\in T$ or $i\\notin T$. Encode this as a string of length $n$ over $\\{0,1\\}$ whose character with index $i$ is $1$ exactly when $i\\in T$. This map is a bijection: its inverse sends a string to the set of positions holding a $1$, and the two compositions return the original subset/string. By the multiplication principle there are $2^n$ such strings (two choices per position, repetition allowed), so $S$ has $2^n$ subsets.\n\n*Second way.* Sort the subsets by size. For each $k$ with $0\\le k\\le n$, the number of $k$-element subsets of $S$ is $\\binom{n}{k}$ by definition (this covers the edge cases $k=0$, the empty set, and $k=n$, the whole set, each counted once since $\\binom n0=\\binom nn=1$). Every subset has exactly one size in $\\{0,1,\\dots,n\\}$, so the size classes are disjoint and cover all subsets. Adding,\n$$\\#\\text{subsets of }S=\\sum_{k=0}^{n}\\binom{n}{k}.$$\n\nBoth counts describe the same set, so $2^n=\\sum_{k=0}^{n}\\binom{n}{k}$. $\\blacksquare$\n\n**Check with Pascal's triangle.** Row sums: $n=0$: $1=2^0$; $n=3$: $1+3+3+1=8=2^3$; $n=6$: $1+6+15+20+15+6+1=64=2^6$.\n\n**Remark.** Proof 2 is the same idea as the lecture's explanation of the Binomial Theorem: the $2^n$ uncollected terms of $(a+b)^n$ are strings, and grouping them by the number of $a$'s gives the $\\binom nk$'s.",
+    "checks": [
+      "Binomial Theorem used exactly as stated in the lecture with $a=b=1$; $1^0=1$ handles $k=0,n$.",
+      "Bijection subsets ↔ binary strings verified in both directions; $2^n$ via multiplication principle (choices with repetition).",
+      "Size classes $k=0,\\dots,n$ are disjoint and exhaustive, including $n=0$ (one subset, $\\binom00=1=2^0$).",
+      "Numeric row sums $1,8,64$ match $2^0,2^3,2^6$."
+    ],
+    "contextSourceIds": [
+      "s28-p2",
+      "s28-p3",
+      "s28-p4",
+      "s28-p8",
+      "s28-p9",
+      "s28-p10",
+      "s28-p11",
+      "s28-p12",
+      "s28-p13",
+      "s28-p14",
+      "s28-p15",
+      "s28-p16"
+    ],
+    "model": "claude-fable-5-1"
+  }
+}

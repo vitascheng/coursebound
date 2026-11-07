@@ -109,6 +109,14 @@ export interface QuestionInput {
      * @maxLength 3000
      */
   message: string;
+  /**
+     * Optional Additional Problem Set exercise ID; the server loads its trusted context.
+     * @minLength 1
+     * @maxLength 80
+     */
+  problemId?: string;
+  /** Whether the student has explicitly opened the reference solution. */
+  solutionRevealed?: boolean;
   /** @maxItems 20 */
   history: Turn[];
 }

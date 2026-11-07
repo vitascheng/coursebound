@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import katex from '../../artifacts/coursebound/node_modules/katex/dist/katex.mjs';
-import { lectureLocationForSource, lectureExams } from '../../lib/course-content/src/lecture-study.ts';
+import { lectureLocationForSource, lectureExams, lectureGuides, lecturePracticeAnswers } from '../../lib/course-content/src/lecture-study.ts';
 
 const json = (file) => JSON.parse(readFileSync(new URL(`../../lib/course-content/src/${file}`, import.meta.url), 'utf8'));
-const guides = json('lecture-study.json');
+const guides = lectureGuides;
 const slides = json('slides.json');
 const expected = [...new Set(slides.map(s => Number(s.id.match(/^s(\d+)-/)[1])))].sort((a, b) => a - b);
 const cards = guides.flatMap(l => l.sections.flatMap(s => s.cards));
@@ -65,11 +65,93 @@ test('worked answers are paired with a problem and source-provided solution evid
     if (card.kind === 'example') {
       assert.ok(card.solution?.trim() && card.solutionSourceIds.length > 0, `Unsourced answer on ${card.id}`);
       assert.ok(!card.body.includes(card.solution.trim()), `Answer leaked into question on ${card.id}`);
+    } else if (card.kind === 'practice') {
+      assert.equal(card.solutionKind, 'ai', card.id);
+      assert.ok(card.solution?.trim(), `Missing practice answer: ${card.id}`);
+      assert.equal(card.solutionSourceIds.length, 0, `AI answer mislabelled as provided: ${card.id}`);
+      assert.ok(card.solutionContextSourceIds.length > 0, card.id);
+      assert.ok(!card.body.includes(card.solution.trim()), `Answer leaked into question: ${card.id}`);
     } else {
       assert.equal(card.solution, null);
       assert.equal(card.solutionSourceIds.length, 0);
     }
   }
+});
+
+test('AI practice answers match the exact questions and use teaching context, not excluded assignments', () => {
+  const practice = guides.flatMap(l => l.sections.flatMap(s => s.cards.filter(c => c.kind === 'practice')));
+  assert.equal(practice.length, 9);
+  assert.deepEqual(Object.keys(lecturePracticeAnswers).sort(), practice.map(c => c.id).sort());
+  for (const lecture of guides) {
+    const excluded = new Set(lecture.excluded.flatMap(e => e.sourceIds));
+    for (const card of lecture.sections.flatMap(s => s.cards).filter(c => c.kind === 'practice')) {
+      const answer = lecturePracticeAnswers[card.id];
+      assert.equal(answer.problem, card.body, card.id);
+      assert.equal(answer.model, 'claude-fable-5-1');
+      assert.ok(answer.contextSourceIds.every(id => lecture.sourceIds.includes(id) && !excluded.has(id)), card.id);
+    }
+  }
+  const raw = json('lecture-study.json');
+  for (const lecture of raw) for (const section of lecture.sections) for (const card of section.cards) {
+    if (card.kind === 'practice') assert.equal(card.solution, null, 'Raw source extraction must not pretend to contain the new answers');
+    if (card.kind === 'example') assert.equal(guides.find(l => l.id === lecture.id).sections.find(s => s.id === section.id).cards.find(c => c.id === card.id).solution, card.solution);
+  }
+});
+
+test('the lattice-path solution methods preserve paths and produce the asserted area classes', () => {
+  const paths = (a, b, word = [], out = []) => {
+    if (!a && !b) out.push(word);
+    else {
+      if (a) paths(a - 1, b, [...word, 'R'], out);
+      if (b) paths(a, b - 1, [...word, 'U'], out);
+    }
+    return out;
+  };
+  const area = word => {
+    let height = 0, total = 0;
+    for (const step of word) if (step === 'U') height++; else total += height;
+    return total;
+  };
+  for (const word of paths(7, 7)) {
+    const reflected = word.map(c => c === 'R' ? 'U' : 'R');
+    assert.equal(area(word) + area(reflected), 49);
+    assert.deepEqual(reflected.map(c => c === 'R' ? 'U' : 'R'), word);
+  }
+  for (const p of [2, 3, 5, 7, 11]) for (let a = 1; a < p; a++) {
+    const b = p - a;
+    const counts = Array(p).fill(0);
+    for (const word of paths(a, b)) {
+      const rotated = [word.at(-1), ...word.slice(0, -1)];
+      assert.equal(((area(rotated) - area(word)) % p + p) % p, a);
+      counts[area(word) % p]++;
+    }
+    assert.ok(counts.every(n => n === counts[0]), `Unequal area classes: ${a} by ${b}`);
+  }
+});
+
+test('function-image and elementary counting constructions check independently', () => {
+  for (const x of [0, 0.25, 0.5, 1]) for (const y of [0, 0.25, 0.5, 1]) {
+    const u = 2 * x + y, v = x - y;
+    assert.equal((u + v) / 3, x);
+    assert.equal((u - 2 * v) / 3, y);
+  }
+  for (let n = 1; n <= 8; n++) {
+    const upper = Array.from({ length: n }, (_, i) => n + i + 1);
+    assert.ok(upper.every(a => upper.every(b => a === b || b % a !== 0)));
+    const oddParts = new Set();
+    for (let m = 1; m <= 2 * n; m++) {
+      let odd = m;
+      while (odd % 2 === 0) odd /= 2;
+      oddParts.add(odd);
+    }
+    assert.equal(oddParts.size, n);
+  }
+  assert.equal(26 ** 4 * 10 ** 3, 456976000);
+  assert.equal(3 * 2 * 1, 6);
+  assert.equal(52 * 51, 2652);
+  assert.match(lecturePracticeAnswers['l26-s4-c2'].solution, /f\(0\),f\(1\),f\(2\)/);
+  assert.doesNotMatch(lecturePracticeAnswers['l28-s4-c2'].solution, /S=\[n\]=\\\{1,\\dots,n\\\}/);
+  assert.match(lecturePracticeAnswers['l10-s2-c3'].solution, /Empty diagram/);
 });
 
 test('explicit homework solution appendices are not repackaged as study answers', () => {

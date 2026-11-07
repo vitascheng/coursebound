@@ -199,7 +199,7 @@ return customFetch<Guidance>(getSendQuestionUrl(),
 
 export const getSendQuestionMutationKey = () => ['sendQuestion'] as const;
 
-export const getSendQuestionMutationOptions = <TError = ErrorType<unknown>,
+export const getSendQuestionMutationOptions = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendQuestion>>, TError,SendQuestionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof sendQuestion>>, TError,SendQuestionMutationVariables, TContext> => {
 
@@ -228,10 +228,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SendQuestionMutationResult = NonNullable<Awaited<ReturnType<typeof sendQuestion>>>
     export type SendQuestionMutationBody = BodyType<QuestionInput>
-    export type SendQuestionMutationError = ErrorType<unknown>
+    export type SendQuestionMutationError = ErrorType<void>
     export type SendQuestionMutationVariables = {data: BodyType<QuestionInput>}
 
-    export const useSendQuestion = <TError = ErrorType<unknown>,
+    export const useSendQuestion = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendQuestion>>, TError,SendQuestionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof sendQuestion>>,

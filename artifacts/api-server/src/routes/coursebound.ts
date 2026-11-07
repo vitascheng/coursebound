@@ -9,6 +9,8 @@ import {
 } from "@workspace/api-zod";
 import { course, themes, allowedTags, planFor } from "../lib/course";
 import { fallbackGuidance, liveGuidance } from "../lib/guidance";
+import { problemById } from "@workspace/course-content";
+import { liveProblemGuidance, unavailableProblemGuidance } from "../lib/problem-guidance";
 
 const router: IRouter = Router();
 const limits = new Map<string, { count: number; since: number }>();
@@ -23,6 +25,10 @@ router.post("/guidance", async (req, res): Promise<void> => {
   const input = SendQuestionBody.safeParse(req.body);
   if (!input.success || !input.data.message.trim()) {
     res.status(400).json({ error: "Please provide a question of 1–3,000 characters and up to 20 recent turns." });
+    return;
+  }
+  if (input.data.problemId !== undefined && !problemById(input.data.problemId)) {
+    res.status(404).json({ error: "This exercise is not in the Additional Problem Set." });
     return;
   }
   // Rate-limit an opaque browser identifier, never retain message content.
@@ -42,11 +48,13 @@ router.post("/guidance", async (req, res): Promise<void> => {
   else limit.count++;
   if (limits.size > 10000) for (const [k, v] of limits) if (now - v.since > 60000) limits.delete(k);
   try {
-    const result = await liveGuidance(input.data.message, input.data.history);
+    const result = input.data.problemId
+      ? await liveProblemGuidance(input.data.message, input.data.history, input.data.problemId, input.data.solutionRevealed === true)
+      : await liveGuidance(input.data.message, input.data.history);
     res.json(SendQuestionResponse.parse(result));
   } catch (e) {
     req.log.warn({ err: e instanceof Error ? e.message : String(e) }, "Live guidance unavailable; serving labeled reviewed fallback");
-    res.json(SendQuestionResponse.parse(fallbackGuidance(input.data.message, input.data.history)));
+    res.json(SendQuestionResponse.parse(input.data.problemId ? unavailableProblemGuidance() : fallbackGuidance(input.data.message, input.data.history)));
   }
 });
 router.put("/contribution", async (req, res): Promise<void> => {

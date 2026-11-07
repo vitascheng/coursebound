@@ -1,5 +1,5 @@
 import type { InstructorPeriod, InstructorReply, InstructorScope } from '@workspace/api-client-react';
-import { offlineInsights } from './offline-data';
+import { offlineInsights, offlinePlan, planToMarkdown } from './offline-data';
 
 /** No network or student transcript access. Explicitly simulated offline analysis. */
 export function instructorDemoReply(
@@ -26,6 +26,11 @@ export function instructorDemoReply(
     content = 'I cannot identify students or retrieve individual questions or private conversations. Only privacy-filtered concept themes are available. Ask for an aggregate weekly report or teaching priorities instead.';
   } else if (/^\s*(?:please\s+)?(?:solve|prove|calculate|compute)\b|(?:full|complete) proof|帮我(?:解题|证明)|^(?:请)?(?:求解|解答|证明)/i.test(message)) {
     content = 'This instructor assistant analyzes student question themes, not mathematics exercises or homework answers. Ask for a report on the released themes or how to address them in class.';
+  } else if (/\b(?:plan|recitation|lesson)\b|备课|教案|计划/i.test(message) && !/weekly report|周报/i.test(message)) {
+    const top = snapshot.themes.find(t => t.count >= snapshot.threshold);
+    content = `## Illustrative teaching plan · offline bundled template\n\n${snapshot.note}\n\n${top
+      ? planToMarkdown(offlinePlan(top.tag), 'Offline bundled template, not a live AI-generated plan')
+      : 'There is insufficient released evidence to select a teaching priority.'}\n\nTheme counts may overlap; they are not unique student totals. This template is for instructor review, not publication.`;
   } else {
     const themes = snapshot.themes.map(t => `- **${t.title} — ${t.count} simulated contributions.** ${t.description}`).join('\n');
     const top = snapshot.themes[0];
