@@ -8,6 +8,12 @@ Teacher file management must include replacing the built-in textbook, not only m
 
 **How to apply:** Do not scope file management to supplementary attachments alone. Keep questions, answers and citations bound to the correct source version when a textbook is replaced; never silently attach old answers to a new book.
 
+When real file operations are unavailable, expose clickable, explicitly labelled interface previews instead of leaving every entrance disabled.
+
+**Why:** The creator explicitly requested a preview entrance for teacher upload/management even without the permission needed to enable the real functionality.
+
+**How to apply:** Keep preview input temporary and distinguish it from actual uploading, replacement, deletion and class publishing. Do not turn opening a preview into a permission bypass or a misleading success state.
+
 The Instructor workspace should prioritize conversation, with reporting and file organization available as separate functions. Theme-by-theme recitation drafting is a secondary tool, not the opening screen.
 
 **Why:** The creator disliked opening Instructor view into multiple topic/draft-recitation cards and explicitly asked for a compact, chat-first interface rather than one long page.

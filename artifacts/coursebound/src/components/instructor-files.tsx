@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'wouter';
-import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, ExternalLink, Lock, MonitorSmartphone, RotateCcw, Upload } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, ExternalLink, Lock, MonitorSmartphone, RotateCcw, Settings2, Upload } from 'lucide-react';
+import { FilePreviewDialog, type PreviewKind } from '@/components/file-preview-dialogs';
 import {
   STUDENT_MATERIALS, DEFAULT_MATERIAL_LAYOUT, useStudentMaterialLayout, applyMaterialLayoutPreview, resetMaterialLayoutPreview,
   type MaterialPlacement, type MaterialLocation,
@@ -18,6 +19,12 @@ export function InstructorFiles() {
   const [draft, setDraft] = useState<MaterialPlacement[]>(layout);
   const [dirty, setDirty] = useState(false);
   const [saveErr, setSaveErr] = useState<string | null>(null);
+  const [open, setOpen] = useState<PreviewKind | null>(null);
+  const previewTrigger = useRef<HTMLButtonElement | null>(null);
+  const openPreview = (kind: PreviewKind, trigger: HTMLButtonElement) => {
+    previewTrigger.current = trigger;
+    setOpen(kind);
+  };
 
   useEffect(() => { if (!dirty) setDraft(layout); }, [layout, dirty]);
 
@@ -90,30 +97,34 @@ export function InstructorFiles() {
       </section>
 
       <aside className="space-y-3">
-        <LockedCard icon={<Upload className="h-4 w-4" />} title="Upload new course files" testid="locked-upload">
+        <LockedCard icon={<Upload className="h-4 w-4" />} title="Upload new course files" testid="locked-upload" onOpen={(trigger) => openPreview('upload', trigger)}>
           New handouts would be indexed as course sources for students.
         </LockedCard>
-        <LockedCard icon={<BookOpen className="h-4 w-4" />} title="Replace built-in textbook" testid="locked-replace-textbook">
+        <LockedCard icon={<BookOpen className="h-4 w-4" />} title="Replace built-in textbook" testid="locked-replace-textbook" onOpen={(trigger) => openPreview('replace', trigger)}>
           Replacing Newstead changes every source link students cite. A replacement must record source and edition, then be reindexed before tutor answers can quote it; old citations may stop matching.
         </LockedCard>
-        <LockedCard icon={<Lock className="h-4 w-4" />} title="Publish layout to the class" testid="locked-publish">
+        <LockedCard icon={<Lock className="h-4 w-4" />} title="Publish layout to the class" testid="locked-publish" onOpen={(trigger) => openPreview('publish', trigger)}>
           The preview on the left only affects this browser.
+        </LockedCard>
+        <LockedCard icon={<Settings2 className="h-4 w-4" />} title="Manage an existing resource" testid="locked-manage" onOpen={(trigger) => openPreview('manage', trigger)}>
+          Edit title, details and location, or delete a resource.
         </LockedCard>
         <p className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground"><strong>Why locked:</strong> {LOCKED_REASON}</p>
       </aside>
+      <FilePreviewDialog kind={open} onClose={() => setOpen(null)} onRestoreFocus={() => previewTrigger.current?.focus()} draft={draft} reason={LOCKED_REASON} />
     </div>
   );
 }
 
-function LockedCard({ icon, title, testid, children }: { icon: ReactNode; title: string; testid: string; children: ReactNode }) {
+function LockedCard({ icon, title, testid, children, onOpen }: { icon: ReactNode; title: string; testid: string; children: ReactNode; onOpen: (trigger: HTMLButtonElement) => void }) {
   return (
     <div data-testid={testid} className="rounded-xl border border-card-border bg-card/70 p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-sm font-semibold">{icon}{title}</p>
-        <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><Lock className="h-3 w-3" />Locked</span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><Lock className="h-3 w-3" />Preview only</span>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">{children}</p>
-      <button type="button" disabled aria-disabled="true" className="mt-2 cursor-not-allowed rounded-md border border-border px-3 py-1.5 text-xs font-semibold opacity-50">Unavailable</button>
+      <button type="button" onClick={(event) => onOpen(event.currentTarget)} data-testid={`button-open-${testid}`} aria-label={`Preview ${title.toLowerCase()}`} aria-haspopup="dialog" className="mt-2 rounded-md border border-primary/40 bg-background px-3 py-1.5 text-xs font-semibold text-primary hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">Open preview</button>
     </div>
   );
 }

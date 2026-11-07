@@ -5,3 +5,4 @@
 - [Preview JSX instrumentation](preview-jsx-instrumentation.md) — explicit generic type arguments on JSX tags can pass tsc yet break the dev preview transform.
 - [Instructor workspace scope](instructor-materials-scope.md) — chat-first, separate reporting/files; teacher file management includes built-in textbook replacement.
 - [Browser PDF verification](browser-pdf-verification.md) — remote downloads may not reach the workspace; verify actual PDF bytes and rendered pages, not download-started text.
+- [Student workspace hierarchy](student-workspace-layout.md) — brief welcome, two full English example questions on separate rows, and input immediately underneath.

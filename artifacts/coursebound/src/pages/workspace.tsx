@@ -21,6 +21,12 @@ const SOURCE_LABEL: Record<ReplySource, string> = {
 
 const uid = () => Math.random().toString(36).slice(2);
 
+// Show the complete example question, not its short topic label.
+const WORKSPACE_STARTERS = STARTERS.slice(0, 2).map((starter) => {
+  const questionEnd = starter.prompt.indexOf('?');
+  return { ...starter, label: questionEnd < 0 ? starter.prompt : starter.prompt.slice(0, questionEnd + 1) };
+});
+
 function Thinking() {
   return (
     <div data-testid="status-thinking" className="flex items-center gap-1.5 px-1 text-sm text-muted-foreground">
@@ -139,6 +145,7 @@ export default function WorkspacePage() {
   const send = useSendQuestion();
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const empty = messages.length === 0;
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages.length, thinking]);
 
@@ -178,14 +185,15 @@ export default function WorkspacePage() {
           </button>
         </div>
 
-        <div className="flex-1 space-y-4">
-          {messages.length === 0 ? (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-card-border bg-card/80 p-6 md:p-10">
+        <div className={cn('flex flex-col', empty ? 'rounded-2xl border border-card-border bg-card/80 p-6 md:p-10' : 'flex-1')}>
+        <div className={cn('space-y-4', !empty && 'flex-1')}>
+          {empty ? (
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
               <h2 className="font-display text-3xl leading-tight md:text-[2.6rem]">What questions do you have today?</h2>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {STARTERS.slice(0, 2).map((s, i) => (
-                  <button key={s.label} data-testid={`button-starter-${i}`} onClick={() => ask(s.prompt)}
-                    className="rounded-full border border-border bg-background px-3.5 py-2 text-sm transition hover:-translate-y-0.5 hover:border-primary hover:text-primary active:scale-95">
+              <div className="mt-6 grid gap-2">
+                {WORKSPACE_STARTERS.map((s, i) => (
+                  <button type="button" key={s.label} data-testid={`button-starter-${i}`} onClick={() => ask(s.prompt)}
+                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-left text-sm leading-relaxed transition hover:-translate-y-0.5 hover:border-primary hover:text-primary active:scale-95">
                     {s.label}
                   </button>
                 ))}
@@ -195,23 +203,24 @@ export default function WorkspacePage() {
             <AnimatePresence initial={false}>{messages.map((m) => <Message key={m.id} m={m} sectionOf={sectionOf} />)}</AnimatePresence>
           )}
           {thinking && <Thinking />}
-          <div ref={endRef} />
+          {!empty && <div ref={endRef} />}
         </div>
 
-        <form onSubmit={(e) => { e.preventDefault(); ask(draft); }} className="sticky bottom-3 mt-6">
+        <form onSubmit={(e) => { e.preventDefault(); ask(draft); }} className={empty ? 'mt-4' : 'sticky bottom-3 mt-6'}>
           <div className="flex items-end gap-2 rounded-2xl border border-input bg-card p-2 shadow-lg transition focus-within:border-primary">
             <textarea ref={inputRef} data-testid="input-question" value={draft} maxLength={3000} rows={2}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(draft); } }}
               placeholder={local ? 'Ask about base case, hypothesis, step, or structure (prewritten replies)' : 'Describe where your reasoning stalls...'}
-              className="min-h-[52px] flex-1 resize-none bg-transparent px-3 py-2 text-[0.95rem] outline-none placeholder:text-muted-foreground/70" />
+              className="min-h-[52px] min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-[0.95rem] outline-none placeholder:text-muted-foreground/70" />
             <button type="submit" data-testid="button-send" disabled={!draft.trim() || thinking} aria-label="Send question"
-              className="mb-1 mr-1 grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground transition hover:scale-105 active:scale-95 disabled:scale-100 disabled:opacity-40">
+              className="mb-1 mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground transition hover:scale-105 active:scale-95 disabled:scale-100 disabled:opacity-40">
               <ArrowUp className="h-4 w-4" />
             </button>
           </div>
           <p className="mt-1.5 px-2 text-[11px] text-muted-foreground">Session-only. Not saved to this device. {local ? 'Replies are prewritten, not AI.' : 'Your session history is sent with each question so the guide can follow up.'}</p>
         </form>
+        </div>
       </section>
 
       <aside className="space-y-5 lg:sticky lg:top-40 lg:self-start">
