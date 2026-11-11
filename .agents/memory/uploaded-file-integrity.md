@@ -8,6 +8,12 @@ Upload completion does not revoke a presigned PUT URL. Deleting the staging obje
 
 **How to apply:** Validate and hash a generation-pinned staging object, copy it to a fresh private version key, and serve the sealed generation only after server-side publication checks. Keep historical editions separate. Failed or interrupted staging uploads can be cleaned up after expiry; retained textbook versions are not disposable staging data.
 
+Storage deletion cannot be rolled back with a PostgreSQL transaction. Expired workers must be unable to publish even if a cleaner deletes bytes and then crashes before committing its lease fence.
+
+**Why:** Holding a database row lock during object deletion alone is insufficient: process exit rolls back database changes but leaves the object deleted.
+
+**How to apply:** Pair cleanup's lease checks with a completion-side lease-expiry check. A failed database commit response also does not prove a sealed object is unreferenced; defer its deletion until durable references can be checked.
+
 Formatter warnings and tutor exclusions are suggestions until faculty review. The verified exclusion list becomes authoritative only with explicit source comparison; never activate a new edition merely because AI preparation finished.
 
 **Why:** Human review must be able to resolve uncertain transcription without treating AI confidence as source approval.

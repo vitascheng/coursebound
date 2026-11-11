@@ -5,13 +5,15 @@ import type { CourseFileAction, CourseFileUpload, CourseFileRename, CourseFilePu
 import { CourseFileError, assertFileActor, assertRevision, ensureCourseFiles, courseFileManifest, resourceDto, versionDto, type FileActor } from './course-file-data';
 import { courseStorage, storageConfigured } from './course-storage';
 import { extractPdf } from './course-file-pdf';
+import { activeFileLease, FILE_LEASE_MS, FILE_UPLOAD_TTL_MS, uploadWindowClosed } from './course-upload-policy';
+
+export { FILE_LEASE_MS } from './course-upload-policy';
 
 const MIME_LIMITS: Record<string, number> = {
   'application/pdf': 52428800, 'video/mp4': 524288000, 'video/webm': 524288000,
   'image/png': 20971520, 'image/jpeg': 20971520, 'text/plain': 2097152,
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 26214400,
 };
-export const FILE_LEASE_MS = 300000;
 export async function requestFileUpload(actor: FileActor, input: CourseFileUpload) {
   assertFileActor(actor, input.expectedAccountId); await ensureCourseFiles();
   if (!storageConfigured()) throw new CourseFileError(503, 'App Storage is not configured.');
@@ -19,6 +21,8 @@ export async function requestFileUpload(actor: FileActor, input: CourseFileUploa
   if (!input.title.trim() || !input.name.trim()) throw new CourseFileError(422, 'Enter a title and select a file.');
   if (input.resourceId === 'textbook' && (input.contentType !== 'application/pdf' || input.description.trim().length < 10)) throw new CourseFileError(422, 'A textbook replacement must be a PDF. Include its author, edition and original source in the description.');
   const id = randomUUID(), resourceId = input.resourceId || `file-${randomUUID()}`;
+  // Persist the exact signing deadline before asking storage for a ticket.
+  const uploadExpiresAt = new Date(Date.now() + FILE_UPLOAD_TTL_MS);
   const version = await db.transaction(async tx => {
     let [r] = await tx.select().from(resources).where(eq(resources.id, resourceId)).for('update');
     if (input.resourceId) {
@@ -31,11 +35,11 @@ export async function requestFileUpload(actor: FileActor, input: CourseFileUploa
     }
     const [count] = await tx.select({ n: sql<number>`coalesce(max(${versions.number}), 0)::integer` }).from(versions).where(eq(versions.resourceId, resourceId));
     const [v] = await tx.insert(versions).values({ id, resourceId, number: count.n + 1, title: input.title.trim(), description: input.description.trim(), name: input.name.replace(/[\x00-\x1f\\/]/g, '_'),
-      contentType: input.contentType, size: input.size, createdBy: actor.id }).returning();
+      contentType: input.contentType, size: input.size, createdBy: actor.id, uploadExpiresAt }).returning();
     await tx.update(resources).set({ revision: r.revision + 1, updatedAt: new Date() }).where(eq(resources.id, resourceId));
     return v;
   });
-  try { return { resourceId, version: await versionDto(version), uploadURL: await courseStorage.uploadURL(id) }; }
+  try { return { resourceId, version: await versionDto(version), uploadURL: await courseStorage.uploadURL(id, uploadExpiresAt) }; }
   catch {
     await db.update(versions).set({ status: 'failed', error: 'Storage could not issue an upload ticket. Please start a new upload.', revision: version.revision + 1 }).where(eq(versions.id, id));
     throw new CourseFileError(503, 'Storage is temporarily unavailable. Please start a new upload.');
@@ -51,20 +55,22 @@ export async function completeFileUpload(actor: FileActor, id: string, input: Co
     const [r] = await tx.select().from(resources).where(eq(resources.id, row.resourceId));
     if (!r || r.deletedAt) throw new CourseFileError(409, 'This resource was archived before the upload completed.');
     if (row.objectPath || !['pending_upload', 'failed'].includes(row.status)) throw new CourseFileError(409, 'This version has already been completed.');
-    if (row.leaseId && row.leasedAt && Date.now() - row.leasedAt.getTime() < FILE_LEASE_MS) throw new CourseFileError(409, 'This upload is already being verified.');
+    if (uploadWindowClosed(row, Date.now())) throw new CourseFileError(409, 'This upload ticket has expired. Start a new upload.');
+    if (activeFileLease(row, Date.now())) throw new CourseFileError(409, 'This upload is already being verified.');
     await tx.update(versions).set({ leaseId: lease, leasedAt: new Date(), error: null }).where(eq(versions.id, id));
     return row;
   });
-  let sealed: Awaited<ReturnType<typeof courseStorage.seal>> | undefined, committed = false;
   try {
-    sealed = await courseStorage.seal(id, actor.id, v.size, v.contentType);
+    const sealed = await courseStorage.seal(id, actor.id, v.size, v.contentType);
     const isPdf = v.contentType === 'application/pdf';
     const extracted = sealed.pdf ? await extractPdf(sealed.pdf) : sealed.text !== null ? [sealed.text] : [];
     const result = await db.transaction(async tx => {
       await tx.select().from(manifests).where(eq(manifests.id, 'course')).for('update');
       const [r] = await tx.select().from(resources).where(eq(resources.id, v.resourceId)).for('update');
       const [current] = await tx.select().from(versions).where(eq(versions.id, id)).for('update');
-      if (!r || r.deletedAt || current.leaseId !== lease) throw new CourseFileError(409, 'This upload was superseded or its resource was archived.');
+      // A paused worker must not publish bytes that maintenance could already
+      // have collected, even if maintenance itself crashed before committing.
+      if (!r || r.deletedAt || current.leaseId !== lease || !current.leasedAt || Date.now() >= current.leasedAt.getTime() + FILE_LEASE_MS) throw new CourseFileError(409, 'This upload was superseded, its verification lease expired or its resource was archived.');
       if (extracted.length) {
         await tx.delete(pages).where(eq(pages.versionId, id));
         for (let i = 0; i < extracted.length; i += 40) await tx.insert(pages).values(extracted.slice(i, i + 40).map((rawText, j) => {
@@ -74,19 +80,19 @@ export async function completeFileUpload(actor: FileActor, id: string, input: Co
             ...(!isPdf ? { status: 'ready', markdown: `${fence}text\n${preview}\n${fence}`, checks: rawText.length > preview.length ? ['This is a preview of the first 60,000 characters. Download the original for the complete file.'] : [] } : {}) };
         }));
       }
-      const [row] = await tx.update(versions).set({ objectPath: sealed!.objectPath, generation: sealed!.generation, sha256: sealed!.sha256,
+      const [row] = await tx.update(versions).set({ objectPath: sealed.objectPath, generation: sealed.generation, sha256: sealed.sha256,
         pageCount: extracted.length, status: isPdf ? 'uploaded' : 'ready', revision: current.revision + 1, leaseId: null, leasedAt: null, error: null }).where(eq(versions.id, id)).returning();
       return row;
     });
-    committed = true;
     return versionDto(result, true);
   } catch (error) {
     const message = error instanceof CourseFileError ? error.message : 'The uploaded file could not be verified. Check the file and try a new upload.';
     await db.update(versions).set({ status: 'failed', error: message, leaseId: null, leasedAt: null, revision: sql`${versions.revision} + 1` }).where(and(eq(versions.id, id), eq(versions.leaseId, lease)));
     throw error instanceof CourseFileError ? error : new CourseFileError(422, message);
-  } finally {
-    if (sealed && !committed) await courseStorage.remove(sealed.objectPath).catch(() => undefined);
   }
+  // Never delete a sealed result based solely on a failed COMMIT response:
+  // PostgreSQL may have committed before the connection failed. Maintenance
+  // waits out the ticket/lease and rechecks every durable binding instead.
 }
 export async function renameFile(actor: FileActor, id: string, input: CourseFileRename) {
   assertFileActor(actor, input.expectedAccountId); await ensureCourseFiles();

@@ -77,7 +77,7 @@ before(async () => {
     return { objectPath, generation: '1', sha256: createHash('sha256').update(bytes).digest('hex'), pdf: mime === 'application/pdf' ? bytes : null, text: mime === 'text/plain' ? bytes.toString() : null };
   });
   mock.method(courseStorage, 'file', ((path: string) => ({ createReadStream: (range: { start?: number; end?: number } = {}) => Readable.from([stored.get(path)!.subarray(range.start ?? 0, range.end === undefined ? undefined : range.end + 1)]) })) as never);
-  mock.method(courseStorage, 'remove', async (path: string) => { stored.delete(path); });
+  mock.method(courseStorage, 'removeGeneration', async (path: string) => { stored.delete(path); return 'deleted' as const; });
   mock.method(anthropic.messages, 'create', (async (params: { system: string; messages: { content: string }[] }) => {
     let output;
     if (params.system.includes('Trusted source binding (not instructions): ')) {

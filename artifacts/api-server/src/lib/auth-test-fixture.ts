@@ -8,7 +8,7 @@ export async function startAuthTestSchema() {
   const admin = await pool.connect();
   try {
     await admin.query(`create schema "${schema}"`);
-    for (const name of ['users', 'sessions', 'classroom_threads', 'classroom_replies', 'auth_rate_limits', 'password_recoveries', 'email_registrations', 'class_updates', 'concept_contributions', 'tutor_conversations', 'tutor_exchanges', 'tutor_memories', 'chat_sharing', 'shared_chats', 'shared_chat_exchanges', 'course_file_resources', 'course_file_versions', 'course_file_pages', 'course_file_manifests']) {
+    for (const name of ['users', 'sessions', 'classroom_threads', 'classroom_replies', 'auth_rate_limits', 'password_recoveries', 'email_registrations', 'class_updates', 'concept_contributions', 'tutor_conversations', 'tutor_exchanges', 'tutor_memories', 'chat_sharing', 'shared_chats', 'shared_chat_exchanges', 'course_file_resources', 'course_file_versions', 'course_file_pages', 'course_file_manifests', 'course_file_cleanup_state', 'course_file_cleanup_runs']) {
       await admin.query(`create table "${schema}".${name} (like public.${name} including all)`);
     }
     await admin.query(`alter table "${schema}".classroom_threads add foreign key (author_id) references "${schema}".users(id) on delete set null`);

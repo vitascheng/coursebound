@@ -1,5 +1,16 @@
 import { Storage } from '@google-cloud/storage';
 import { createHash, randomUUID } from 'node:crypto';
+import { FILE_UPLOAD_TTL_MS } from './course-upload-policy';
+
+export type TemporaryObjectKind = 'staging' | 'versions';
+export type TemporaryObject = { objectPath: string; generation: string; createdAt: number; updatedAt: number };
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
+export function temporaryObjectVersion(path: string, kind: TemporaryObjectKind) {
+  const prefix = privatePath(`${kind}/`);
+  if (!path.startsWith(prefix)) return null;
+  const match = new RegExp(`^(${UUID})${kind === 'versions' ? `/${UUID}` : ''}$`, 'i').exec(path.slice(prefix.length));
+  return match?.[1] ?? null;
+}
 
 // Replit sidecar authentication, unchanged from the App Storage blueprint.
 const SIDECAR = 'http://127.0.0.1:1106';
@@ -26,11 +37,11 @@ function privatePath(suffix: string) {
   if (!storageConfigured()) throw new Error('App Storage configuration is missing.');
   return `${process.env.PRIVATE_OBJECT_DIR!.replace(/\/+$/, '')}/coursebound/${suffix}`;
 }
-async function sign(path: string, method: 'PUT' | 'GET' | 'DELETE') {
+async function sign(path: string, method: 'PUT' | 'GET' | 'DELETE', expiresAt: Date) {
   const p = location(path);
   const response = await fetch(`${SIDECAR}/object-storage/signed-object-url`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ bucket_name: p.bucket, object_name: p.name, method, expires_at: new Date(Date.now() + 900000).toISOString() }),
+    body: JSON.stringify({ bucket_name: p.bucket, object_name: p.name, method, expires_at: expiresAt.toISOString() }),
     signal: AbortSignal.timeout(30000),
   });
   if (!response.ok) throw new Error(`Storage signing unavailable (${response.status}).`);
@@ -39,8 +50,33 @@ async function sign(path: string, method: 'PUT' | 'GET' | 'DELETE') {
   return data.signed_url;
 }
 export const courseStorage = {
-  uploadURL: (id: string) => sign(privatePath(`staging/${id}`), 'PUT'),
-  async abortUpload(id: string) { await object(privatePath(`staging/${id}`)).delete({ ignoreNotFound: true }); },
+  uploadURL: (id: string, expiresAt = new Date(Date.now() + FILE_UPLOAD_TTL_MS)) => sign(privatePath(`staging/${id}`), 'PUT', expiresAt),
+  async listTemporary(kind: TemporaryObjectKind, cursor: string | null, limit: number) {
+    const prefix = location(privatePath(`${kind}/`));
+    const [files, next] = await storageClient.bucket(prefix.bucket).getFiles({
+      prefix: prefix.name, versions: true, autoPaginate: false, maxApiCalls: 1,
+      maxResults: limit, ...(cursor ? { pageToken: cursor } : {}),
+    });
+    return {
+      objects: files.map(file => ({
+        objectPath: privatePath(`${kind}/${file.name.slice(prefix.name.length)}`), generation: String(file.metadata.generation ?? ''),
+        createdAt: Date.parse(file.metadata.timeCreated ?? ''), updatedAt: Date.parse(file.metadata.updated ?? ''),
+      })),
+      cursor: next?.pageToken ?? null,
+    };
+  },
+  async removeGeneration(path: string, generation: string): Promise<'deleted' | 'missing' | 'changed'> {
+    if (!/^[1-9]\d*$/.test(generation)) throw new Error('An exact object generation is required.');
+    try {
+      await object(path, generation).delete({ ifGenerationMatch: generation });
+      return 'deleted';
+    } catch (error) {
+      const code = (error as { code?: number }).code;
+      if (code === 404) return 'missing';
+      if (code === 412) return 'changed';
+      throw error;
+    }
+  },
   async seal(id: string, owner: string, expectedSize: number, expectedType: string) {
     const staging = object(privatePath(`staging/${id}`));
     const [metadata] = await staging.getMetadata();
@@ -58,19 +94,17 @@ export const courseStorage = {
     const text = expectedType === 'text/plain' ? new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)) : null;
     const path = privatePath(`versions/${id}/${randomUUID()}`);
     const final = object(path);
-    let sealed;
-    try {
-      await pinned.copy(final);
-      await final.setMetadata({ metadata: { 'custom:aclPolicy': JSON.stringify({ owner, visibility: 'private' }) } });
-      [sealed] = await final.getMetadata();
-    } catch (error) { await final.delete({ ignoreNotFound: true }).catch(() => undefined); throw error; }
+    // A copy may succeed before a process/network failure. Leave unknown
+    // generations for maintenance, never delete an unpinned destination.
+    await pinned.copy(final, { preconditionOpts: { ifGenerationMatch: 0 } });
+    await final.setMetadata({ metadata: { 'custom:aclPolicy': JSON.stringify({ owner, visibility: 'private' }) } });
+    const [sealed] = await final.getMetadata();
     // Upload URLs only ever address staging. Reusing one cannot mutate a sealed version.
-    await staging.delete({ ignoreNotFound: true }).catch(() => undefined);
+    await courseStorage.removeGeneration(privatePath(`staging/${id}`), String(metadata.generation)).catch(() => undefined);
     return { objectPath: path, generation: String(sealed.generation), sha256: hash.digest('hex'), pdf: expectedType === 'application/pdf' ? Buffer.concat(chunks) : null,
       text };
   },
   file: object,
-  async remove(path: string) { await object(path).delete({ ignoreNotFound: true }); },
 };
 export function validMagic(bytes: Buffer, mime: string) {
   if (mime === 'application/pdf') return bytes.subarray(0, 1024).includes(Buffer.from('%PDF-'));

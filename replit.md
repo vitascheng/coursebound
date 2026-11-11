@@ -11,6 +11,15 @@ Course-bounded Socratic learning prototype for proof-heavy college STEM courses,
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
 
+### Course upload maintenance
+
+- The API automatically scans temporary course uploads 30 seconds after startup, then every 15 minutes while the process is running. Each run examines at most 25 staging generations and 25 sealed generations, resuming persisted pagination on the next run. It does not scan unrelated storage prefixes.
+- Upload tickets last 15 minutes. Cleanup waits at least one additional hour after both the ticket deadline and the object's latest timestamp (plus a full ticket lifetime for legacy/unknown objects). Live processing leases and every stored version binding protect bytes, regardless of publication, archive or resource deletion status. Cleanup never removes version rows, extracted pages, old textbook editions or historical source/exercise bindings.
+- A delayed completion worker must not commit after its five-minute processing lease expires. An expired upload is marked failed with an explicit request to start a new upload.
+- Failed completion does not immediately delete its sealed result: a failed COMMIT response can hide a successful database commit. Only maintenance may reclaim it after checking durable bindings.
+- Logs and the last 100 database audit summaries include counts only, never object paths, filenames, pagination tokens or raw storage errors. A run interrupted by process exit is marked interrupted on the next run; its already-completed deletion counts may be unknown. Pagination resets at the end of each scan, so late uploads and failed deletes are reconsidered.
+- Manual bounded run: `pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/cleanup-course-files.ts`; inspect the latest persisted summary without deleting anything by appending `--status`. These are server-side maintenance commands, not public/student APIs. Apply the additive database schema with the existing post-merge setup before starting the updated API.
+
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9

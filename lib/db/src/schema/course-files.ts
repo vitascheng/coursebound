@@ -23,10 +23,11 @@ export const courseFileVersions = pgTable('course_file_versions', {
   objectPath: text('object_path'), generation: text('generation'), sha256: text('sha256'),
   pageCount: integer('page_count').notNull().default(0), directory: jsonb('directory').$type<FileDirectory>(),
   error: text('error'), leaseId: uuid('lease_id'), leasedAt: timestamp('leased_at', { withTimezone: true }),
+  uploadExpiresAt: timestamp('upload_expires_at', { withTimezone: true }),
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }), reviewedBy: text('reviewed_by').references(() => usersTable.id, { onDelete: 'set null' }),
   publishedAt: timestamp('published_at', { withTimezone: true }), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   createdBy: text('created_by').references(() => usersTable.id, { onDelete: 'set null' }),
-}, t => [uniqueIndex('course_file_version_number').on(t.resourceId, t.number)]);
+}, t => [uniqueIndex('course_file_version_number').on(t.resourceId, t.number), index('course_file_version_object_path').on(t.objectPath)]);
 export const courseFilePages = pgTable('course_file_pages', {
   id: text('id').primaryKey(), versionId: uuid('version_id').notNull().references(() => courseFileVersions.id, { onDelete: 'cascade' }),
   page: integer('page').notNull(), rawText: text('raw_text').notNull(), markdown: text('markdown'),
@@ -42,3 +43,19 @@ export const courseFileManifests = pgTable('course_file_manifests', {
 });
 export type CourseFileVersionRow = typeof courseFileVersions.$inferSelect;
 export type CourseFileResourceRow = typeof courseFileResources.$inferSelect;
+
+// These summaries intentionally contain no filenames, object paths or page tokens.
+export type CourseFileCleanupResult = {
+  runId: string; status: 'running' | 'completed' | 'partial' | 'interrupted' | 'busy' | 'disabled' | 'failed';
+  scanned: number; deletedStaging: number; deletedSealed: number; missing: number; changed: number;
+  retained: number; leased: number; tooYoung: number; ignored: number; errors: number;
+  hasMoreStaging: boolean; hasMoreSealed: boolean;
+};
+export const courseFileCleanupState = pgTable('course_file_cleanup_state', {
+  id: text('id').primaryKey(), stagingCursor: text('staging_cursor'), sealedCursor: text('sealed_cursor'),
+});
+export const courseFileCleanupRuns = pgTable('course_file_cleanup_runs', {
+  id: uuid('id').primaryKey(), startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp('finished_at', { withTimezone: true }),
+  result: jsonb('result').$type<CourseFileCleanupResult>().notNull(),
+}, t => [index('course_file_cleanup_started').on(t.startedAt)]);
