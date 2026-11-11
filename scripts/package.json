@@ -8,6 +8,8 @@
     "test:textbook": "tsx --test ./tests/textbook-study.test.mjs",
     "test:material-layout": "tsx --test ./tests/student-material-layout.test.mjs",
     "test:instructor-pdf": "tsx --test ./tests/instructor-pdf.test.mjs",
+    "test:supplementary": "tsx --test ./tests/supplementary-materials.test.mjs",
+    "curate-supplementary": "tsx ./src/curate-supplementary-readings.ts",
     "hello": "tsx ./src/hello.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "format-pages": "tsx ./src/format-pages.ts",
@@ -20,5 +22,8 @@
     "@workspace/course-content": "workspace:*",
     "@workspace/integrations-anthropic-ai": "workspace:*",
     "tsx": "catalog:"
+  },
+  "dependencies": {
+    "@workspace/db": "workspace:*"
   }
 }

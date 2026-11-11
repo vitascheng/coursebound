@@ -5,7 +5,9 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ChatCapture } from './chatCapture';
 import type { GuidanceMode } from './guidanceMode';
+import type { SavedTutorChat } from './savedTutorChat';
 
 export interface Guidance {
   content: string;
@@ -13,4 +15,6 @@ export interface Guidance {
   tags: string[];
   mode: GuidanceMode;
   safeFailure: boolean;
+  sharing?: ChatCapture;
+  savedChat?: SavedTutorChat;
 }

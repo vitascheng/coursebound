@@ -1,9 +1,13 @@
 import pages from "./textbook.json";
+export * from "./material-catalogue";
 import slides from "./slides.json";
 import formatted from "./formatted.json";
 export * from "./lecture-study";
 export * from "./textbook-study";
 export * from "./textbook-reading";
+export * from "./supplementary-materials";
+export * from "./supplementary-readings";
+export * from "./markdown-math";
 
 export const textbookPages = pages;
 export const slidePages = slides;

@@ -107,6 +107,57 @@ test('a failed navigation response does not replace the usable cached shell', as
   assert.equal(await (await cache.match(`${origin}/`)).text(), 'usable shell');
 });
 
+test('opening a supplementary PDF never overwrites the cached HTML shell', async () => {
+  const env = setup(async () => new Response('%PDF-original', { headers: { 'Content-Type': 'application/pdf' } }));
+  const cache = await env.currentCache();
+  await cache.put(`${origin}/`, new Response('usable shell'));
+  const request = env.request('/assets/supplementary-version.pdf', 'navigate');
+  const response = await env.dispatch('fetch', { request });
+  assert.equal(await response.text(), '%PDF-original');
+  assert.equal(await (await cache.match(`${origin}/`)).text(), 'usable shell');
+  assert.equal(await (await cache.match(request)).text(), '%PDF-original');
+});
+
+test('an uncached PDF never receives application HTML while offline', async () => {
+  const env = setup();
+  await (await env.currentCache()).put(`${origin}/`, new Response('usable shell'));
+  const response = await env.dispatch('fetch', { request: env.request('/assets/missing.pdf', 'navigate') });
+  assert.equal(response.status, 503);
+  assert.doesNotMatch(await response.text(), /usable shell/);
+});
+
+test('partial PDF responses are not put into the full-file cache', async () => {
+  const env = setup(async () => new Response('partial bytes', { status: 206 }));
+  const request = env.request('/assets/document.pdf');
+  assert.equal((await env.dispatch('fetch', { request })).status, 206);
+  assert.equal(await (await env.currentCache()).match(request), undefined);
+});
+
+test('video playback and direct video navigation bypass offline and HTML caching', async () => {
+  let networkCalls = 0;
+  const env = setup(async () => { networkCalls++; return new Response('video'); });
+  const cache = await env.currentCache();
+  await cache.put(`${origin}/`, new Response('usable shell'));
+  for (const mode of ['cors', 'navigate']) {
+    assert.equal(await env.dispatch('fetch', { request: env.request('/__preview-media/latex-proofwriting.mp4', mode) }), undefined);
+  }
+  assert.equal(networkCalls, 0);
+  assert.equal(await (await cache.match(`${origin}/`)).text(), 'usable shell');
+});
+
+test('offline preparation skips large media URLs instead of downloading the recording', async () => {
+  const fetched = [];
+  const env = setup(async (url) => { fetched.push(url); return new Response('shell'); });
+  const messages = [];
+  await env.dispatch('message', {
+    data: { type: 'PRECACHE', urls: [`${origin}/`, `${origin}/__preview-media/latex-proofwriting.mp4`] },
+    source: { postMessage: (message) => messages.push(message) },
+  });
+  assert.deepEqual(fetched, [`${origin}/`]);
+  assert.equal(messages[0].ok, 1);
+  assert.equal(messages[0].total, 1);
+});
+
 test('activation clears older CourseBound caches without touching other apps', async () => {
   const env = setup();
   await env.caches.open('coursebound-textbook-v2');

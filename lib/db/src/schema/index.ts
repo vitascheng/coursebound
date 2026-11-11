@@ -18,3 +18,15 @@
 //   export type Post = typeof postsTable.$inferSelect;
 
 export * from "./contributions";
+export * from "./auth";
+export * from "./classroom";
+export * from "./password-recovery";
+export * from "./email-registration";
+export * from "./class-update";
+export * from "./chat-sharing";
+export * from "./shared-chats";
+export * from "./shared-chat-exchanges";
+export * from "./tutor-conversations";
+export * from "./tutor-exchanges";
+export * from "./tutor-memories";
+export * from "./course-files";

@@ -5,6 +5,762 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type CourseFilePlacementLocation = typeof CourseFilePlacementLocation[keyof typeof CourseFilePlacementLocation];
+
+
+export const CourseFilePlacementLocation = {
+  home: 'home',
+  handout: 'handout',
+} as const;
+
+export interface CourseFilePlacement {
+  /** @maxLength 100 */
+  id: string;
+  location: CourseFilePlacementLocation;
+}
+
+export interface CourseFileSection {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /** @minimum 1 */
+  startPage: number;
+  /** @minimum 1 */
+  endPage: number;
+}
+
+export interface CourseFileProblemInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  label: string;
+  /**
+     * @minLength 1
+     * @maxLength 12000
+     */
+  question: string;
+  /** @minimum 1 */
+  page: number;
+}
+
+export type CourseFileProblem = CourseFileProblemInput & {
+  id: string;
+  versionId: string;
+  sourceId: string;
+};
+
+export interface CourseFileIndex {
+  /** @maxItems 800 */
+  sections: CourseFileSection[];
+  /** @maxItems 3000 */
+  problems: CourseFileProblemInput[];
+  /**
+     * @maxItems 800
+     * @items.minimum 1
+     */
+  excludedTutorPages: number[];
+}
+
+export type CourseFileVersionStatus = typeof CourseFileVersionStatus[keyof typeof CourseFileVersionStatus];
+
+
+export const CourseFileVersionStatus = {
+  pending_upload: 'pending_upload',
+  uploaded: 'uploaded',
+  indexing: 'indexing',
+  needs_review: 'needs_review',
+  ready: 'ready',
+  published: 'published',
+  archived: 'archived',
+  failed: 'failed',
+} as const;
+
+export interface CourseFileVersion {
+  id: string;
+  resourceId: string;
+  number: number;
+  title: string;
+  description: string;
+  name: string;
+  contentType: string;
+  size: number;
+  builtin: boolean;
+  status: CourseFileVersionStatus;
+  revision: number;
+  pageCount: number;
+  formattedPages: number;
+  failedPages: number;
+  /** @nullable */
+  publishedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  error: string | null;
+  viewHref: string;
+  /** @nullable */
+  contentUrl: string | null;
+  /** @nullable */
+  downloadUrl: string | null;
+  createdAt: string;
+  index?: CourseFileIndex;
+  problems?: CourseFileProblem[];
+  /** @nullable */
+  sha256?: string | null;
+}
+
+export interface CourseFileResource {
+  id: string;
+  title: string;
+  description: string;
+  kind: string;
+  builtin: boolean;
+  revision: number;
+  viewHref: string;
+  deleted: boolean;
+  /** @nullable */
+  activeVersionId: string | null;
+  versions: CourseFileVersion[];
+}
+
+export interface CourseFileManifest {
+  revision: number;
+  layout: CourseFilePlacement[];
+  resources: CourseFileResource[];
+  /** @nullable */
+  activeTextbookVersionId: string | null;
+}
+
+export type InstructorFileConsole = CourseFileManifest & {
+  storageConfigured: boolean;
+};
+
+export interface CourseFileAction {
+  /** @minLength 1 */
+  expectedAccountId: string;
+  /** @minimum 1 */
+  expectedRevision: number;
+}
+
+export type CourseFileRename = CourseFileAction & {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /** @maxLength 1000 */
+  description: string;
+};
+
+export interface CourseFileUpload {
+  /** @minLength 1 */
+  expectedAccountId: string;
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  name: string;
+  /** @maxLength 120 */
+  contentType: string;
+  /**
+     * @minimum 1
+     * @maximum 524288000
+     */
+  size: number;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /** @maxLength 1000 */
+  description: string;
+  /** @maxLength 100 */
+  resourceId?: string;
+  /** @minimum 1 */
+  expectedResourceRevision?: number;
+}
+
+export interface CourseFileUploadTicket {
+  resourceId: string;
+  version: CourseFileVersion;
+  uploadURL: string;
+}
+
+export type CourseFileLayoutInput = CourseFileAction & {
+  /** @maxItems 500 */
+  layout: CourseFilePlacement[];
+};
+
+export type CourseFileIndexReview = CourseFileAction & CourseFileIndex & {
+  verifiedAgainstOriginal: boolean;
+  noLegacySolutionReuse: boolean;
+};
+
+export type CourseFilePublish = CourseFileAction & {
+  /** @minimum 1 */
+  expectedManifestRevision: number;
+};
+
+export interface CourseFilePage {
+  id: string;
+  versionId: string;
+  resourceId: string;
+  title: string;
+  page: number;
+  pageCount: number;
+  markdown: string;
+  checks: string[];
+  ready: boolean;
+  tutorEligible: boolean;
+}
+
+export type TutorConversationKind = typeof TutorConversationKind[keyof typeof TutorConversationKind];
+
+
+export const TutorConversationKind = {
+  workspace: 'workspace',
+  problem: 'problem',
+} as const;
+
+export interface TutorConversation {
+  id: string;
+  title: string;
+  kind: TutorConversationKind;
+  /** @nullable */
+  problemId: string | null;
+  solutionRevealed: boolean;
+  /** @minimum 1 */
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+  /** @minimum 0 */
+  exchangeCount: number;
+  /** @minimum 0 */
+  latestSequence: number;
+}
+
+export interface TutorConversationList {
+  conversations: TutorConversation[];
+  /** @minimum 0 */
+  total: number;
+  /** @minimum 0 */
+  offset: number;
+  /** @minimum 1 */
+  limit: number;
+}
+
+export type TutorConversationInputKind = typeof TutorConversationInputKind[keyof typeof TutorConversationInputKind];
+
+
+export const TutorConversationInputKind = {
+  workspace: 'workspace',
+  problem: 'problem',
+} as const;
+
+export interface TutorConversationInput {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  expectedAccountId: string;
+  kind: TutorConversationInputKind;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  problemId?: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title?: string;
+}
+
+export interface TutorConversationRename {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  expectedAccountId: string;
+  /** @minimum 1 */
+  expectedVersion: number;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title: string;
+}
+
+export interface TutorConversationDelete {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  expectedAccountId: string;
+  /** @minimum 1 */
+  expectedVersion: number;
+}
+
+export type TutorContextScope = typeof TutorContextScope[keyof typeof TutorContextScope];
+
+
+export const TutorContextScope = {
+  private: 'private',
+  shared: 'shared',
+} as const;
+
+export interface TutorContext {
+  scope: TutorContextScope;
+  /** @minimum 0 */
+  earlierExchanges: number;
+  /** @minimum 0 */
+  summaryThroughSequence: number;
+  summaryUsed: boolean;
+  completeContext: boolean;
+}
+
+export type SavedTutorChatStatus = typeof SavedTutorChatStatus[keyof typeof SavedTutorChatStatus];
+
+
+export const SavedTutorChatStatus = {
+  saved: 'saved',
+  unconfirmed: 'unconfirmed',
+} as const;
+
+export interface SavedTutorChat {
+  conversationId: string;
+  exchangeId: string;
+  requestId: string;
+  status: SavedTutorChatStatus;
+  message: string;
+  context: TutorContext;
+}
+
+export type TutorExchangeStatus = typeof TutorExchangeStatus[keyof typeof TutorExchangeStatus];
+
+
+export const TutorExchangeStatus = {
+  processing: 'processing',
+  complete: 'complete',
+  failed: 'failed',
+} as const;
+
+export type GuidanceMode = typeof GuidanceMode[keyof typeof GuidanceMode];
+
+
+export const GuidanceMode = {
+  live: 'live',
+  fallback: 'fallback',
+} as const;
+
+export type ChatCaptureStatus = typeof ChatCaptureStatus[keyof typeof ChatCaptureStatus];
+
+
+export const ChatCaptureStatus = {
+  shared: 'shared',
+  partial: 'partial',
+  not_shared: 'not_shared',
+  failed: 'failed',
+} as const;
+
+export interface ChatCapture {
+  status: ChatCaptureStatus;
+  message: string;
+  conversationId?: string;
+}
+
+export interface Guidance {
+  content: string;
+  citations: string[];
+  tags: string[];
+  mode: GuidanceMode;
+  safeFailure: boolean;
+  sharing?: ChatCapture;
+  savedChat?: SavedTutorChat;
+}
+
+export interface TutorExchange {
+  id: string;
+  requestId: string;
+  /** @minimum 1 */
+  sequence: number;
+  question: string;
+  answer: Guidance | null;
+  status: TutorExchangeStatus;
+  submittedAt: string;
+  /** @nullable */
+  repliedAt: string | null;
+  /** @nullable */
+  lastError: string | null;
+}
+
+export interface TutorExchangeList {
+  exchanges: TutorExchange[];
+  hasMore: boolean;
+  /** @nullable */
+  oldestSequence: number | null;
+}
+
+export interface ChatSharing {
+  enabled: boolean;
+  /** @minimum 0 */
+  version: number;
+  /** @minimum 0 */
+  sharedConversations: number;
+  /** @minimum 0 */
+  sharedExchanges: number;
+  /** @nullable */
+  updatedAt: string | null;
+}
+
+export interface ChatSharingInput {
+  enabled: boolean;
+  /** @minimum 0 */
+  expectedVersion: number;
+  /**
+     * Account-switch concurrency assertion; never an authorization grant.
+     * @minLength 1
+     * @maxLength 128
+     */
+  expectedAccountId: string;
+}
+
+export interface SharedChatSummary {
+  id: string;
+  title: string;
+  /** @minimum 1 */
+  exchanges: number;
+  updatedAt: string;
+}
+
+export interface SharedChatList {
+  conversations: SharedChatSummary[];
+  /** @minimum 0 */
+  total: number;
+  /** @minimum 0 */
+  offset: number;
+  /** @minimum 1 */
+  limit: number;
+}
+
+export interface SharedChatExchange {
+  id: string;
+  question: string;
+  /** @nullable */
+  answer: string | null;
+  /** @nullable */
+  replyMode: string | null;
+  citations: string[];
+  submittedAt: string;
+  /** @nullable */
+  repliedAt: string | null;
+  /** @nullable */
+  problemId: string | null;
+}
+
+export interface SharedChatDetail {
+  id: string;
+  exchanges: SharedChatExchange[];
+  /** @minimum 0 */
+  total: number;
+  /** @minimum 0 */
+  offset: number;
+  /** @minimum 1 */
+  limit: number;
+}
+
+export interface ChatEvidenceSource {
+  exchangeId: string;
+  conversationId: string;
+}
+
+export interface ChatEvidenceGroup {
+  title: string;
+  summary: string;
+  /** @minimum 1 */
+  count: number;
+  exchangeIds: string[];
+}
+
+export interface ChatEvidence {
+  /** @minimum 0 */
+  conversationCount: number;
+  /** @minimum 0 */
+  exchangeCount: number;
+  /** @minimum 0 */
+  characterCount: number;
+  /** @minimum 0 */
+  readExchanges: number;
+  /** @minimum 0 */
+  batchCount: number;
+  groups: ChatEvidenceGroup[];
+  sources: ChatEvidenceSource[];
+}
+
+export interface ClassUpdate {
+  /** @maxLength 6000 */
+  body: string;
+  /** @minimum 0 */
+  version: number;
+  /** @nullable */
+  updatedAt: string | null;
+}
+
+export interface ClassUpdateInput {
+  /** @maxLength 6000 */
+  body: string;
+  /** @minimum 0 */
+  expectedVersion: number;
+}
+
+export type ClassroomRole = typeof ClassroomRole[keyof typeof ClassroomRole];
+
+
+export const ClassroomRole = {
+  student: 'student',
+  instructor: 'instructor',
+} as const;
+
+export interface AuthUser {
+  id: string;
+  andrewId: string;
+  role: ClassroomRole;
+  mustChangePassword: boolean;
+}
+
+export interface AccountCredentials {
+  /**
+     * @minLength 1
+     * @maxLength 32
+     * @pattern ^[A-Za-z0-9][A-Za-z0-9._-]*$
+     */
+  andrewId: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  password: string;
+}
+
+export interface StudentRegistration {
+  /**
+     * @minLength 1
+     * @maxLength 32
+     * @pattern ^[A-Za-z0-9][A-Za-z0-9._-]*$
+     */
+  andrewId: string;
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
+  password: string;
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
+  confirmPassword: string;
+  requestId: string;
+  /**
+     * @minLength 64
+     * @maxLength 64
+     * @pattern ^[a-f0-9]{64}$
+     */
+  registrationToken: string;
+}
+
+export interface RegistrationRequest {
+  /**
+     * @minLength 1
+     * @maxLength 32
+     * @pattern ^[A-Za-z0-9][A-Za-z0-9._-]*$
+     */
+  andrewId: string;
+}
+
+export interface RegistrationChallenge {
+  requestId: string;
+  expiresInSeconds: number;
+  resendAfterSeconds: number;
+  message: string;
+}
+
+export interface RegistrationCode {
+  requestId: string;
+  /**
+     * @minLength 6
+     * @maxLength 6
+     * @pattern ^[0-9]{6}$
+     */
+  code: string;
+}
+
+export interface RegistrationAuthorization {
+  registrationToken: string;
+  expiresInSeconds: number;
+}
+
+export interface PasswordChange {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  currentPassword: string;
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
+  newPassword: string;
+  /**
+     * Concurrency assertion matching the signed-in account; never an authorization grant.
+     * @minLength 1
+     * @maxLength 128
+     */
+  expectedAccountId: string;
+}
+
+export interface RecoveryRequest {
+  /**
+     * @minLength 1
+     * @maxLength 32
+     * @pattern ^[A-Za-z0-9][A-Za-z0-9._-]*$
+     */
+  andrewId: string;
+}
+
+export interface RecoveryChallenge {
+  requestId: string;
+  expiresInSeconds: number;
+  resendAfterSeconds: number;
+  message: string;
+}
+
+export interface RecoveryCode {
+  requestId: string;
+  /**
+     * @minLength 6
+     * @maxLength 6
+     * @pattern ^[0-9]{6}$
+     */
+  code: string;
+}
+
+export type RecoveryAuthorizationPasswordMinLength = typeof RecoveryAuthorizationPasswordMinLength[keyof typeof RecoveryAuthorizationPasswordMinLength];
+
+
+export const RecoveryAuthorizationPasswordMinLength = {
+  NUMBER_8: 8,
+  NUMBER_12: 12,
+} as const;
+
+export interface RecoveryAuthorization {
+  resetToken: string;
+  expiresInSeconds: number;
+  passwordMinLength: RecoveryAuthorizationPasswordMinLength;
+}
+
+export interface RecoveryPassword {
+  requestId: string;
+  /**
+     * @minLength 64
+     * @maxLength 64
+     * @pattern ^[a-f0-9]{64}$
+     */
+  resetToken: string;
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
+  newPassword: string;
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
+  confirmPassword: string;
+}
+
+export interface AuthUserEnvelope {
+  user: AuthUser | null;
+}
+
+export interface ClassroomAccess {
+  userId: string;
+  displayName: string;
+  role: ClassroomRole;
+}
+
+export interface ClassroomThread {
+  id: string;
+  body: string;
+  authorName: string;
+  authorRole: ClassroomRole;
+  createdAt: string;
+  /** @minimum 0 */
+  replyCount: number;
+  hasInstructorReply: boolean;
+}
+
+export interface ClassroomReply {
+  id: string;
+  threadId: string;
+  body: string;
+  authorName: string;
+  authorRole: ClassroomRole;
+  createdAt: string;
+}
+
+export interface ClassroomThreadsPage {
+  items: ClassroomThread[];
+  /** @nullable */
+  nextCursor: string | null;
+}
+
+export interface ClassroomRepliesPage {
+  items: ClassroomReply[];
+  /** @nullable */
+  nextCursor: string | null;
+}
+
+export interface ClassroomThreadInput {
+  /**
+     * @minLength 3
+     * @maxLength 8000
+     */
+  body: string;
+  clientRequestId: string;
+}
+
+export interface ClassroomReplyInput {
+  /**
+     * @minLength 1
+     * @maxLength 8000
+     */
+  body: string;
+  clientRequestId: string;
+}
+
+export interface ClassroomRewriteInput {
+  /**
+     * @minLength 3
+     * @maxLength 8000
+     */
+  text: string;
+}
+
+export interface ClassroomRewrite {
+  /**
+     * @minLength 1
+     * @maxLength 8000
+     */
+  suggestion: string;
+  /**
+     * @maxItems 8
+     * @items.maxLength 1000
+     */
+  notes: string[];
+}
+
 export type InstructorScope = typeof InstructorScope[keyof typeof InstructorScope];
 
 
@@ -19,6 +775,7 @@ export type InstructorPeriod = typeof InstructorPeriod[keyof typeof InstructorPe
 export const InstructorPeriod = {
   this_week: 'this_week',
   last_7_days: 'last_7_days',
+  last_24_hours: 'last_24_hours',
   all_time: 'all_time',
 } as const;
 
@@ -42,6 +799,8 @@ export interface InstructorChatInput {
      * @maxLength 3000
      */
   message: string;
+  /** Read the full currently consented student exchanges, not the legacy tag aggregate. Only valid with shared scope. */
+  useSharedChats?: boolean;
   scope: InstructorScope;
   period: InstructorPeriod;
   /** @maxItems 12 */
@@ -65,6 +824,7 @@ export interface InstructorSnapshot {
   generatedAt: string;
   threshold: number;
   note: string;
+  chatEvidence?: ChatEvidence;
   themes: Theme[];
 }
 
@@ -104,11 +864,33 @@ export interface Course {
 }
 
 export interface QuestionInput {
+  /** Optional owned saved topic; requires conversationAccountId and clientRequestId. */
+  conversationId?: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  conversationAccountId?: string;
+  /** Stable retry key; a replay must not duplicate the question or generate another reply. */
+  clientRequestId?: string;
   /**
      * @minLength 1
      * @maxLength 3000
      */
   message: string;
+  /**
+     * Explicit current full-chat consent version; never derived from tag consent. Omit for private or offline tutoring.
+     * @minimum 1
+     */
+  shareConsentVersion?: number;
+  /**
+     * Must match the authenticated student when full-chat sharing is requested; prevents stale tabs sharing under another account.
+     * @minLength 1
+     * @maxLength 128
+     */
+  sharingAccountId?: string;
+  /** Browser session conversation key, required together with shareConsentVersion. Ownership is derived from login. */
+  conversationKey?: string;
   /**
      * Optional Additional Problem Set exercise ID; the server loads its trusted context.
      * @minLength 1
@@ -119,22 +901,6 @@ export interface QuestionInput {
   solutionRevealed?: boolean;
   /** @maxItems 20 */
   history: Turn[];
-}
-
-export type GuidanceMode = typeof GuidanceMode[keyof typeof GuidanceMode];
-
-
-export const GuidanceMode = {
-  live: 'live',
-  fallback: 'fallback',
-} as const;
-
-export interface Guidance {
-  content: string;
-  citations: string[];
-  tags: string[];
-  mode: GuidanceMode;
-  safeFailure: boolean;
 }
 
 export interface ContributionInput {
@@ -156,26 +922,295 @@ export interface Insights {
   themes: Theme[];
 }
 
+/**
+ * Optional selected recommendation, verified against a fresh snapshot.
+ */
+export type PlanInputTag = typeof PlanInputTag[keyof typeof PlanInputTag];
+
+
+export const PlanInputTag = {
+  'base-case': 'base-case',
+  'inductive-hypothesis': 'inductive-hypothesis',
+  'inductive-step': 'inductive-step',
+  'proof-structure': 'proof-structure',
+} as const;
+
 export interface PlanInput {
-  tag: string;
+  /**
+     * @minLength 3
+     * @maxLength 240
+     */
+  topic: string;
+  /**
+     * @minimum 10
+     * @maximum 180
+     */
+  durationMinutes: number;
+  /** @maxLength 5000 */
+  information?: string;
+  scope: InstructorScope;
+  period: InstructorPeriod;
+  /** Optional selected recommendation, verified against a fresh snapshot. */
+  tag?: PlanInputTag;
 }
 
 export interface PlanStep {
+  /**
+     * @minimum 1
+     * @maximum 180
+     */
   minutes: number;
+  /** @minLength 1 */
   title: string;
+  /** @minLength 1 */
   activity: string;
+  /** @minLength 1 */
   sourceId: string;
 }
 
+export type PlanMode = typeof PlanMode[keyof typeof PlanMode];
+
+
+export const PlanMode = {
+  live: 'live',
+  template: 'template',
+} as const;
+
 export interface Plan {
   title: string;
+  topic: string;
   objective: string;
+  /**
+     * @minimum 10
+     * @maximum 180
+     */
   totalMinutes: number;
   status: string;
+  /**
+     * @minLength 1
+     * @maxLength 36000
+     */
+  content: string;
+  mode: PlanMode;
+  provenance: string;
+  snapshot?: InstructorSnapshot;
+  sourceIds: string[];
+  /**
+     * @minItems 3
+     * @maxItems 12
+     */
   steps: PlanStep[];
+}
+
+export type QuizInputQuestionCount = typeof QuizInputQuestionCount[keyof typeof QuizInputQuestionCount];
+
+
+export const QuizInputQuestionCount = {
+  NUMBER_1: 1,
+  NUMBER_2: 2,
+} as const;
+
+export interface QuizInput {
+  /**
+     * @minLength 3
+     * @maxLength 240
+     */
+  topic: string;
+  questionCount: QuizInputQuestionCount;
+  /** @maxLength 4000 */
+  information?: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  /**
+     * @minLength 120
+     * @maxLength 6000
+     */
+  prompt: string;
+  /**
+     * @minimum 1
+     * @maximum 10
+     */
+  points: number;
+  /**
+     * @minimum 1
+     * @maximum 10
+     */
+  minutes: number;
+  /**
+     * @minimum 10
+     * @maximum 28
+     */
+  answerLines: number;
+  /**
+     * @minItems 1
+     * @maxItems 3
+     */
+  inspirationIds: string[];
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  adaptationNote: string;
+}
+
+export type QuizDraftDurationMinutes = typeof QuizDraftDurationMinutes[keyof typeof QuizDraftDurationMinutes];
+
+
+export const QuizDraftDurationMinutes = {
+  NUMBER_10: 10,
+} as const;
+
+export type QuizDraftTotalPoints = typeof QuizDraftTotalPoints[keyof typeof QuizDraftTotalPoints];
+
+
+export const QuizDraftTotalPoints = {
+  NUMBER_10: 10,
+} as const;
+
+export type QuizDraftMode = typeof QuizDraftMode[keyof typeof QuizDraftMode];
+
+
+export const QuizDraftMode = {
+  live: 'live',
+} as const;
+
+export interface QuizDraft {
+  /** @minLength 1 */
+  title: string;
+  topic: string;
+  durationMinutes: QuizDraftDurationMinutes;
+  totalPoints: QuizDraftTotalPoints;
+  studentInstructions: string;
+  status: string;
+  /** @minLength 1 */
+  difficultyRationale: string;
+  attribution: string;
+  mode: QuizDraftMode;
+  /**
+     * @minItems 1
+     * @maxItems 2
+     */
+  questions: QuizQuestion[];
 }
 
 export interface HealthStatus {
   status: string;
 }
+
+export type ChatOffsetParameter = number;
+
+export type ChatLimitParameter = number;
+
+export type ChatSearchParameter = string;
+
+export type ChatPeriodParameter = InstructorPeriod;
+
+export type GetCourseFilePageParams = {
+versionId: string;
+/**
+ * @minimum 1
+ */
+page: number;
+};
+
+export type ListTutorConversationsParams = {
+/**
+ * @minimum 0
+ */
+offset?: number;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
+/**
+ * @maxLength 200
+ */
+search?: string;
+kind?: ListTutorConversationsKind;
+/**
+ * @maxLength 80
+ */
+problemId?: string;
+};
+
+export type ListTutorConversationsKind = typeof ListTutorConversationsKind[keyof typeof ListTutorConversationsKind];
+
+
+export const ListTutorConversationsKind = {
+  workspace: 'workspace',
+  problem: 'problem',
+} as const;
+
+export type DeleteTutorConversation200 = {
+  deleted: boolean;
+};
+
+export type ListTutorExchangesParams = {
+conversationId: string;
+/**
+ * @minimum 1
+ */
+beforeSequence?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+};
+
+export type GetTeachingTopicsParams = {
+scope: InstructorScope;
+period: InstructorPeriod;
+};
+
+export type GetClassroomThreadsParams = {
+/**
+ * @maxLength 512
+ */
+cursor?: string;
+};
+
+export type GetClassroomRepliesParams = {
+/**
+ * @maxLength 512
+ */
+cursor?: string;
+};
+
+export type ListOwnSharedChatsParams = {
+/**
+ * @minimum 0
+ */
+offset?: ChatOffsetParameter;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: ChatLimitParameter;
+/**
+ * @maxLength 200
+ */
+search?: ChatSearchParameter;
+period?: ChatPeriodParameter;
+};
+
+export type ListInstructorSharedChatsParams = {
+/**
+ * @minimum 0
+ */
+offset?: ChatOffsetParameter;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: ChatLimitParameter;
+/**
+ * @maxLength 200
+ */
+search?: ChatSearchParameter;
+period?: ChatPeriodParameter;
+};
 

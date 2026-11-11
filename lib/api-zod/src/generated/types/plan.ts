@@ -5,12 +5,32 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { InstructorSnapshot } from './instructorSnapshot';
+import type { PlanMode } from './planMode';
 import type { PlanStep } from './planStep';
 
 export interface Plan {
   title: string;
+  topic: string;
   objective: string;
+  /**
+     * @minimum 10
+     * @maximum 180
+     */
   totalMinutes: number;
   status: string;
+  /**
+     * @minLength 1
+     * @maxLength 36000
+     */
+  content: string;
+  mode: PlanMode;
+  provenance: string;
+  snapshot?: InstructorSnapshot;
+  sourceIds: string[];
+  /**
+     * @minItems 3
+     * @maxItems 12
+     */
   steps: PlanStep[];
 }

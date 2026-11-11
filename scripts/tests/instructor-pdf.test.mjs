@@ -52,6 +52,13 @@ test('shared report exports keep their actual UTC window and AI generation mode'
   assert.ok(!details.includes('illustrative only'));
 });
 
+test('response PDFs retain the exact reply and snapshot for browser history', () => {
+  const document = instructorReplyPdf(reply, 'weekly report');
+  assert.equal(document.historyDraft.kind, 'report');
+  assert.strictEqual(document.historyDraft.payload, reply);
+  assert.strictEqual(document.historyDraft.payload.snapshot, reply.snapshot);
+});
+
 test('multipage PDF boundaries avoid lines and formulas without losing or duplicating content', () => {
   const pages = pdfPageSlices(2505, 1000, [{ start: 990, end: 1010 }, { start: 1980, end: 2005 }]);
   assert.deepEqual(pages, [{ top: 0, height: 990 }, { top: 990, height: 990 }, { top: 1980, height: 525 }]);
@@ -72,7 +79,7 @@ test('oversized protected blocks still progress and invalid PDF dimensions fail 
 test('offline plan requests produce an explicitly labelled timed plan, without bypassing shared-data or privacy guards', () => {
   const plan = instructorDemoReply('Generate a teaching plan', 'demo', 'this_week', []);
   assert.match(plan.content, /Illustrative teaching plan/);
-  assert.match(plan.content, /Total: 10 minutes/);
+  assert.match(plan.content, /Total: 50 minutes/);
   assert.match(plan.content, /not a live AI-generated plan/);
   assert.match(plan.content, /not actual weekly student activity/);
   assert.ok(!plan.content.includes('## Illustrative report'));

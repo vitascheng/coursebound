@@ -8,11 +8,33 @@
 import type { Turn } from './turn';
 
 export interface QuestionInput {
+  /** Optional owned saved topic; requires conversationAccountId and clientRequestId. */
+  conversationId?: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  conversationAccountId?: string;
+  /** Stable retry key; a replay must not duplicate the question or generate another reply. */
+  clientRequestId?: string;
   /**
      * @minLength 1
      * @maxLength 3000
      */
   message: string;
+  /**
+     * Explicit current full-chat consent version; never derived from tag consent. Omit for private or offline tutoring.
+     * @minimum 1
+     */
+  shareConsentVersion?: number;
+  /**
+     * Must match the authenticated student when full-chat sharing is requested; prevents stale tabs sharing under another account.
+     * @minLength 1
+     * @maxLength 128
+     */
+  sharingAccountId?: string;
+  /** Browser session conversation key, required together with shareConsentVersion. Ownership is derived from login. */
+  conversationKey?: string;
   /**
      * Optional Additional Problem Set exercise ID; the server loads its trusted context.
      * @minLength 1

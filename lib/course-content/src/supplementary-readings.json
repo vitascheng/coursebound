@@ -1,0 +1,196 @@
+{
+  "supp-yeet-session": {
+    "model": "claude-fable-5-1",
+    "sourceSha256": "d97985588af55e8bb76eb75101e9fe19daaa851b970409dca18eeaf3f7d4185a",
+    "readings": [
+      {
+        "number": 1,
+        "title": "Propositional logic & satisfiability",
+        "sourcePages": [
+          1
+        ],
+        "markdown": "### Propositions and connectives\n\nA **proposition** is a declarative statement that is either true or false. We write them as $p$, $q$, or with indices $p_i$ when there are many. Propositions are combined with the **logical connectives** $\\land$ (and), $\\lor$ (or), $\\to$ (implies), $\\iff$ (if and only if), and $\\neg$ (not) to form **propositional formulae**. The constants $\\top$ (true) and $\\bot$ (false) also count as formulae.\n\n### Truth assignments\n\nWhether a formula such as $p \\land (\\neg q \\lor r)$ is true depends on the truth of its variables. A **truth assignment** $\\tau$ maps each propositional variable to $\\top$ or $\\bot$, e.g. $\\tau(p) = \\top$. Once $\\tau$ is fixed, the value of the whole formula is determined; we write $[A]_\\tau$ for the value of $A$ under $\\tau$.\n\nExample: for $A = p \\land (\\neg q \\lor r)$ with $\\tau(p)=\\top$, $\\tau(q)=\\top$, $\\tau(r)=\\bot$, the disjunct $\\neg q \\lor r$ is false, so $[A]_\\tau = \\bot$.\n\n### Satisfiability and CNF\n\nIf $[A]_\\tau = \\top$, then $\\tau$ **satisfies** $A$ (a *satisfying assignment*). $A$ is **satisfiable** iff some $\\tau$ satisfies it.\n\nFormulae are usually written in **conjunctive normal form**:\n\n$$\nC_1 \\land C_2 \\land \\cdots,\\qquad C_i = X_1 \\lor X_2 \\lor \\cdots\n$$\n\nwhere each **literal** $X_k$ is $p$ or $\\neg p$ for some variable $p$, and each $C_i$ is a **clause**. The formula is satisfied exactly when every clause is true, i.e. at least one literal in each clause is true. Every propositional formula has an equivalent CNF (the notes leave the proof as an exercise). The page ends by pointing to an online SAT game for finding satisfying assignments by hand.",
+        "checks": [
+          "Notation $[A]_\\tau$, clause/literal terminology, and the CNF claim follow the source; no mathematical corrections were needed on this page."
+        ],
+        "id": "supp-yeet-session-reading-1"
+      },
+      {
+        "number": 2,
+        "title": "Propagation & DPLL",
+        "sourcePages": [
+          2
+        ],
+        "markdown": "### Unit propagation\n\nA **partial assignment** fixes some variables and leaves others unassigned. If every literal in a clause except one is false, the remaining literal is **forced** true; otherwise the clause, and hence the entire CNF formula, would be false.\n\nFor $C_1 = (p \\lor \\neg a \\lor \\neg q)$ with $p = \\bot$ and $a = \\top$, both $p$ and $\\neg a$ are false. The clause reduces to $(\\neg q)$, forcing $q = \\bot$.\n\nPropagation removes false literals from clauses and removes clauses already made true. For instance, if $C_1 = (a \\lor b)$ and $a = \\top$, then\n\n$$\nC_1 \\land C_2 \\land \\cdots = \\top \\land C_2 \\land \\cdots = C_2 \\land \\cdots.\n$$\n\n### DPLL search\n\n**DPLL** (Davis–Putnam–Logemann–Loveland) combines propagation with decisions and backtracking:\n\n1. Choose an unassigned $p_i$ and try one truth value.\n2. Propagate until no further assignment is forced.\n3. If all clauses are satisfied, report a satisfying assignment. If a clause is empty, a conflict has occurred: undo assignments back to the most recent decision with an **untried branch**, then explore that branch. If no untried branch remains anywhere, the formula is unsatisfiable. Otherwise choose another variable and continue.\n\nVariable-selection and branch-order heuristics can change the search-tree size substantially; their performance depends on the formula.\n\n### Source example\n\n$$\n(p_1 \\lor p_2 \\lor \\neg p_3) \\land (\\neg p_1 \\lor p_2 \\lor p_3) \\land (\\neg p_1 \\lor \\neg p_2 \\lor p_3) \\land (p_1 \\lor p_3) \\land (\\neg p_1 \\lor \\neg p_3).\n$$\n\nThe notes sketch one search order and invite you to build a different search tree and compare sizes. That exercise is left open here.",
+        "checks": [
+          "Correction: the PDF says that with $p=\\bot$, $a=\\top$ the clause $(p \\lor \\neg a \\lor \\neg q)$ forces $q = \\top$. Since the clause reduces to $(\\neg q)$ (as the PDF itself states next), it forces $q = \\bot$. The reading uses the correct value.",
+          "The 'Tree 2' prompt is left as a student exercise and not solved."
+        ],
+        "id": "supp-yeet-session-reading-2"
+      },
+      {
+        "number": 3,
+        "title": "CDCL, Sudoku & mathematical formalization",
+        "sourcePages": [
+          3
+        ],
+        "markdown": "### CDCL\n\n**Conflict-driven clause learning (CDCL)** makes decisions quickly and, when a conflict arises, analyses it to derive a new **learned clause** that is added to the formula, preventing the same conflict from recurring. Strength: effective on large, 'easy' industrial formulas. Weakness: hard to parallelize.\n\n### Encoding Sudoku in SAT\n\nIntroduce variables $x_{i,j,n}$ for $1 \\le i,j,n \\le 9$, meaning 'cell $(i,j)$ contains $n$'.\n\n*Every cell has a number* (at-least-one clause per cell):\n\n$$\nx_{1,1,1} \\lor x_{1,1,2} \\lor \\cdots \\lor x_{1,1,9}\n$$\n\n*Each number appears at most once per row*: in row $3$ two different cells $j \\ne k$ cannot both hold $7$, i.e. $\\neg(x_{3,j,7} \\land x_{3,k,7})$. By De Morgan this is the clause\n\n$$\n\\neg x_{3,j,7} \\lor \\neg x_{3,k,7}\n$$\n\nLoop over all pairs $j \\ne k$, all rows, and all digits, then repeat the same pattern for columns and $3\\times 3$ subgrids. Given clues are unit clauses. A satisfying assignment is then a completed grid; the notes mention a Lean implementation if time permits.\n\n### Formalization in mathematics\n\nThe history of mathematics tracks the history of **formalization**: building rigorous reasoning from axioms, moving from 'how do I compute this?' to 'why is this universally true?'. The Greeks introduced proof; Euclid derived geometry from a finite axiom set. Later, informal language gave way to precise notation, and definitions were refined to remove paradoxes (e.g. Russell's paradox).\n\nToday much formalization is **computer formalization**: a machine checks the proof instead of a human. Advantages cited: speed, accuracy, accessibility, and a foundation for automating mathematical discovery.\n\n### Lean\n\n**Lean** is an open-source programming language and interactive theorem prover, freely available and community-maintained.",
+        "checks": [
+          "Correction: the PDF writes the De Morgan result as $\\neg x_{3,j,7} \\land x_{3,k,7}$; the correct at-most-one clause is the disjunction $\\neg x_{3,j,7} \\lor \\neg x_{3,k,7}$.",
+          "Clue encoding as unit clauses is a standard detail added for completeness; the PDF only mentions the constraints."
+        ],
+        "id": "supp-yeet-session-reading-3"
+      },
+      {
+        "number": 4,
+        "title": "Lean & natural deduction",
+        "sourcePages": [
+          4
+        ],
+        "markdown": "### Lean as language and proof assistant\n\nLean is both a programming language and a **proof assistant**: it formally checks proofs and offers **tactics** that automate routine steps. The notes' slogan is 'if it compiles, your math is valid'. More precisely: if Lean accepts a proof of a formally stated theorem, then that encoded statement follows from Lean's axioms, as checked by a small trusted **kernel**. The guarantee is only as good as the faithfulness of the formal statement; compiling arbitrary code proves nothing by itself.\n\n### Curry–Howard correspondence\n\nThere is a correspondence between logic and programming: **propositions are types** and **proofs are programs** (terms of that type). Writing a proof is writing a program whose type is the proposition; if it type checks, the proof is correct. Lean is based on **dependent type theory**, where types may depend on values. Every expression has a type, and the kernel checks that expressions are well-formed and well-typed.\n\n### Natural deduction\n\n**Natural deduction** (Gentzen, 1930s) is a formal system for proving propositional formulas. Every proof derives a conclusion from a finite set of hypotheses $\\{B, C, \\dots\\}$. Rules come in **introduction** and **elimination** pairs.\n\nConjunction:\n\n$$\n\\frac{A \\quad B}{A \\land B}\\ (\\land I) \\qquad \\frac{A \\land B}{A}\\ (\\land E_1) \\qquad \\frac{A \\land B}{B}\\ (\\land E_2)\n$$\n\nRules stack into **proof trees**, e.g. from $A$, $B$, $C$ derive $A \\land B$ and then $(A \\land B) \\land C$.\n\nDisjunction:\n\n$$\n\\frac{A}{A \\lor B}\\ (\\lor I_1) \\qquad \\frac{B}{A \\lor B}\\ (\\lor I_2)\n$$\n\nElimination $(\\lor E)$: from $A \\lor B$, a derivation of $C$ assuming $A$, and a derivation of $C$ assuming $B$, conclude $C$, discharging both assumptions. This is **proof by cases**.",
+        "checks": [
+          "Qualified the PDF's slogan 'if it compiles, your math is valid': Lean acceptance certifies the encoded statement relative to its axioms and trusted kernel, not arbitrary informal claims.",
+          "Typo in source ('conclusion q ... A follows from B, C') harmonised to a single conclusion variable."
+        ],
+        "id": "supp-yeet-session-reading-4"
+      },
+      {
+        "number": 5,
+        "title": "Proof construction & Lean proof modes",
+        "sourcePages": [
+          5
+        ],
+        "markdown": "### Remaining rules\n\nImplication:\n\n$$\n\\frac{\\begin{array}{c} [A] \\\\ \\vdots \\\\ B \\end{array}}{A \\to B}\\ (\\to I) \\qquad \\frac{A \\to B \\quad A}{B}\\ (\\to E)\n$$\n\n$(\\to I)$ assumes $A$ temporarily, derives $B$, then discharges the assumption. $(\\to E)$ is *modus ponens*.\n\nNegation, treating $\\neg A$ as $A \\to \\bot$:\n\n$$\n\\frac{\\begin{array}{c} [A] \\\\ \\vdots \\\\ \\bot \\end{array}}{\\neg A}\\ (\\neg I) \\qquad \\frac{\\neg A \\quad A}{\\bot}\\ (\\neg E)\n$$\n\n### Reading and building proofs\n\nNatural deduction exposes proof structure. We usually **read backward**: what is the goal, and which rule produced it? Construction also runs backward: apply introduction rules to the goal until stuck, then use elimination rules on hypotheses to work forward. Lean supports both directions; backward reasoning helps search, forward reasoning reads well in finished proofs.\n\n**Example 1.** Assume $A \\to B$ and $B \\to C$; show $A \\to C$. Assume $A$ (label 1). By $(\\to E)$ with $A \\to B$ get $B$; by $(\\to E)$ with $B \\to C$ get $C$. Discharge assumption 1 with $(\\to I)$ to conclude $A \\to C$.\n\n**Example 2.** Assume $A \\lor B$, $A \\to C$, $B \\to D$; show $C \\lor D$. Case $A$: get $C$ by $(\\to E)$, then $C \\lor D$ by $(\\lor I_1)$. Case $B$: get $D$, then $C \\lor D$ by $(\\lor I_2)$. Combine with $(\\lor E)$ on $A \\lor B$.\n\n### Proofs in Lean\n\nLean is a **type checker**: we write expressions and it verifies they are well-formed. Proofs can be written in two modes. In **term mode**, the proof is a direct syntactic expression (a program of the proposition's type). The second mode, tactic mode, is introduced on the next page.",
+        "checks": [
+          "Proof trees from the PDF are rendered as prose step sequences with assumption labels; no mathematical changes."
+        ],
+        "id": "supp-yeet-session-reading-5"
+      },
+      {
+        "number": 6,
+        "title": "Lean resources & formal verification",
+        "sourcePages": [
+          6
+        ],
+        "markdown": "### Tactic mode\n\nIn **tactic mode**, tactics scaffold the proof interactively: less code, faster to write, and Lean compiles the finished tactic script into a proof term that the kernel checks. A proof state consists of **hypotheses** and a **goal**. Tactics transform the goal into something easier, pushing it upward toward the hypotheses. For example, to prove $B \\lor C$ one may apply the disjunction introduction rule and reduce the goal to just $B$. This mirrors the backward reasoning of natural deduction.\n\n### Resources\n\nThe notes recommend the Natural Number Game, the Lean Game Server, *Logic and Proof* by Avigad et al. (the main inspiration for the session), and the short introduction *A glimpse of Lean*.\n\n### Why learn Lean?\n\n**Formal verification** matters in research mathematics and in hardware and software, wherever rigorous correctness checks are valuable. Machine-checked proofs remove human error in checking, can speed up parts of research, and enable large-scale collaboration: the community maintains shared libraries such as **Mathlib**, formalizing mathematics area by area.\n\nIn machine learning, Lean serves as a **guardrail**: a proof produced by a model is accepted only if it passes a deterministic check against the encoded statement and Lean's axioms. This rules out unsupported steps in the verified part and gives interpretability, and generate-then-verify loops are a central paradigm in automated theorem proving. The scope remains: verification certifies the formal statement, not the informal claim unless the formalization is faithful.\n\n### Why learn SAT?\n\nModern programs and processors have combinatorially many states, so automated **verification and validation** techniques, many built on SAT solvers, are highly valuable. The next page expands on applications.",
+        "checks": [
+          "Omitted the PDF's reference to a specific recent AI paper and its listed 'breakthroughs'; such dated claims are not verifiable here and the reading focuses on course concepts.",
+          "Clarified that Lean's guardrail certifies encoded statements relative to axioms and the trusted kernel."
+        ],
+        "id": "supp-yeet-session-reading-6"
+      },
+      {
+        "number": 7,
+        "title": "Applications of SAT",
+        "sourcePages": [
+          7
+        ],
+        "markdown": "### Hardware and software verification\n\nIndustry relies on rigorous design methodologies and exhaustive **simulation-based** testing to confirm design requirements. Because simulation is costly and cannot cover every case, **formal verification** methods based on **model checking** and **theorem proving** were developed as an alternative or complement.\n\nEfficient SAT solvers have driven success in hardware verification: a circuit property can be encoded as a propositional formula whose satisfiability corresponds to the existence of a bug, so an unsatisfiable result certifies correctness of the encoded property. Published case studies have increased confidence that SAT-based techniques are a core part of future computer-aided verification tools. Software developers likewise seek reliability guarantees in the internet and mobile era.\n\n### Optimization\n\nSAT-like techniques (and extensions such as MaxSAT and SMT) are applied to **optimization** problems: scheduling, routing, resource allocation and other logistics. The notes cite large cloud providers' enthusiasm for formal methods as an example of this industrial uptake.\n\n### AI and machine learning\n\nActive research explores combining SAT with AI/ML in both directions. Some AI problems, such as graph properties or systems of constraints, can be cast in propositional logic and handed to SAT-style solvers; conversely, learned heuristics can guide solver decisions (recall the variable and direction heuristics of DPLL/CDCL). Solver-based reasoning also offers deterministic checks that complement statistical models.\n\n### Takeaway\n\nThe session connects three layers: propositional logic as the language, SAT solving (propagation, DPLL, CDCL) as automated search for satisfying assignments, and Lean as a checker for structured proofs. All three rest on the same idea: reduce a question to a precise formal object that a machine can verify.",
+        "checks": [
+          "The PDF's remarks on text solvers and specific company practice are paraphrased cautiously; the brief mentions of MaxSAT/SMT and bug-as-satisfiability encoding are standard context added for clarity, not source claims."
+        ],
+        "id": "supp-yeet-session-reading-7"
+      }
+    ]
+  },
+  "supp-sprague-grundy": {
+    "model": "claude-fable-5-1",
+    "sourceSha256": "7f3109b85038a48695ab2053072fec3d7a43cd9ca09936985e0b1de633e4b5c3",
+    "readings": [
+      {
+        "number": 1,
+        "title": "Combinatorial game theory & Nim",
+        "sourcePages": [
+          1
+        ],
+        "markdown": "### Sequential games with perfect information\n\nCombinatorial game theory studies games in which two (or more) players move in turn and every player can see the entire state at all times. Chess and Go are standard examples: nothing is hidden and nothing is random.\n\n### Impartial games\n\nThe Sprague–Grundy theorem concerns **impartial** games, where the available moves depend only on the position, not on whose turn it is, and the winning condition is the same for both players. The notes list the defining features:\n\n- two players alternate turns until a terminal position is reached;\n- the winner is decided when no further move is possible (under **normal play**, the player who cannot move loses);\n- from any position only finitely many moves are available;\n- every move legal for one player is legal for the other;\n- no chance is involved.\n\nOne hypothesis should be made explicit: the game must **terminate**, i.e. every sequence of moves is finite, so there are no cycles or infinite plays. Finite branching alone does not guarantee this (a game could allow moving back and forth forever). The Sprague–Grundy theorem applies to terminating impartial normal-play games; this is what makes the later structural induction on positions well founded.\n\n### Nim\n\nNim is the model impartial game. It is played with one or more heaps, each initially containing a positive integer number of pebbles. On a turn a player removes one or more pebbles from **exactly one** heap. The player who removes the last pebble wins; equivalently, the player who faces no pebbles loses.",
+        "checks": [
+          "Clarified the scope of the theorem: it applies to impartial normal-play games that terminate (no infinite play or loops); the source lists only finite branching, which alone does not exclude cycles.",
+          "The source phrase 'applies equally to both students' was rendered as 'both players'."
+        ],
+        "id": "supp-sprague-grundy-reading-1"
+      },
+      {
+        "number": 2,
+        "title": "Positions, nimbers & single-heap games",
+        "sourcePages": [
+          2
+        ],
+        "markdown": "### Positions as sets of options\n\nA general position is written as an ordered pair $(A \\mid B)$, where $A$ and $B$ are the sets of positions each player may move to. The zero game $(\\{\\} \\mid \\{\\})$ has no moves for anyone. In an impartial game both players always have the same options, so $A = B$ at every position, and it is customary to write a position as a **single set** of options. The notes use this convention throughout.\n\n### Single-heap Nim and nimbers\n\nThe empty heap has no moves; its position is $\\{\\}$, abbreviated $*0$. A heap of one pebble has exactly one move, to the empty heap, so its position is $\\{*0\\}$, abbreviated $*1$. A heap of $n$ pebbles allows leaving any number of pebbles from $0$ to $n-1$, which yields the recursive definition\n\n$$\n*0 = \\{\\}, \\qquad *(n+1) = *n \\cup \\{*n\\}.\n$$\n\nUnrolling this gives the equivalent description\n\n$$\n*n = \\{*0, *1, \\dots, *(n-1)\\}.\n$$\n\nThese positions $*n$ are called **nimbers**. Each element of the set is a position one can move to, and choosing $*k$ as a move means leaving the opponent a single heap of exactly $k$ pebbles. The nimbers will serve as the canonical representatives to which every impartial position is eventually shown to be equivalent.",
+        "checks": [],
+        "id": "supp-sprague-grundy-reading-2"
+      },
+      {
+        "number": 3,
+        "title": "A two-heap game",
+        "sourcePages": [
+          3
+        ],
+        "markdown": "### A sample play\n\nStart with heap $X$ of $3$ pebbles and heap $Y$ of $2$ pebbles. The notes trace the game: Alice takes one from $X$, Bob one from $Y$, Alice one from $X$, Bob one from $Y$, Alice takes the last pebble from $X$, and Bob, facing no pebbles, has lost.\n\n### Reconstructing positions backwards\n\n- At step 6 Bob faces the empty position $*0$.\n- At step 5 Alice has one pebble; every move leads to $*0$, so her position is $\\{*0\\} = *1$.\n- At step 4 Bob has two heaps of one pebble each. Either move leaves a single one-pebble heap, so his position is $\\{*1\\}$. Note that this is **not** the same set as $*2 = \\{*0, *1\\}$, since there is no move directly to $*0$.\n- At step 3 Alice has $2$ pebbles in $X$ and $1$ in $Y$. Her three moves lead to $*2$ (remove the pebble in $Y$), to $\\{*1\\}$ (remove one from $X$), or to $*1$ (remove both from $X$). Her position is therefore\n\n$$\n\\{*2,\\ \\{*1\\},\\ *1\\}.\n$$\n\n### Takeaway\n\nContinuing further back is mechanical and not very illuminating. The key observation is **symmetry**: the labels of the heaps are irrelevant; only the multiset of heap sizes determines the structure of a position. This motivates a way of combining positions that treats the component games uniformly, developed on the next page.",
+        "checks": [],
+        "id": "supp-sprague-grundy-reading-3"
+      },
+      {
+        "number": 4,
+        "title": "Combining games & winning/losing positions",
+        "sourcePages": [
+          4
+        ],
+        "markdown": "### Sum of positions\n\nIf $S$ and $S'$ are positions of two games played side by side, a move in the combined game changes exactly one component. The **sum** is therefore\n\n$$\nS + S' = \\{\\, s + S' \\mid s \\in S \\,\\} \\cup \\{\\, S + s \\mid s \\in S' \\,\\}.\n$$\n\nThis addition is associative and commutative; a two-heap Nim position is just the sum of two single-heap nimbers.\n\n### $\\mathcal{P}$ and $\\mathcal{N}$ positions\n\nA position is a $\\mathcal{P}$ **position** if the *previous* player (the one who just moved) wins with correct play, i.e. the player to move has no winning strategy. It is an $\\mathcal{N}$ **position** if the *next* player (the one to move) has a winning strategy. Every $*n$ with $n > 0$ is an $\\mathcal{N}$ position: take the whole heap. The recursive characterisation is\n\n- a position is $\\mathcal{P}$ iff **every** move leads to an $\\mathcal{N}$ position;\n- a position is $\\mathcal{N}$ iff **some** move leads to a $\\mathcal{P}$ position.\n\nThe terminal position (no moves) is vacuously $\\mathcal{P}$.\n\n### Equivalence\n\nTwo positions $G, G'$ are **equivalent**, written $G \\approx G'$, if for every position $H$, the outcome classes of $G + H$ and $G' + H$ agree. Merely sharing an outcome class is too weak: $*1$ and $*2$ are both $\\mathcal{N}$, yet $*1 + *1$ is $\\mathcal{P}$ (mirror the opponent) while $*2 + *1$ is $\\mathcal{N}$. Equivalence captures positions that behave identically in every context.",
+        "checks": [
+          "The source states the N-position characterisation with 'if'; it holds as 'iff' and is stated so here."
+        ],
+        "id": "supp-sprague-grundy-reading-4"
+      },
+      {
+        "number": 5,
+        "title": "Equivalence lemmas & the theorem",
+        "sourcePages": [
+          5
+        ],
+        "markdown": "### Lemma 1: adding a $\\mathcal{P}$ position changes nothing\n\nFor any position $G$ and any $\\mathcal{P}$ position $A$, $G \\approx A + G$; that is, $G + H$ and $A + G + H$ have the same outcome class for every $H$.\n\n*Sketch.* If $G + H$ is $\\mathcal{P}$, the second player answers any move in $A$ with the winning reply in $A$ and any move in $G + H$ with the winning reply there, so $A + G + H$ is also $\\mathcal{P}$. If $G + H$ is $\\mathcal{N}$, the first player makes the winning move in $G + H$, reaching the previous case, so $A + G + H$ is $\\mathcal{N}$.\n\n### Lemma 2: equivalence via sums\n\n$G \\approx G'$ **iff** $G + G'$ is a $\\mathcal{P}$ position.\n\n*Forward.* If $G \\approx G'$, take $H = G$: then $G + G$ and $G' + G$ share an outcome class. But $G + G$ is $\\mathcal{P}$ by the copycat strategy (mirror every move in the other copy), so $G' + G$ is $\\mathcal{P}$.\n\n*Backward.* If $G + G'$ is $\\mathcal{P}$, Lemma 1 gives $G \\approx G + (G + G') \\approx G' + (G + G)$, using associativity and commutativity. Since $G + G$ is $\\mathcal{P}$, Lemma 1 again gives $G' + (G + G) \\approx G'$. Transitivity of $\\approx$ (easy to check from the definition) yields $G \\approx G'$.\n\n### The theorem\n\n**Sprague–Grundy.** Every position of a (terminating) impartial normal-play game is equivalent to a single Nim heap $*n$ for some $n \\ge 0$. A $\\mathcal{P}$ position is equivalent to $*0$ and an $\\mathcal{N}$ position to some $*n$ with $n > 0$. The proof proceeds by structural induction on positions.",
+        "checks": [
+          "The source's forward-direction sentence uses $G \\approx G$ where the hypothesis needs $G \\approx G'$; corrected here.",
+          "Restated the hypothesis that the game terminates, which the induction relies on."
+        ],
+        "id": "supp-sprague-grundy-reading-5"
+      },
+      {
+        "number": 6,
+        "title": "Structural induction & minimum exclusion",
+        "sourcePages": [
+          6
+        ],
+        "markdown": "### Structural induction\n\nPositions are built recursively from their options, starting from terminal positions. Prove a property for terminal positions, then show that it passes from all options of a position to the position itself. Terminating play makes this induction well founded.\n\n### Base case\n\nIf $G$ has no moves, then $G \\approx *0$: for any $H$, both $G + H$ and $*0 + H$ allow moves only in $H$, so their outcome classes coincide.\n\n### Inductive step and mex\n\nLet $G = \\{G_1, \\dots, G_k\\}$ and assume $G_i \\approx *n_i$ for all $i$. Define\n\n$$\nm = \\operatorname{mex}\\{n_1, \\dots, n_k\\},\n$$\n\nthe least non-negative integer absent from the set. The target is $G \\approx *m$.\n\nFirst replace each option by its equivalent nimber to form $G' = \\{*n_1, \\dots, *n_k\\}$. A move in either component of $G + G'$ can be answered in the other: match $G_i$ with $*n_i$, or vice versa. This reaches $G_i + *n_i$, a $\\mathcal{P}$ position by the induction hypothesis and Lemma 2. Hence $G \\approx G'$.\n\nTo show that $G' + *m$ is $\\mathcal{P}$, consider the second player's replies:\n\n1. A move from $*m$ to $*m'$ has $m' < m$. The mex property guarantees an option $*m'$ in $G'$, so the reply produces $*m' + *m'$.\n2. A move from $G'$ to $*n$ with $n < m$ can be matched by moving $*m$ to $*n$.\n3. A move from $G'$ to $*n$ with $n > m$ can be answered by moving that $*n$ to $*m$.\n\nNo option has $n=m$. Every reply reaches a $\\mathcal{P}$ position. Therefore $G \\approx G' \\approx *m$, and the integer $m$ is the **Grundy value** of $G$.",
+        "checks": [
+          "The source's first case misidentifies the excluded value. It is $m$, not $m'$, that is the mex; every $m'<m$ occurs among the $n_i$, so $*m'$ is an option of $G'$. The wording is corrected without changing the argument."
+        ],
+        "id": "supp-sprague-grundy-reading-6"
+      },
+      {
+        "number": 7,
+        "title": "Multiple positions & the XOR nim-sum",
+        "sourcePages": [
+          7
+        ],
+        "markdown": "### The nim-sum rule\n\nIf a position is a sum of finitely many terminating impartial normal-play components with Grundy values $g_1, \\dots, g_k$, its Grundy value is the bitwise XOR\n\n$$\ng_1 \\oplus g_2 \\oplus \\cdots \\oplus g_k,\n$$\n\ncalled the **nim-sum**. The position is $\\mathcal{P}$ exactly when the nim-sum is $0$.\n\n### Why nim-sum zero is losing\n\nStart with Nim heaps whose nim-sum is $0$. Any move changes exactly one heap, so the new nim-sum $s$ is nonzero. Let its highest set bit be at position $d$. Some remaining heap $h$ has a $1$ in bit $d$. Replacing $h$ by $h \\oplus s$ clears that bit and alters only lower bits, so $h \\oplus s<h$: the reply is legal. The total nim-sum becomes\n\n$$\ns \\oplus h \\oplus (h \\oplus s)=0.\n$$\n\nThe second player can keep restoring nim-sum $0$. Since the number of pebbles decreases, the first player eventually has no move. The same construction gives a move to nim-sum $0$ from any nonzero nim-sum, establishing that those positions are $\\mathcal{N}$.\n\nSprague–Grundy equivalence lets us replace each component by its nimber and apply the same rule to their sum.\n\n### The source's two-heap example\n\nFor heaps of $3$ and $2$,\n\n$$\n3 \\oplus 2=11_2 \\oplus 10_2=01_2=1.\n$$\n\nThe integer Grundy value is $1$: the position is equivalent to nimber $*1$ and is $\\mathcal{N}$. Reducing the heap of $3$ to $2$ leaves the symmetric position $*2+*2$, with nim-sum $0$. This is the worked example already supplied in the PDF.",
+        "checks": [
+          "The source argues only that nim-sum 0 is losing; the complementary fact (nonzero nim-sum admits a move to 0) is noted since it is needed for the full rule."
+        ],
+        "id": "supp-sprague-grundy-reading-7"
+      },
+      {
+        "number": 8,
+        "title": "Games to explore: Kayles & Grundy’s game",
+        "sourcePages": [
+          8
+        ],
+        "markdown": "The source ends with two games to explore. These are **practice questions**, not worked examples; their outcomes and solution tables are deliberately not supplied here.\n\n### Kayles\n\nStart with $n$ pins arranged in a row. On a turn, a player may knock down **one pin** or **two adjacent pins**. Play follows the normal-play convention: the player who has no legal move loses.\n\n**Question from the source:** for $n \\le 10$, which starting positions are winning and which are losing?\n\nWhen describing a position, keep track of the remaining rows and which pins are adjacent. The rules concern the arrangement, not just the total number of pins.\n\n### Grundy's game\n\nStart with a single pile of $n$ pebbles. On a turn, a player must split one existing pile into **two nonempty piles of unequal size**. As the source illustrates, a pile of $6$ may become $1+5$ or $2+4$, but not $3+3$.\n\n**Question from the source:** for $n \\le 10$, which starting positions are winning?\n\n### Connect the ideas\n\nThe earlier readings introduced terminal positions, $\\mathcal{P}$ and $\\mathcal{N}$ outcomes, equivalent positions, $\\operatorname{mex}$, and the XOR operation $\\oplus$. Decide which of these ideas helps you describe the legal moves before attempting an outcome classification. Keep your own reasoning separate from the source's supplied examples.",
+        "checks": [
+          "Both practice questions are retained as posed; no outcomes, tables, or recurrence solutions are given."
+        ],
+        "id": "supp-sprague-grundy-reading-8"
+      }
+    ]
+  }
+}

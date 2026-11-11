@@ -15,6 +15,7 @@
     }
   },
   "references": [
+    { "path": "../../lib/auth-web" },
     { "path": "../../lib/course-content" },
     {
       "path": "../../lib/api-client-react"

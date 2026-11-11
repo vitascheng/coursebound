@@ -7,8 +7,15 @@
  */
 
 export interface PlanStep {
+  /**
+     * @minimum 1
+     * @maximum 180
+     */
   minutes: number;
+  /** @minLength 1 */
   title: string;
+  /** @minLength 1 */
   activity: string;
+  /** @minLength 1 */
   sourceId: string;
 }

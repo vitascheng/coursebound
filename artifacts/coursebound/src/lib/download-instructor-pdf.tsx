@@ -49,7 +49,7 @@ function protectedRanges(root: HTMLElement, pageHeight: number): PdfProtectedRan
 }
 
 /** Local export only: no upload, server storage, or extra AI request. */
-export async function downloadInstructorPdf(doc: InstructorPdfDocument): Promise<void> {
+export async function downloadInstructorPdf(doc: InstructorPdfDocument): Promise<Blob> {
   if (!doc.markdown.trim()) throw new Error('There is no generated content to export yet.');
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
   const host = document.createElement('div');
@@ -93,12 +93,14 @@ export async function downloadInstructorPdf(doc: InstructorPdfDocument): Promise
       pdf.setTextColor('#64748b');
       pdf.text(`CourseBound | ${i + 1} / ${pages.length}`, 16, 290);
     }
-    const url = URL.createObjectURL(pdf.output('blob'));
+    const blob = pdf.output('blob');
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = doc.filename.replace(/[^a-zA-Z0-9_.-]/g, '-');
     document.body.append(a);
     try { a.click(); } finally { a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
+    return blob;
   } finally {
     root.unmount();
     host.remove();

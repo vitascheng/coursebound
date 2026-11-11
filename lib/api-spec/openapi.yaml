@@ -11,6 +11,359 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /course-files:
+    get:
+      operationId: getCourseFiles
+      summary: Published classroom files and shared student layout
+      responses:
+        "200":
+          description: Published manifest
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileManifest" }
+  /instructor/files:
+    get:
+      operationId: getInstructorFiles
+      responses:
+        "200":
+          description: Teacher file console
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InstructorFileConsole" }
+  /instructor/files/uploads:
+    post:
+      operationId: requestCourseFileUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseFileUpload" }
+      responses:
+        "201":
+          description: Authorized temporary direct upload
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileUploadTicket" }
+  /instructor/files/resources/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, maxLength: 100 } }
+    patch:
+      operationId: renameCourseFile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseFileRename" }
+      responses:
+        "200":
+          description: Renamed resource
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileResource" }
+    delete:
+      operationId: deleteCourseFile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseFileAction" }
+      responses:
+        "200":
+          description: Archived resource and unpublished shortcuts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileManifest" }
+  /instructor/files/layout:
+    put:
+      operationId: publishCourseFileLayout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseFileLayoutInput" }
+      responses:
+        "200":
+          description: Shared published layout
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileManifest" }
+  /instructor/files/versions/{id}/complete:
+    post:
+      operationId: completeCourseFileUpload
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseFileAction" }
+      responses:
+        "200":
+          description: Verified immutable uploaded version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileVersion" }
+  /instructor/files/versions/{id}/index:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: indexCourseFile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseFileAction" }
+      responses:
+        "200":
+          description: Resumable indexing batch; repeat until needs_review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileVersion" }
+    put:
+      operationId: reviewCourseFileIndex
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseFileIndexReview" }
+      responses:
+        "200":
+          description: Validated new-version directory and problem bindings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileVersion" }
+  /instructor/files/versions/{id}/publish:
+    post:
+      operationId: publishCourseFileVersion
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseFilePublish" }
+      responses:
+        "200":
+          description: Published version or activated textbook; older versions retained
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileManifest" }
+  /course-files/versions/{id}:
+    get:
+      operationId: getCourseFileVersion
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Authorized version, contents and fresh source bindings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileVersion" }
+  /course-files/versions/{id}/content:
+    get:
+      operationId: getCourseFileContent
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Authenticated immutable file stream; video range requests supported
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+  /course-files/versions/{id}/download:
+    get:
+      operationId: downloadCourseFile
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Authenticated original file download
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+  /course-files/pages:
+    get:
+      operationId: getCourseFilePage
+      parameters:
+        - { name: versionId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Native Markdown and LaTeX study page
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFilePage" }
+  /course-files/sources/{id}:
+    get:
+      operationId: getCourseFileSource
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Version-bound citation, never reinterpreted against the active textbook
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFilePage" }
+  /course-files/problems/{id}:
+    get:
+      operationId: getCourseFileProblem
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: New-version problem statement only; no inherited or generated solution
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileProblem" }
+  /tutor/conversations:
+    get:
+      operationId: listTutorConversations
+      summary: List only the signed-in account's saved tutor topics
+      parameters:
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: search, in: query, schema: { type: string, maxLength: 200 } }
+        - { name: kind, in: query, schema: { type: string, enum: [workspace, problem] } }
+        - { name: problemId, in: query, schema: { type: string, maxLength: 80 } }
+      responses:
+        "200":
+          description: Owned topics; instructor status does not grant access to other users' private topics
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TutorConversationList" }
+        "400": { description: Invalid filter }
+        "401": { description: Login required }
+        "403": { description: Account verification required }
+    post:
+      operationId: createTutorConversation
+      summary: Start a private account-owned tutor topic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TutorConversationInput" }
+      responses:
+        "201":
+          description: New saved topic; not permission to share with instructors
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TutorConversation" }
+        "400": { description: Invalid topic or exercise }
+        "401": { description: Login required }
+        "403": { description: Account verification required }
+        "409": { description: Signed-in account changed }
+  /tutor/conversations/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getTutorConversation
+      summary: Read owned topic metadata
+      responses:
+        "200":
+          description: Owned topic
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TutorConversation" }
+        "401": { description: Login required }
+        "403": { description: Account verification required }
+        "404": { description: Topic missing or not owned }
+    patch:
+      operationId: renameTutorConversation
+      summary: Rename an owned topic without changing its original messages or source binding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TutorConversationRename" }
+      responses:
+        "200":
+          description: Renamed topic
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TutorConversation" }
+        "400": { description: Invalid title }
+        "401": { description: Login required }
+        "403": { description: Account verification required }
+        "404": { description: Topic missing or not owned }
+        "409": { description: Account or topic version changed }
+    delete:
+      operationId: deleteTutorConversation
+      summary: Delete an owned topic and its currently shared copies; downloaded reports cannot be recalled
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TutorConversationDelete" }
+      responses:
+        "200":
+          description: Personal topic and linked shared originals deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted: { type: boolean }
+        "401": { description: Login required }
+        "403": { description: Account verification required }
+        "404": { description: Topic missing or not owned }
+        "409": { description: Account or topic version changed }
+  /tutor/exchanges:
+    get:
+      operationId: listTutorExchanges
+      summary: Read an owned topic's original questions and server replies with stable pagination
+      parameters:
+        - { name: conversationId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: beforeSequence, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        "200":
+          description: Full original text per exchange; older pages remain available
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TutorExchangeList" }
+        "400": { description: Invalid cursor }
+        "401": { description: Login required }
+        "403": { description: Account verification required }
+        "404": { description: Topic missing or not owned }
+  /classroom/update:
+    get:
+      operationId: getClassUpdate
+      summary: Read the current shared class announcement
+      responses:
+        "200":
+          description: Published announcement, or an empty announcement at version zero
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClassUpdate" }
+        "401":
+          description: Sign-in required
+        "403":
+          description: Password change required
+    put:
+      operationId: publishClassUpdate
+      summary: Publish or clear the announcement as a verified instructor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClassUpdateInput" }
+      responses:
+        "200":
+          description: Announcement saved for the entire class; empty content clears it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClassUpdate" }
+        "400":
+          description: Invalid content or version
+        "401":
+          description: Sign-in required
+        "403":
+          description: Instructor access or same-origin request required
+        "409":
+          description: Another instructor changed the announcement; reload before publishing
+        "415":
+          description: JSON request body required
   /course:
     get:
       operationId: getCourse
@@ -73,10 +426,66 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Plan" }
+        "400":
+          description: Invalid topic, duration, or teaching request
+        "422":
+          description: No matching course sources were found
+        "403":
+          description: The selected recommendation is no longer released
+        "429":
+          description: Please pause before generating more materials
+        "503":
+          description: Material generation is unavailable; no substitute draft was generated
+  /instructor/teaching-topics:
+    get:
+      operationId: getTeachingTopics
+      summary: Fresh privacy-filtered topic recommendations
+      parameters:
+        - in: query
+          name: scope
+          required: true
+          schema: { $ref: "#/components/schemas/InstructorScope" }
+        - in: query
+          name: period
+          required: true
+          schema: { $ref: "#/components/schemas/InstructorPeriod" }
+      responses:
+        "200":
+          description: Released aggregate themes only; custom course topics remain available
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InstructorSnapshot" }
+        "400":
+          description: Invalid source or reporting period
+        "503":
+          description: Aggregate recommendations unavailable
+  /instructor/quiz:
+    post:
+      operationId: createQuiz
+      summary: Draft an original problem-set-level ten-minute quiz for teacher review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuizInput" }
+      responses:
+        "200":
+          description: One or two original questions with answer space; no solution key
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QuizDraft" }
+        "400":
+          description: Invalid topic or question count
+        "422":
+          description: No matching problem-set questions were found
+        "429":
+          description: Please pause before generating more materials
+        "503":
+          description: Quiz generation unavailable; no placeholder quiz was generated
   /instructor/chat:
     post:
       operationId: sendInstructorMessage
-      summary: Discuss privacy-filtered student question themes, not homework answers
+      summary: Analyze explicitly shared full conversations or legacy tag evidence
       requestBody:
         required: true
         content:
@@ -84,16 +493,20 @@ paths:
             schema: { $ref: "#/components/schemas/InstructorChatInput" }
       responses:
         "200":
-          description: Instructor analysis grounded in a fresh aggregate snapshot
+          description: Source-checked full-chat analysis or a clearly labelled legacy aggregate
           content:
             application/json:
               schema: { $ref: "#/components/schemas/InstructorReply" }
         "400":
           description: Invalid analysis request
+        "401": { description: Login required }
+        "403": { description: Instructor access required }
+        "409": { description: Shared evidence was withdrawn during analysis }
+        "422": { description: Select a shorter period for a complete analysis }
         "429":
           description: Please pause before requesting another analysis
         "503":
-          description: Aggregate data unavailable
+          description: Complete analysis unavailable; no tag-only or partial transcript substitute returned
   /healthz:
     get:
       operationId: healthCheck
@@ -107,19 +520,935 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /auth/user:
+    get:
+      operationId: getCurrentAuthUser
+      responses:
+        "200":
+          description: Current browser authentication
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthUserEnvelope" }
+  /auth/registration-code:
+    post:
+      operationId: requestRegistrationCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegistrationRequest" }
+      responses:
+        "202":
+          description: Registration code accepted by email sender; no account created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RegistrationChallenge" }
+        "400": { description: Invalid Andrew ID }
+        "403": { description: Cross-site request denied }
+        "409": { description: Already signed in or Andrew ID already registered or reserved }
+        "429": { description: Request or resend limit reached }
+        "503": { description: Email sender unavailable }
+  /auth/registration-code/verify:
+    post:
+      operationId: verifyRegistrationCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegistrationCode" }
+      responses:
+        "200":
+          description: Registration code consumed and short-lived registration authorization returned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RegistrationAuthorization" }
+        "400": { description: "Invalid, expired, used or locked code" }
+        "403": { description: Cross-site request denied }
+        "409": { description: Already signed in }
+        "429": { description: Too many verification attempts }
+  /auth/register:
+    post:
+      operationId: registerStudent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StudentRegistration" }
+      responses:
+        "201":
+          description: Student account created and signed in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthUserEnvelope" }
+        "400": { description: Invalid Andrew ID or mismatching passwords }
+        "403": { description: Missing or invalid registration authorization or cross-site request denied }
+        "409": { description: Already signed in or Andrew ID already registered or reserved }
+        "429": { description: Too many attempts }
+  /auth/login:
+    post:
+      operationId: signInAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountCredentials" }
+      responses:
+        "200":
+          description: Signed in with a secure session cookie
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthUserEnvelope" }
+        "400": { description: Invalid input }
+        "401": { description: Invalid credentials }
+        "403": { description: Cross-site request denied }
+        "429": { description: Too many attempts }
+  /auth/logout:
+    post:
+      operationId: signOutAccount
+      responses:
+        "204": { description: App session deleted and cookie cleared }
+        "403": { description: Cross-site request denied }
+  /auth/password:
+    post:
+      operationId: changeAccountPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordChange" }
+      responses:
+        "200":
+          description: Password changed, other sessions revoked, session rotated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthUserEnvelope" }
+        "400": { description: Invalid or unchanged new password }
+        "401": { description: Login required or incorrect current password }
+        "403": { description: Cross-site request denied }
+        "409": { description: Account changed while request was in progress }
+        "429": { description: Too many attempts }
+  /auth/password-recovery:
+    post:
+      operationId: requestPasswordRecovery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecoveryRequest" }
+      responses:
+        "202":
+          description: Recovery requested without disclosing account existence
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecoveryChallenge" }
+        "400": { description: Invalid Andrew ID }
+        "403": { description: Cross-site request denied }
+        "429": { description: Request or resend limit reached }
+        "503": { description: Email sender unavailable }
+  /auth/password-recovery/verify:
+    post:
+      operationId: verifyRecoveryCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecoveryCode" }
+      responses:
+        "200":
+          description: Code consumed and short-lived password reset authorization returned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecoveryAuthorization" }
+        "400": { description: "Invalid, expired, used or locked code" }
+        "403": { description: Cross-site request denied }
+        "429": { description: Too many verification attempts }
+  /auth/password-recovery/reset:
+    post:
+      operationId: resetRecoveredPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecoveryPassword" }
+      responses:
+        "204": { description: Password reset and all affected account sessions revoked; sign in again }
+        "400": { description: "Invalid, mismatched or unchanged password" }
+        "403": { description: Invalid reset authorization or cross-site request }
+        "429": { description: Too many attempts or password service busy }
+  /classroom/access:
+    get:
+      operationId: getClassroomAccess
+      responses:
+        "200":
+          description: Server-verified course role, never a demo role
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClassroomAccess" }
+        "401": { description: Login required }
+  /classroom/threads:
+    get:
+      operationId: getClassroomThreads
+      parameters:
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Latest public questions, twenty per page
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClassroomThreadsPage" }
+        "401": { description: Login required }
+    post:
+      operationId: createClassroomThread
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClassroomThreadInput" }
+      responses:
+        "201":
+          description: Explicitly posted question, idempotent per author and request ID
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClassroomThread" }
+        "400": { description: Invalid question }
+        "401": { description: Login required }
+        "429": { description: Posting too quickly }
+  /classroom/threads/{threadId}:
+    get:
+      operationId: getClassroomThread
+      parameters:
+        - { name: threadId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Public question and reply summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClassroomThread" }
+        "401": { description: Login required }
+        "404": { description: Question not found }
+  /classroom/threads/{threadId}/replies:
+    get:
+      operationId: getClassroomReplies
+      parameters:
+        - { name: threadId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Latest forty replies in chronological order; cursor retrieves earlier replies
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClassroomRepliesPage" }
+        "401": { description: Login required }
+        "404": { description: Question not found }
+    post:
+      operationId: createClassroomReply
+      parameters:
+        - { name: threadId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClassroomReplyInput" }
+      responses:
+        "201":
+          description: Human reply with server-derived author identity and role
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClassroomReply" }
+        "400": { description: Invalid reply }
+        "401": { description: Login required }
+        "404": { description: Question not found }
+        "429": { description: Posting too quickly }
+  /classroom/rewrite:
+    post:
+      operationId: rewriteClassroomQuestion
+      description: Optional wording and LaTeX assistance only. Does not post or save the draft.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClassroomRewriteInput" }
+      responses:
+        "200":
+          description: Unpublished AI suggestion for student review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClassroomRewrite" }
+        "400": { description: Invalid draft }
+        "401": { description: Login required }
+        "429": { description: Rewrite quota reached }
+        "503": { description: Rewrite unavailable; keep the original draft }
+  /sharing/chat:
+    get:
+      operationId: getChatSharing
+      responses:
+        "200":
+          description: Account-bound full-chat consent; never inherited from tag consent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChatSharing" }
+        "401": { description: Login required }
+        "403": { description: Verified student account required }
+    put:
+      operationId: setChatSharing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChatSharingInput" }
+      responses:
+        "200":
+          description: Updated consent; disabling deletes all of this account's shared originals
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChatSharing" }
+        "400": { description: Invalid preference }
+        "401": { description: Login required }
+        "403": { description: Verified student and same-origin request required }
+        "409": { description: Consent changed in another session; refresh before confirming again }
+        "415": { description: JSON required }
+  /sharing/chat/conversations:
+    get:
+      operationId: listOwnSharedChats
+      parameters:
+        - $ref: "#/components/parameters/ChatOffset"
+        - $ref: "#/components/parameters/ChatLimit"
+        - $ref: "#/components/parameters/ChatSearch"
+        - $ref: "#/components/parameters/ChatPeriod"
+      responses:
+        "200":
+          description: Only the signed-in student's currently shared conversations
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SharedChatList" }
+        "401": { description: Login required }
+        "403": { description: Student account required }
+        "400": { description: Invalid search or pagination }
+  /sharing/chat/conversations/{id}:
+    get:
+      operationId: getOwnSharedChat
+      parameters:
+        - $ref: "#/components/parameters/ChatId"
+      responses:
+        "200":
+          description: Every currently shared exchange in this conversation without text truncation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SharedChatDetail" }
+        "401": { description: Login required }
+        "403": { description: Student account required }
+        "404": { description: "Missing, withdrawn or not owned by this student" }
+        "400": { description: Invalid conversation ID }
+  /instructor/shared-chats:
+    get:
+      operationId: listInstructorSharedChats
+      parameters:
+        - $ref: "#/components/parameters/ChatOffset"
+        - $ref: "#/components/parameters/ChatLimit"
+        - $ref: "#/components/parameters/ChatSearch"
+        - $ref: "#/components/parameters/ChatPeriod"
+      responses:
+        "200":
+          description: Currently consented student conversations; no account names or emails attached
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SharedChatList" }
+        "401": { description: Login required }
+        "403": { description: Instructor access required }
+        "400": { description: Invalid search or pagination }
+  /instructor/shared-chats/{id}:
+    get:
+      operationId: getInstructorSharedChat
+      parameters:
+        - $ref: "#/components/parameters/ChatId"
+      responses:
+        "200":
+          description: Full question and server-generated AI response for every shared exchange
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SharedChatDetail" }
+        "401": { description: Login required }
+        "403": { description: Instructor access required }
+        "404": { description: Missing or withdrawn }
+        "400": { description: Invalid conversation ID }
 components:
+  parameters:
+    ChatOffset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+    ChatLimit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+    ChatSearch:
+      name: search
+      in: query
+      schema: { type: string, maxLength: 200 }
+    ChatPeriod:
+      name: period
+      in: query
+      schema: { $ref: "#/components/schemas/InstructorPeriod" }
+    ChatId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
   schemas:
+    CourseFilePlacement:
+      type: object
+      required: [id, location]
+      properties:
+        id: { type: string, maxLength: 100 }
+        location: { type: string, enum: [home, handout] }
+    CourseFileSection:
+      type: object
+      required: [title, startPage, endPage]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        startPage: { type: integer, minimum: 1 }
+        endPage: { type: integer, minimum: 1 }
+    CourseFileProblemInput:
+      type: object
+      required: [label, question, page]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 120 }
+        question: { type: string, minLength: 1, maxLength: 12000 }
+        page: { type: integer, minimum: 1 }
+    CourseFileProblem:
+      allOf:
+        - { $ref: "#/components/schemas/CourseFileProblemInput" }
+        - type: object
+          required: [id, versionId, sourceId]
+          properties:
+            id: { type: string }
+            versionId: { type: string, format: uuid }
+            sourceId: { type: string }
+    CourseFileIndex:
+      type: object
+      required: [sections, problems, excludedTutorPages]
+      properties:
+        sections: { type: array, items: { $ref: "#/components/schemas/CourseFileSection" }, maxItems: 800 }
+        problems: { type: array, items: { $ref: "#/components/schemas/CourseFileProblemInput" }, maxItems: 3000 }
+        excludedTutorPages: { type: array, items: { type: integer, minimum: 1 }, maxItems: 800 }
+    CourseFileVersion:
+      type: object
+      required: [id, resourceId, number, title, description, name, contentType, size, builtin, status, revision, pageCount, formattedPages, failedPages, publishedAt, reviewedAt, error, viewHref, contentUrl, downloadUrl, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        resourceId: { type: string }
+        number: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        name: { type: string }
+        contentType: { type: string }
+        size: { type: integer }
+        builtin: { type: boolean }
+        status: { type: string, enum: [pending_upload, uploaded, indexing, needs_review, ready, published, archived, failed] }
+        revision: { type: integer }
+        pageCount: { type: integer }
+        formattedPages: { type: integer }
+        failedPages: { type: integer }
+        publishedAt: { type: [string, "null"] }
+        reviewedAt: { type: [string, "null"] }
+        error: { type: [string, "null"] }
+        viewHref: { type: string }
+        contentUrl: { type: [string, "null"] }
+        downloadUrl: { type: [string, "null"] }
+        createdAt: { type: string }
+        index: { $ref: "#/components/schemas/CourseFileIndex" }
+        problems: { type: array, items: { $ref: "#/components/schemas/CourseFileProblem" } }
+        sha256: { type: [string, "null"] }
+    CourseFileResource:
+      type: object
+      required: [id, title, description, kind, builtin, revision, viewHref, deleted, activeVersionId, versions]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        kind: { type: string }
+        builtin: { type: boolean }
+        revision: { type: integer }
+        viewHref: { type: string }
+        deleted: { type: boolean }
+        activeVersionId: { type: [string, "null"] }
+        versions: { type: array, items: { $ref: "#/components/schemas/CourseFileVersion" } }
+    CourseFileManifest:
+      type: object
+      required: [revision, layout, resources, activeTextbookVersionId]
+      properties:
+        revision: { type: integer }
+        layout: { type: array, items: { $ref: "#/components/schemas/CourseFilePlacement" } }
+        resources: { type: array, items: { $ref: "#/components/schemas/CourseFileResource" } }
+        activeTextbookVersionId: { type: [string, "null"] }
+    InstructorFileConsole:
+      allOf:
+        - { $ref: "#/components/schemas/CourseFileManifest" }
+        - type: object
+          required: [storageConfigured]
+          properties:
+            storageConfigured: { type: boolean }
+    CourseFileAction:
+      type: object
+      required: [expectedAccountId, expectedRevision]
+      properties:
+        expectedAccountId: { type: string, minLength: 1 }
+        expectedRevision: { type: integer, minimum: 1 }
+    CourseFileRename:
+      allOf:
+        - { $ref: "#/components/schemas/CourseFileAction" }
+        - type: object
+          required: [title, description]
+          properties:
+            title: { type: string, minLength: 1, maxLength: 200 }
+            description: { type: string, maxLength: 1000 }
+    CourseFileUpload:
+      type: object
+      required: [expectedAccountId, name, contentType, size, title, description]
+      properties:
+        expectedAccountId: { type: string, minLength: 1 }
+        name: { type: string, minLength: 1, maxLength: 240 }
+        contentType: { type: string, maxLength: 120 }
+        size: { type: integer, minimum: 1, maximum: 524288000 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, maxLength: 1000 }
+        resourceId: { type: string, maxLength: 100 }
+        expectedResourceRevision: { type: integer, minimum: 1 }
+    CourseFileUploadTicket:
+      type: object
+      required: [resourceId, version, uploadURL]
+      properties:
+        resourceId: { type: string }
+        version: { $ref: "#/components/schemas/CourseFileVersion" }
+        uploadURL: { type: string }
+    CourseFileLayoutInput:
+      allOf:
+        - { $ref: "#/components/schemas/CourseFileAction" }
+        - type: object
+          required: [layout]
+          properties:
+            layout: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/CourseFilePlacement" } }
+    CourseFileIndexReview:
+      allOf:
+        - { $ref: "#/components/schemas/CourseFileAction" }
+        - { $ref: "#/components/schemas/CourseFileIndex" }
+        - type: object
+          required: [verifiedAgainstOriginal, noLegacySolutionReuse]
+          properties:
+            verifiedAgainstOriginal: { type: boolean }
+            noLegacySolutionReuse: { type: boolean }
+    CourseFilePublish:
+      allOf:
+        - { $ref: "#/components/schemas/CourseFileAction" }
+        - type: object
+          required: [expectedManifestRevision]
+          properties:
+            expectedManifestRevision: { type: integer, minimum: 1 }
+    CourseFilePage:
+      type: object
+      required: [id, versionId, resourceId, title, page, pageCount, markdown, checks, ready, tutorEligible]
+      properties:
+        id: { type: string }
+        versionId: { type: string, format: uuid }
+        resourceId: { type: string }
+        title: { type: string }
+        page: { type: integer }
+        pageCount: { type: integer }
+        markdown: { type: string }
+        checks: { type: array, items: { type: string } }
+        ready: { type: boolean }
+        tutorEligible: { type: boolean }
+    TutorConversation:
+      type: object
+      required: [id, title, kind, problemId, solutionRevealed, version, createdAt, updatedAt, exchangeCount, latestSequence]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        kind: { type: string, enum: [workspace, problem] }
+        problemId: { type: string, nullable: true }
+        solutionRevealed: { type: boolean }
+        version: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        exchangeCount: { type: integer, minimum: 0 }
+        latestSequence: { type: integer, minimum: 0 }
+    TutorConversationList:
+      type: object
+      required: [conversations, total, offset, limit]
+      properties:
+        conversations:
+          type: array
+          items: { $ref: "#/components/schemas/TutorConversation" }
+        total: { type: integer, minimum: 0 }
+        offset: { type: integer, minimum: 0 }
+        limit: { type: integer, minimum: 1 }
+    TutorConversationInput:
+      type: object
+      required: [expectedAccountId, kind]
+      properties:
+        expectedAccountId: { type: string, minLength: 1, maxLength: 128 }
+        kind: { type: string, enum: [workspace, problem] }
+        problemId: { type: string, minLength: 1, maxLength: 80 }
+        title: { type: string, minLength: 1, maxLength: 120 }
+    TutorConversationRename:
+      type: object
+      required: [expectedAccountId, expectedVersion, title]
+      properties:
+        expectedAccountId: { type: string, minLength: 1, maxLength: 128 }
+        expectedVersion: { type: integer, minimum: 1 }
+        title: { type: string, minLength: 1, maxLength: 120 }
+    TutorConversationDelete:
+      type: object
+      required: [expectedAccountId, expectedVersion]
+      properties:
+        expectedAccountId: { type: string, minLength: 1, maxLength: 128 }
+        expectedVersion: { type: integer, minimum: 1 }
+    TutorContext:
+      type: object
+      required: [scope, earlierExchanges, summaryThroughSequence, summaryUsed, completeContext]
+      properties:
+        scope: { type: string, enum: [private, shared] }
+        earlierExchanges: { type: integer, minimum: 0 }
+        summaryThroughSequence: { type: integer, minimum: 0 }
+        summaryUsed: { type: boolean }
+        completeContext: { type: boolean }
+    SavedTutorChat:
+      type: object
+      required: [conversationId, exchangeId, requestId, status, message, context]
+      properties:
+        conversationId: { type: string, format: uuid }
+        exchangeId: { type: string, format: uuid }
+        requestId: { type: string, format: uuid }
+        status: { type: string, enum: [saved, unconfirmed] }
+        message: { type: string }
+        context: { $ref: "#/components/schemas/TutorContext" }
+    TutorExchange:
+      type: object
+      required: [id, requestId, sequence, question, answer, status, submittedAt, repliedAt, lastError]
+      properties:
+        id: { type: string, format: uuid }
+        requestId: { type: string, format: uuid }
+        sequence: { type: integer, minimum: 1 }
+        question: { type: string }
+        answer:
+          allOf:
+            - { $ref: "#/components/schemas/Guidance" }
+          nullable: true
+        status: { type: string, enum: [processing, complete, failed] }
+        submittedAt: { type: string, format: date-time }
+        repliedAt: { type: string, format: date-time, nullable: true }
+        lastError: { type: string, nullable: true }
+    TutorExchangeList:
+      type: object
+      required: [exchanges, hasMore, oldestSequence]
+      properties:
+        exchanges:
+          type: array
+          items: { $ref: "#/components/schemas/TutorExchange" }
+        hasMore: { type: boolean }
+        oldestSequence: { type: integer, nullable: true }
+    ChatSharing:
+      type: object
+      required: [enabled, version, sharedConversations, sharedExchanges, updatedAt]
+      properties:
+        enabled: { type: boolean }
+        version: { type: integer, minimum: 0 }
+        sharedConversations: { type: integer, minimum: 0 }
+        sharedExchanges: { type: integer, minimum: 0 }
+        updatedAt: { type: ["string", "null"], format: date-time }
+    ChatSharingInput:
+      type: object
+      required: [enabled, expectedVersion, expectedAccountId]
+      properties:
+        enabled: { type: boolean }
+        expectedVersion: { type: integer, minimum: 0 }
+        expectedAccountId:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Account-switch concurrency assertion; never an authorization grant.
+    ChatCapture:
+      type: object
+      required: [status, message]
+      properties:
+        status: { type: string, enum: [shared, partial, not_shared, failed] }
+        message: { type: string }
+        conversationId: { type: string, format: uuid }
+    SharedChatSummary:
+      type: object
+      required: [id, title, exchanges, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        exchanges: { type: integer, minimum: 1 }
+        updatedAt: { type: string, format: date-time }
+    SharedChatList:
+      type: object
+      required: [conversations, total, offset, limit]
+      properties:
+        conversations:
+          type: array
+          items: { $ref: "#/components/schemas/SharedChatSummary" }
+        total: { type: integer, minimum: 0 }
+        offset: { type: integer, minimum: 0 }
+        limit: { type: integer, minimum: 1 }
+    SharedChatExchange:
+      type: object
+      required: [id, question, answer, replyMode, citations, submittedAt, repliedAt, problemId]
+      properties:
+        id: { type: string, format: uuid }
+        question: { type: string }
+        answer: { type: ["string", "null"] }
+        replyMode: { type: ["string", "null"] }
+        citations:
+          type: array
+          items: { type: string }
+        submittedAt: { type: string, format: date-time }
+        repliedAt: { type: ["string", "null"], format: date-time }
+        problemId: { type: ["string", "null"] }
+    SharedChatDetail:
+      type: object
+      required: [id, exchanges, total, offset, limit]
+      properties:
+        id: { type: string, format: uuid }
+        exchanges:
+          type: array
+          items: { $ref: "#/components/schemas/SharedChatExchange" }
+        total: { type: integer, minimum: 0 }
+        offset: { type: integer, minimum: 0 }
+        limit: { type: integer, minimum: 1 }
+    ChatEvidenceSource:
+      type: object
+      required: [exchangeId, conversationId]
+      properties:
+        exchangeId: { type: string, format: uuid }
+        conversationId: { type: string, format: uuid }
+    ChatEvidenceGroup:
+      type: object
+      required: [title, summary, exchangeIds, count]
+      properties:
+        title: { type: string }
+        summary: { type: string }
+        count: { type: integer, minimum: 1 }
+        exchangeIds:
+          type: array
+          items: { type: string }
+    ChatEvidence:
+      type: object
+      required: [conversationCount, exchangeCount, characterCount, readExchanges, batchCount, groups, sources]
+      properties:
+        conversationCount: { type: integer, minimum: 0 }
+        exchangeCount: { type: integer, minimum: 0 }
+        characterCount: { type: integer, minimum: 0 }
+        readExchanges: { type: integer, minimum: 0 }
+        batchCount: { type: integer, minimum: 0 }
+        groups:
+          type: array
+          items: { $ref: "#/components/schemas/ChatEvidenceGroup" }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/ChatEvidenceSource" }
+    ClassUpdate:
+      type: object
+      required: [body, version, updatedAt]
+      properties:
+        body: { type: string, maxLength: 6000 }
+        version: { type: integer, minimum: 0 }
+        updatedAt: { type: ["string", "null"], format: date-time }
+    ClassUpdateInput:
+      type: object
+      required: [body, expectedVersion]
+      properties:
+        body: { type: string, maxLength: 6000 }
+        expectedVersion: { type: integer, minimum: 0 }
+    AuthUser:
+      type: object
+      required: [id, andrewId, role, mustChangePassword]
+      properties:
+        id: { type: string }
+        andrewId: { type: string }
+        role: { $ref: "#/components/schemas/ClassroomRole" }
+        mustChangePassword: { type: boolean }
+    AccountCredentials:
+      type: object
+      required: [andrewId, password]
+      properties:
+        andrewId: { type: string, minLength: 1, maxLength: 32, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$" }
+        password: { type: string, minLength: 1, maxLength: 128, writeOnly: true }
+    StudentRegistration:
+      type: object
+      required: [andrewId, password, confirmPassword, requestId, registrationToken]
+      properties:
+        andrewId: { type: string, minLength: 1, maxLength: 32, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$" }
+        password: { type: string, minLength: 8, maxLength: 128, writeOnly: true }
+        confirmPassword: { type: string, minLength: 8, maxLength: 128, writeOnly: true }
+        requestId: { type: string, format: uuid }
+        registrationToken: { type: string, pattern: "^[a-f0-9]{64}$", minLength: 64, maxLength: 64, writeOnly: true }
+    RegistrationRequest:
+      type: object
+      required: [andrewId]
+      properties:
+        andrewId: { type: string, minLength: 1, maxLength: 32, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$" }
+    RegistrationChallenge:
+      type: object
+      required: [requestId, expiresInSeconds, resendAfterSeconds, message]
+      properties:
+        requestId: { type: string, format: uuid }
+        expiresInSeconds: { type: integer }
+        resendAfterSeconds: { type: integer }
+        message: { type: string }
+    RegistrationCode:
+      type: object
+      required: [requestId, code]
+      properties:
+        requestId: { type: string, format: uuid }
+        code: { type: string, pattern: "^[0-9]{6}$", minLength: 6, maxLength: 6, writeOnly: true }
+    RegistrationAuthorization:
+      type: object
+      required: [registrationToken, expiresInSeconds]
+      properties:
+        registrationToken: { type: string }
+        expiresInSeconds: { type: integer }
+    PasswordChange:
+      type: object
+      required: [currentPassword, newPassword, expectedAccountId]
+      properties:
+        currentPassword: { type: string, minLength: 1, maxLength: 128, writeOnly: true }
+        newPassword: { type: string, minLength: 8, maxLength: 128, writeOnly: true }
+        expectedAccountId:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Concurrency assertion matching the signed-in account; never an authorization grant.
+    RecoveryRequest:
+      type: object
+      required: [andrewId]
+      properties:
+        andrewId: { type: string, minLength: 1, maxLength: 32, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$" }
+    RecoveryChallenge:
+      type: object
+      required: [requestId, expiresInSeconds, resendAfterSeconds, message]
+      properties:
+        requestId: { type: string, format: uuid }
+        expiresInSeconds: { type: integer }
+        resendAfterSeconds: { type: integer }
+        message: { type: string }
+    RecoveryCode:
+      type: object
+      required: [requestId, code]
+      properties:
+        requestId: { type: string, format: uuid }
+        code: { type: string, pattern: "^[0-9]{6}$", minLength: 6, maxLength: 6, writeOnly: true }
+    RecoveryAuthorization:
+      type: object
+      required: [resetToken, expiresInSeconds, passwordMinLength]
+      properties:
+        resetToken: { type: string }
+        expiresInSeconds: { type: integer }
+        passwordMinLength: { type: integer, enum: [8, 12] }
+    RecoveryPassword:
+      type: object
+      required: [requestId, resetToken, newPassword, confirmPassword]
+      properties:
+        requestId: { type: string, format: uuid }
+        resetToken: { type: string, pattern: "^[a-f0-9]{64}$", minLength: 64, maxLength: 64, writeOnly: true }
+        newPassword: { type: string, minLength: 8, maxLength: 128, writeOnly: true }
+        confirmPassword: { type: string, minLength: 8, maxLength: 128, writeOnly: true }
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - { $ref: "#/components/schemas/AuthUser" }
+            - { type: "null" }
+    ClassroomRole:
+      type: string
+      enum: [student, instructor]
+    ClassroomAccess:
+      type: object
+      required: [userId, displayName, role]
+      properties:
+        userId: { type: string }
+        displayName: { type: string }
+        role: { $ref: "#/components/schemas/ClassroomRole" }
+    ClassroomThread:
+      type: object
+      required: [id, body, authorName, authorRole, createdAt, replyCount, hasInstructorReply]
+      properties:
+        id: { type: string, format: uuid }
+        body: { type: string }
+        authorName: { type: string }
+        authorRole: { $ref: "#/components/schemas/ClassroomRole" }
+        createdAt: { type: string, format: date-time }
+        replyCount: { type: integer, minimum: 0 }
+        hasInstructorReply: { type: boolean }
+    ClassroomReply:
+      type: object
+      required: [id, threadId, body, authorName, authorRole, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        threadId: { type: string, format: uuid }
+        body: { type: string }
+        authorName: { type: string }
+        authorRole: { $ref: "#/components/schemas/ClassroomRole" }
+        createdAt: { type: string, format: date-time }
+    ClassroomThreadsPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ClassroomThread" }
+        nextCursor: { type: [string, "null"] }
+    ClassroomRepliesPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ClassroomReply" }
+        nextCursor: { type: [string, "null"] }
+    ClassroomThreadInput:
+      type: object
+      required: [body, clientRequestId]
+      properties:
+        body: { type: string, minLength: 3, maxLength: 8000 }
+        clientRequestId: { type: string, format: uuid }
+    ClassroomReplyInput:
+      type: object
+      required: [body, clientRequestId]
+      properties:
+        body: { type: string, minLength: 1, maxLength: 8000 }
+        clientRequestId: { type: string, format: uuid }
+    ClassroomRewriteInput:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 3, maxLength: 8000 }
+    ClassroomRewrite:
+      type: object
+      required: [suggestion, notes]
+      properties:
+        suggestion: { type: string, minLength: 1, maxLength: 8000 }
+        notes:
+          type: array
+          maxItems: 8
+          items: { type: string, maxLength: 1000 }
     InstructorScope:
       type: string
       enum: [demo, shared]
     InstructorPeriod:
       type: string
-      enum: [this_week, last_7_days, all_time]
+      enum: [this_week, last_7_days, last_24_hours, all_time]
     InstructorChatInput:
       type: object
       required: [message, history, scope, period]
       properties:
         message: { type: string, minLength: 1, maxLength: 3000 }
+        useSharedChats:
+          type: boolean
+          description: Read the full currently consented student exchanges, not the legacy tag aggregate. Only valid with shared scope.
         scope: { $ref: "#/components/schemas/InstructorScope" }
         period: { $ref: "#/components/schemas/InstructorPeriod" }
         history:
@@ -138,6 +1467,7 @@ components:
         generatedAt: { type: string }
         threshold: { type: integer }
         note: { type: string }
+        chatEvidence: { $ref: "#/components/schemas/ChatEvidence" }
         themes:
           type: array
           items: { $ref: "#/components/schemas/Theme" }
@@ -179,7 +1509,29 @@ components:
       type: object
       required: [message, history]
       properties:
+        conversationId:
+          type: string
+          format: uuid
+          description: Optional owned saved topic; requires conversationAccountId and clientRequestId.
+        conversationAccountId: { type: string, minLength: 1, maxLength: 128 }
+        clientRequestId:
+          type: string
+          format: uuid
+          description: Stable retry key; a replay must not duplicate the question or generate another reply.
         message: { type: string, minLength: 1, maxLength: 3000 }
+        shareConsentVersion:
+          type: integer
+          minimum: 1
+          description: Explicit current full-chat consent version; never derived from tag consent. Omit for private or offline tutoring.
+        sharingAccountId:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Must match the authenticated student when full-chat sharing is requested; prevents stale tabs sharing under another account.
+        conversationKey:
+          type: string
+          format: uuid
+          description: Browser session conversation key, required together with shareConsentVersion. Ownership is derived from login.
         problemId:
           type: string
           minLength: 1
@@ -205,6 +1557,8 @@ components:
           items: { type: string }
         mode: { type: string, enum: [live, fallback] }
         safeFailure: { type: boolean }
+        sharing: { $ref: "#/components/schemas/ChatCapture" }
+        savedChat: { $ref: "#/components/schemas/SavedTutorChat" }
     ContributionInput:
       type: object
       required: [enabled, tags]
@@ -243,28 +1597,86 @@ components:
           items: { $ref: "#/components/schemas/Theme" }
     PlanInput:
       type: object
-      required: [tag]
+      required: [topic, durationMinutes, scope, period]
       properties:
-        tag: { type: string }
+        topic: { type: string, minLength: 3, maxLength: 240 }
+        durationMinutes: { type: integer, minimum: 10, maximum: 180, default: 50 }
+        information: { type: string, maxLength: 5000 }
+        scope: { $ref: "#/components/schemas/InstructorScope" }
+        period: { $ref: "#/components/schemas/InstructorPeriod" }
+        tag:
+          type: string
+          enum: [base-case, inductive-hypothesis, inductive-step, proof-structure]
+          description: Optional selected recommendation, verified against a fresh snapshot.
     PlanStep:
       type: object
       required: [minutes, title, activity, sourceId]
       properties:
-        minutes: { type: integer }
-        title: { type: string }
-        activity: { type: string }
-        sourceId: { type: string }
+        minutes: { type: integer, minimum: 1, maximum: 180 }
+        title: { type: string, minLength: 1 }
+        activity: { type: string, minLength: 1 }
+        sourceId: { type: string, minLength: 1 }
     Plan:
       type: object
-      required: [title, objective, steps, totalMinutes, status]
+      required: [title, topic, objective, steps, totalMinutes, status, content, mode, sourceIds, provenance]
       properties:
         title: { type: string }
+        topic: { type: string }
         objective: { type: string }
-        totalMinutes: { type: integer }
+        totalMinutes: { type: integer, minimum: 10, maximum: 180 }
         status: { type: string }
+        content: { type: string, minLength: 1, maxLength: 36000 }
+        mode: { type: string, enum: [live, template] }
+        provenance: { type: string }
+        snapshot: { $ref: "#/components/schemas/InstructorSnapshot" }
+        sourceIds:
+          type: array
+          items: { type: string }
         steps:
           type: array
+          minItems: 3
+          maxItems: 12
           items: { $ref: "#/components/schemas/PlanStep" }
+    QuizInput:
+      type: object
+      required: [topic, questionCount]
+      properties:
+        topic: { type: string, minLength: 3, maxLength: 240 }
+        questionCount: { type: integer, enum: [1, 2], default: 2 }
+        information: { type: string, maxLength: 4000 }
+    QuizQuestion:
+      type: object
+      required: [id, prompt, points, minutes, answerLines, inspirationIds, adaptationNote]
+      properties:
+        id: { type: string }
+        prompt: { type: string, minLength: 120, maxLength: 6000 }
+        points: { type: integer, minimum: 1, maximum: 10 }
+        minutes: { type: integer, minimum: 1, maximum: 10 }
+        answerLines: { type: integer, minimum: 10, maximum: 28 }
+        inspirationIds:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items: { type: string }
+        adaptationNote: { type: string, minLength: 1, maxLength: 1200 }
+    QuizDraft:
+      type: object
+      required: [title, topic, durationMinutes, totalPoints, studentInstructions, status, questions, difficultyRationale, attribution, mode]
+      properties:
+        title: { type: string, minLength: 1 }
+        topic: { type: string }
+        durationMinutes: { type: integer, enum: [10] }
+        totalPoints: { type: integer, enum: [10] }
+        studentInstructions: { type: string }
+        status: { type: string }
+        difficultyRationale: { type: string, minLength: 1 }
+        attribution: { type: string }
+        mode: { type: string, enum: [live] }
+        questions:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items: { $ref: "#/components/schemas/QuizQuestion" }
     HealthStatus:
       type: object
       properties:

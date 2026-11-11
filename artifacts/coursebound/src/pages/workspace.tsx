@@ -1,232 +1,272 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'wouter';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
-import { useSendQuestion, useSetContribution, getGetInsightsQueryKey, type Turn } from '@workspace/api-client-react';
-import { ArrowUp, BookMarked, Eye, Lock, RefreshCcw, ShieldAlert } from 'lucide-react';
-import { Checkbox } from '@/components/ui/checkbox';
-import { MathMarkdown } from '@/components/math-markdown';
-import { useAppState, errorText, type ChatMessage, type ReplySource } from '@/lib/app-state';
-import { offlineGuidance, STARTERS, TAGS, TAG_LABEL } from '@/lib/offline-data';
-import { useCourse } from '@/hooks/use-course';
-import { cn } from '@/lib/utils';
+import {
+  useCreateTutorConversation, useGetTutorConversation, useListTutorExchanges, type TutorConversation,
+} from '@workspace/api-client-react';
+import { BookOpenCheck, CloudOff, FileQuestion, History, Lock, LogIn, PanelLeft, Pencil, Plus, RefreshCcw, RotateCcw, SlidersHorizontal, Trash2, WifiOff } from 'lucide-react';
+import { TagConsentPanel } from '@/components/tag-consent-panel';
+import { FullChatSharingPanel } from '@/components/full-chat-sharing-panel';
 import { StudentCourseFiles } from '@/components/student-course-files';
+import { ClassUpdateBanner } from '@/components/class-update-banner';
+import { SessionChat } from '@/components/session-chat';
+import { SavedTopicChat, TranscriptSkeleton, type PromptMessage } from '@/components/saved-topic-chat';
+import { TopicRail, RenameRow, ago } from '@/components/topic-rail';
+import { DeleteTopicDialog } from '@/components/delete-topic-dialog';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { useAppState } from '@/lib/app-state';
+import { STARTERS } from '@/lib/offline-data';
+import { workspacePrompts } from '@/lib/workspace-prompts';
+import { useCourse } from '@/hooks/use-course';
+import { isUuid, lastTopic, statusOf, titleFrom, topicKeys, useTutorAccess } from '@/lib/tutor-topics';
+import { problemsHref } from '@/components/textbook-library';
+import { NewProblemTopicLink } from '@/components/new-problem-topic-link';
+import { isNewProblemId } from '@/lib/course-files';
+import { useFullChatSharing } from '@/lib/chat-sharing';
 
-const SOURCE_LABEL: Record<ReplySource, string> = {
-  live: 'Live guide',
-  'server-fallback': 'Server fallback (no AI)',
-  offline: 'Offline Demo, prewritten',
-  'local-fallback': 'Fallback, prewritten',
-};
-
-const uid = () => Math.random().toString(36).slice(2);
-
-// Show the complete example question, not its short topic label.
-const WORKSPACE_STARTERS = STARTERS.slice(0, 2).map((starter) => {
-  const questionEnd = starter.prompt.indexOf('?');
-  return { ...starter, label: questionEnd < 0 ? starter.prompt : starter.prompt.slice(0, questionEnd + 1) };
-});
-
-function Thinking() {
+function Prompts({ prompts, onPick, onRefresh, label }: { prompts: string[]; onPick: (p: string) => void; onRefresh?: () => void; label: string }) {
   return (
-    <div data-testid="status-thinking" className="flex items-center gap-1.5 px-1 text-sm text-muted-foreground">
-      <span className="font-display italic">Considering a question back</span>
-      {[0, 1, 2].map((i) => <span key={i} className="dot-pulse h-1.5 w-1.5 rounded-full bg-accent" style={{ animationDelay: `${i * 0.15}s` }} />)}
+    <div data-testid="panel-prompts">
+      <div className="mb-1.5 flex items-center justify-between gap-3 px-1 text-[11px] font-medium text-muted-foreground">
+        <span>{label}</span>
+        {onRefresh && <button type="button" data-testid="button-refresh-prompts" onClick={onRefresh} aria-label="Show different prompts"
+          className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 transition hover:bg-primary/10 hover:text-primary"><RefreshCcw className="h-3 w-3" />Different ideas</button>}
+      </div>
+      <div className="flex flex-col gap-1.5">
+        {prompts.map((p, i) => (
+          <button key={p} type="button" data-testid={`button-starter-${i}`} onClick={() => onPick(p)}
+            className="w-full rounded-lg border border-border bg-card/80 px-3 py-2 text-left text-[13px] leading-snug transition hover:border-primary hover:bg-primary/5 hover:text-primary active:scale-[0.99]">{p}</button>
+        ))}
+      </div>
     </div>
   );
 }
 
-function Message({ m, sectionOf }: { m: ChatMessage; sectionOf: (id: string) => string }) {
-  if (m.role === 'user') {
-    return (
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex justify-end">
-        <p data-testid={`text-user-message-${m.id}`} className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-primary px-4 py-3 text-[0.95rem] text-primary-foreground shadow-md">{m.content}</p>
-      </motion.div>
-    );
-  }
-  const g = m.guidance;
-  return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: 'easeOut' }}
-      className={cn('rounded-2xl rounded-tl-sm border bg-card p-5 shadow-sm', g?.safeFailure ? 'border-accent/50' : 'border-card-border')}>
-      <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
-        <span data-testid={`status-reply-source-${m.id}`} className={cn('rounded-full px-2 py-0.5', m.source === 'live' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-accent')}>{m.source ? SOURCE_LABEL[m.source] : ''}</span>
-        {g?.safeFailure && <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-destructive"><ShieldAlert className="h-3 w-3" />Outside approved material</span>}
-      </div>
-      <div data-testid={`text-assistant-message-${m.id}`} className="font-display text-[1.05rem] leading-relaxed">
-        <MathMarkdown source={m.content} compact className="prose-p:my-2 prose-p:text-[1.05rem] prose-p:leading-relaxed" />
-      </div>
-      {g && (g.citations.length > 0 || g.tags.length > 0) && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-dashed border-border pt-3">
-          {g.citations.map((c) => (
-            <Link key={c} href={`/materials?s=${c}`} data-testid={`link-citation-${m.id}-${c}`}
-              className="group inline-flex items-center gap-1 rounded-md border border-border bg-secondary/60 px-2 py-1 text-xs transition hover:-translate-y-0.5 hover:border-primary hover:text-primary">
-              <BookMarked className="h-3 w-3" /><span className="font-mono text-accent">{c}</span> {sectionOf(c)}
-            </Link>
-          ))}
-          {g.tags.map((t) => <span key={t} className="ml-auto rounded-full border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground">{t}</span>)}
-        </div>
-      )}
-    </motion.div>
-  );
-}
-
-function ConsentPanel({ sessionTags }: { sessionTags: string[] }) {
-  const { local, mode, simulated, setSimulated, onlineShared, setOnlineShared } = useAppState();
-  const qc = useQueryClient();
-  const [err, setErr] = useState<string | null>(null);
-  const [serverMsg, setServerMsg] = useState<string | null>(null);
-  const contrib = useSetContribution();
-  const current = local ? simulated : onlineShared;
-  const preview = useMemo(() => [...new Set([...(current.enabled ? current.tags : []), ...sessionTags])].filter((t) => (TAGS as readonly string[]).includes(t)).slice(0, 4), [current, sessionTags]);
-
-  const save = (enabled: boolean, tags: string[]) => {
-    setErr(null);
-    if (local) {
-      setSimulated({ enabled, tags: enabled ? tags : [] });
-      setServerMsg(enabled ? 'Simulated in this browser only. Nothing was sent to a server.' : 'Simulated contribution deleted from this browser.');
-      return;
-    }
-    contrib.mutate({ data: { enabled, tags: enabled ? tags : [] } }, {
-      onSuccess: (s) => {
-        setOnlineShared({ enabled: s.enabled, tags: s.tags });
-        setServerMsg(s.message);
-        qc.invalidateQueries({ queryKey: getGetInsightsQueryKey() });
-      },
-      onError: (e) => setErr(errorText(e)),
-    });
-  };
-  const saveRef = useRef(save);
-  saveRef.current = save;
-  const key = preview.join(',');
-  useEffect(() => {
-    if (current.enabled && key !== current.tags.join(',') && preview.length > 0 && !contrib.isPending) saveRef.current(true, preview);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, current.enabled]);
-
-  return (
-    <section className="rounded-xl border border-card-border bg-card p-5 shadow-sm">
-      <div className="flex items-center gap-2">
-        <Lock className="h-4 w-4 text-primary" />
-        <h2 className="font-display text-lg font-semibold">Help shape recitation</h2>
-        {local && <span data-testid="badge-simulated" className="ml-auto rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">Simulated</span>}
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">Off by default. Only these concept labels enter the instructor aggregate, never your words or identity. Online questions are separately sent to the AI service.</p>
-      <div className="mt-4 rounded-lg border border-dashed border-border bg-background/60 p-3">
-        <p className="mb-2 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><Eye className="h-3 w-3" />Exact preview of what would be shared</p>
-        <div data-testid="text-consent-preview" className="flex min-h-[28px] flex-wrap gap-1.5">
-          {preview.length === 0 ? <span className="text-xs italic text-muted-foreground">No concept tags yet. Ask a question first.</span> :
-            preview.map((t) => <span key={t} className="rounded-md bg-primary/10 px-2 py-1 font-mono text-xs text-primary">{t}</span>)}
-        </div>
-        <p className="mt-2 text-[11px] text-muted-foreground">Not included: transcript, name, email, timestamps.</p>
-      </div>
-      <label className="mt-4 flex cursor-pointer items-start gap-3">
-        <Checkbox data-testid="checkbox-consent" checked={current.enabled} disabled={contrib.isPending}
-          onCheckedChange={(v) => save(v === true, preview)} className="mt-0.5" />
-        <span className="text-sm">
-          {local ? 'Simulate sharing these tags in this browser (never sent)' : 'Share these concept tags with the instructor aggregate'}
-          <span className="block text-xs text-muted-foreground">Unchecking withdraws and deletes this browser's contribution.</span>
-        </span>
-      </label>
-      <div aria-live="polite" className="mt-3 text-xs">
-        {contrib.isPending && <p className="text-muted-foreground">Saving...</p>}
-        {err && <p data-testid="text-consent-error" className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-destructive">Could not save: {err}. Your saved setting is unchanged.</p>}
-        {!err && serverMsg && <p data-testid="text-consent-status" className="text-[hsl(var(--sage))]">{serverMsg}</p>}
-        {!err && !serverMsg && current.enabled && <p data-testid="text-consent-status" className="text-muted-foreground">Currently sharing: {current.tags.join(', ') || 'no tags'}{mode === 'online' && !local ? ' (last confirmed by server)' : ''}</p>}
-      </div>
-    </section>
-  );
+function Tools({ sessionTags }: { sessionTags: string[] }) {
+  return <div className="space-y-5"><StudentCourseFiles /><FullChatSharingPanel /><TagConsentPanel sessionTags={sessionTags} /></div>;
 }
 
 export default function WorkspacePage() {
-  const { local, mode, messages, setMessages, enterFallback } = useAppState();
+  const { eligible, actor, access, local } = useTutorAccess();
   const { course } = useCourse();
-  const [draft, setDraft] = useState('');
-  const [thinking, setThinking] = useState(false);
-  const send = useSendQuestion();
-  const endRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-  const empty = messages.length === 0;
-
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages.length, thinking]);
-
+  const { messages } = useAppState();
+  const [rotation, setRotation] = useState(() => Math.floor(Math.random() * STARTERS.length));
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [savedTags, setSavedTags] = useState<string[]>([]);
   const sectionOf = (id: string) => course.materials.find((m) => m.id === id)?.section ?? id;
-  const sessionTags = useMemo(() => [...new Set(messages.flatMap((m) => (m.guidance && !m.guidance.safeFailure ? m.guidance.tags : [])))], [messages]);
 
-  const ask = (text: string) => {
-    const q = text.trim().slice(0, 3000);
-    if (!q || thinking) return;
-    const history: Turn[] = messages.slice(-20).map((m) => ({ role: m.role, content: m.content.slice(0, 3000) }));
-    setMessages((ms) => [...ms, { id: uid(), role: 'user', content: q }]);
-    setDraft('');
-    setThinking(true);
-    const localReply = (source: ReplySource) => {
-      const g = offlineGuidance(q, history);
-      setMessages((ms) => [...ms, { id: uid(), role: 'assistant', content: g.content, guidance: g, source }]);
-      setThinking(false);
-    };
-    if (local) { setTimeout(() => localReply(mode === 'offline' ? 'offline' : 'local-fallback'), 550); return; }
-    send.mutate({ data: { message: q, history } }, {
-      onSuccess: (g) => { setMessages((ms) => [...ms, { id: uid(), role: 'assistant', content: g.content, guidance: g, source: g.mode === 'live' ? 'live' : 'server-fallback' }]); setThinking(false); },
-      onError: (e) => { enterFallback(`guidance: ${errorText(e)}`); localReply('local-fallback'); },
-    });
-  };
+  const renderPrompts = ({ messages: ms, draft, ask }: { messages: readonly PromptMessage[]; draft: string; ask: (t: string) => void }) => (
+    <Prompts prompts={workspacePrompts({ starters: STARTERS, messages: ms, materials: course.materials, draft, rotation })} onPick={ask}
+      label={ms.length ? 'Continue from your discussion, or write your own question' : 'Try a starting point, or write your own question'}
+      onRefresh={ms.length ? undefined : () => setRotation((r) => r + 2)} />
+  );
+
+  const sessionTags = useMemo(() => [...new Set(messages.flatMap((m) => (m.guidance && !m.guidance.safeFailure ? m.guidance.tags : [])))], [messages]);
+  const tags = eligible ? savedTags : sessionTags;
+  const verifying = !local && access.online && !!access.userId && access.isLoading;
+
+  const notice: ReactNode = local ? (
+    <Notice icon={<WifiOff className="h-3.5 w-3.5" />} text="Offline: this session is not saved. Saved topics need Online mode." />
+  ) : access.isError ? (
+    <Notice icon={<CloudOff className="h-3.5 w-3.5" />} tone="warn" text="Your account could not be verified, so saved topics are hidden. This chat is session-only."
+      action={<button type="button" onClick={access.retry} data-testid="button-retry-access" className="font-semibold underline">Retry</button>} />
+  ) : access.mustChangePassword ? (
+    <Notice icon={<Lock className="h-3.5 w-3.5" />} text="Set your password to unlock saved topics." />
+  ) : (
+    <Notice icon={<History className="h-3.5 w-3.5" />} text="Session-only. Sign in to keep topics you can return to."
+      action={<Link href="/login?returnTo=%2F" data-testid="link-signin-topics" className="inline-flex items-center gap-1 font-semibold text-primary underline"><LogIn className="h-3 w-3" />Sign in</Link>} />
+  );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
-      <section className="flex min-h-[70dvh] flex-col">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="font-mono text-xs text-muted-foreground">{course.code} {course.title}</p>
-            <h1 className="font-display text-3xl font-semibold text-primary md:text-4xl">Reasoning workspace</h1>
-          </div>
-          <button data-testid="button-new-conversation" onClick={() => { setMessages(() => []); setDraft(''); inputRef.current?.focus(); }} disabled={messages.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium transition hover:border-primary active:scale-95 disabled:opacity-40">
-            <RefreshCcw className="h-3.5 w-3.5" />New conversation
-          </button>
-        </div>
+    <div className="grid gap-6 lg:grid-cols-[264px_minmax(0,1fr)] xl:grid-cols-[264px_minmax(0,1fr)_300px]">
+      {eligible && actor ? (
+        <SavedWorkspace key={actor} actor={actor} renderPrompts={renderPrompts} sectionOf={sectionOf} onTools={() => setToolsOpen(true)} onTags={setSavedTags} courseLabel={`${course.code} ${course.title}`} />
+      ) : (
+        <>
+          <aside className="hidden lg:block lg:sticky lg:top-40 lg:self-start">
+            <div data-testid="panel-topics-unavailable" className="rounded-xl border border-dashed border-border bg-card/50 p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Your topics</p>
+              {verifying ? (
+                <div className="mt-3 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-8 animate-pulse rounded-md bg-secondary" />)}<p className="text-[11px] text-muted-foreground">Verifying your account</p></div>
+              ) : (
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Saved, reopenable topics are available to a verified online account. Nothing from this session is saved or imported later.</p>
+              )}
+            </div>
+          </aside>
+          <section className="min-w-0">
+            <Header courseLabel={`${course.code} ${course.title}`} title="Reasoning workspace" onTools={() => setToolsOpen(true)} />
+            <ClassUpdateBanner />
+            {verifying ? <div className="mt-4"><TranscriptSkeleton /></div> : (
+              <SessionChat sectionOf={sectionOf} notice={notice}
+                renderPrompts={({ messages: ms, draft, ask }) => renderPrompts({ messages: ms, draft, ask })} />
+            )}
+          </section>
+        </>
+      )}
 
-        <div className={cn('flex flex-col', empty ? 'rounded-2xl border border-card-border bg-card/80 p-6 md:p-10' : 'flex-1')}>
-        <div className={cn('space-y-4', !empty && 'flex-1')}>
-          {empty ? (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-              <h2 className="font-display text-3xl leading-tight md:text-[2.6rem]">What questions do you have today?</h2>
-              <div className="mt-6 grid gap-2">
-                {WORKSPACE_STARTERS.map((s, i) => (
-                  <button type="button" key={s.label} data-testid={`button-starter-${i}`} onClick={() => ask(s.prompt)}
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-left text-sm leading-relaxed transition hover:-translate-y-0.5 hover:border-primary hover:text-primary active:scale-95">
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
+      <aside className="hidden xl:block xl:sticky xl:top-40 xl:max-h-[calc(100dvh-11rem)] xl:self-start xl:overflow-y-auto"><Tools sessionTags={tags} /></aside>
+      <Sheet open={toolsOpen} onOpenChange={setToolsOpen}>
+        <SheetContent side="right" className="w-[92vw] max-w-sm overflow-y-auto bg-background">
+          <SheetTitle className="font-display text-lg">Course files and sharing</SheetTitle>
+          <div className="mt-4"><Tools sessionTags={tags} /></div>
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
+function Notice({ icon, text, action, tone }: { icon: ReactNode; text: string; action?: ReactNode; tone?: 'warn' }) {
+  return (
+    <p data-testid="status-session-only" className={`flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs ${tone === 'warn' ? 'text-destructive' : 'text-muted-foreground'}`}>
+      {icon}<span>{text}</span>{action}
+    </p>
+  );
+}
+
+function Header({ courseLabel, title, onTools, onTopics, children }: { courseLabel: string; title: ReactNode; onTools: () => void; onTopics?: () => void; children?: ReactNode }) {
+  return (
+    <div className="mb-4 flex items-start justify-between gap-3">
+      <div className="flex min-w-0 items-start gap-2">
+        {onTopics && <button type="button" onClick={onTopics} aria-label="Show your topics" data-testid="button-open-topics"
+          className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-md border border-border bg-card lg:hidden"><PanelLeft className="h-4 w-4" /></button>}
+        <div className="min-w-0">
+          <p className="truncate font-mono text-[11px] text-muted-foreground">{courseLabel}</p>
+          <h1 className="font-display text-2xl font-semibold leading-tight text-primary md:text-3xl" data-testid="text-topic-title">{title}</h1>
+          {children}
+        </div>
+      </div>
+      <button type="button" onClick={onTools} data-testid="button-open-tools"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium transition hover:border-primary xl:hidden">
+        <SlidersHorizontal className="h-3.5 w-3.5" /><span className="hidden sm:inline">Files and sharing</span>
+      </button>
+    </div>
+  );
+}
+
+function SavedWorkspace({ actor, renderPrompts, sectionOf, onTools, onTags, courseLabel }: {
+  actor: string; courseLabel: string;
+  renderPrompts: (a: { messages: readonly PromptMessage[]; draft: string; ask: (t: string) => void }) => ReactNode;
+  sectionOf: (id: string) => string; onTools: () => void; onTags: (t: string[]) => void;
+}) {
+  const qc = useQueryClient();
+  const search = useSearch();
+  const [, setLocation] = useLocation();
+  const chatParam = new URLSearchParams(search).get('chat');
+  const chatId = isUuid(chatParam) ? chatParam : null;
+  const badLink = !!chatParam && !chatId;
+  // Where the user is now; a late topic creation must not drag them back.
+  const viewRef = useRef<string | null>(chatParam);
+  viewRef.current = chatParam;
+  const [railOpen, setRailOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const create = useCreateTutorConversation();
+  const sharingActive = useFullChatSharing().active;
+
+  const meta = useGetTutorConversation(chatId ?? '', {
+    query: { queryKey: topicKeys.topic(actor, chatId ?? ''), enabled: !!chatId, retry: (n, e) => n < 1 && ![401, 403, 404].includes(statusOf(e) ?? 0), refetchOnWindowFocus: true },
+  });
+  const topic = chatId && !meta.isError && meta.data?.id === chatId ? meta.data : null;
+  const missing = !!chatId && meta.isError && (statusOf(meta.error) === 404 || statusOf(meta.error) === 403);
+
+  // Shares the cache entry with the transcript; used only for concept-tag preview.
+  const lp = { conversationId: chatId ?? '', limit: 25 };
+  const ex = useListTutorExchanges(lp, { query: { queryKey: topicKeys.exchanges(actor, lp), enabled: !!topic } });
+  const tagKey = (topic && !ex.isError ? ex.data?.exchanges ?? [] : []).flatMap((x) => (x.answer && !x.answer.safeFailure ? x.answer.tags : [])).join('|');
+  useEffect(() => { onTags(tagKey ? [...new Set(tagKey.split('|'))] : []); }, [tagKey, onTags]);
+
+  useEffect(() => { if (topic) lastTopic.set(actor, 'workspace', topic.id); }, [topic, actor]);
+  const remembered = !chatId ? lastTopic.get(actor, 'workspace') : null;
+
+  const open = (id: string | null) => { setRailOpen(false); setRenaming(false); setLocation(id ? `/?chat=${id}` : '/'); };
+  const onDeleted = (id: string) => { if (lastTopic.get(actor, 'workspace') === id) lastTopic.set(actor, 'workspace', null); if (id === chatId) open(null); };
+
+  const createTopic = async (q: string): Promise<TutorConversation> => {
+    const t = await create.mutateAsync({ data: { expectedAccountId: actor, kind: 'workspace', title: titleFrom(q) } });
+    qc.setQueryData(topicKeys.topic(actor, t.id), t);
+    void qc.invalidateQueries({ predicate: (x) => x.queryKey[0] === topicKeys.listPrefix() });
+    // Navigate only if the user is still on the new-topic view; otherwise the turn is saved to the new topic quietly.
+    if (viewRef.current === null) setLocation(`/?chat=${t.id}`);
+    return t;
+  };
+
+  const rail = <TopicRail actor={actor} activeId={chatId} onSelect={(id) => open(id)} onNew={() => open(null)} onDeleted={onDeleted} />;
+
+  const title = topic ? topic.title : chatId ? (meta.isLoading ? <span className="inline-block h-7 w-56 animate-pulse rounded bg-secondary align-middle" /> : 'Topic unavailable') : 'New topic';
+
+  return (
+    <>
+      <aside className="hidden lg:block lg:sticky lg:top-40 lg:h-[calc(100dvh-11rem)] lg:self-start">{rail}</aside>
+      <Sheet open={railOpen} onOpenChange={setRailOpen}>
+        <SheetContent side="left" className="flex w-[86vw] max-w-xs flex-col bg-sidebar pt-10">
+          <SheetTitle className="sr-only">Your topics</SheetTitle>
+          {rail}
+        </SheetContent>
+      </Sheet>
+
+      <section className="min-w-0">
+        <Header courseLabel={courseLabel} title={title} onTools={onTools} onTopics={() => setRailOpen(true)}>
+          {topic && (renaming ? (
+            <ul className="mt-1 max-w-md"><RenameRow topic={topic} actor={actor} onDone={() => setRenaming(false)} /></ul>
           ) : (
-            <AnimatePresence initial={false}>{messages.map((m) => <Message key={m.id} m={m} sectionOf={sectionOf} />)}</AnimatePresence>
-          )}
-          {thinking && <Thinking />}
-          {!empty && <div ref={endRef} />}
-        </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+              <span data-testid="status-topic-saved" className="inline-flex items-center gap-1 font-medium text-[hsl(var(--sage))]"><Lock className="h-3 w-3" />Saved to your account</span>
+              <span data-testid="text-topic-sharing-scope">{sharingActive ? 'Full-chat sharing is on: turns sent while it is on also reach teachers.' : 'Only turns you explicitly share reach teachers.'}</span>
+              <span>{topic.exchangeCount} turn{topic.exchangeCount === 1 ? '' : 's'} · updated {ago(topic.updatedAt)}</span>
+              {topic.kind === 'problem' && topic.problemId && (
+                isNewProblemId(topic.problemId) ? <NewProblemTopicLink problemId={topic.problemId} chatId={topic.id} /> : (
+                <Link href={problemsHref(undefined, undefined, topic.problemId) + `&chat=${topic.id}`} data-testid="link-topic-exercise" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
+                  <BookOpenCheck className="h-3 w-3" />Exercise {topic.problemId}{topic.solutionRevealed ? ' · solution opened' : ''}
+                </Link>)
+              )}
+              <button type="button" onClick={() => setRenaming(true)} data-testid="button-rename-current" className="inline-flex items-center gap-1 hover:text-primary"><Pencil className="h-3 w-3" />Rename</button>
+              <button type="button" onClick={() => setDeleting(true)} data-testid="button-delete-current" className="inline-flex items-center gap-1 hover:text-destructive"><Trash2 className="h-3 w-3" />Delete</button>
+            </div>
+          ))}
+        </Header>
+        <ClassUpdateBanner />
 
-        <form onSubmit={(e) => { e.preventDefault(); ask(draft); }} className={empty ? 'mt-4' : 'sticky bottom-3 mt-6'}>
-          <div className="flex items-end gap-2 rounded-2xl border border-input bg-card p-2 shadow-lg transition focus-within:border-primary">
-            <textarea ref={inputRef} data-testid="input-question" value={draft} maxLength={3000} rows={2}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(draft); } }}
-              placeholder={local ? 'Ask about base case, hypothesis, step, or structure (prewritten replies)' : 'Describe where your reasoning stalls...'}
-              className="min-h-[52px] min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-[0.95rem] outline-none placeholder:text-muted-foreground/70" />
-            <button type="submit" data-testid="button-send" disabled={!draft.trim() || thinking} aria-label="Send question"
-              className="mb-1 mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground transition hover:scale-105 active:scale-95 disabled:scale-100 disabled:opacity-40">
-              <ArrowUp className="h-4 w-4" />
-            </button>
+        {badLink || missing ? (
+          <Unavailable title={badLink ? 'That link is not a topic' : 'This topic is not available'}
+            body={badLink ? 'The chat link is malformed.' : 'It may have been deleted, or it belongs to a different account. Topics are only visible to the account that created them.'}
+            onNew={() => open(null)} />
+        ) : chatId && meta.isError ? (
+          <div data-testid="status-topic-error" className="mt-4 rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">
+            <p>Could not load this topic. Nothing from it is shown until your account confirms it.</p>
+            <button type="button" onClick={() => void meta.refetch()} data-testid="button-retry-topic" className="mt-2 inline-flex items-center gap-1 font-semibold underline"><RotateCcw className="h-3 w-3" />Retry</button>
           </div>
-          <p className="mt-1.5 px-2 text-[11px] text-muted-foreground">Session-only. Not saved to this device. {local ? 'Replies are prewritten, not AI.' : 'Your session history is sent with each question so the guide can follow up.'}</p>
-        </form>
-        </div>
+        ) : chatId && !topic ? (
+          <div className="mt-4"><TranscriptSkeleton /></div>
+        ) : (
+          <div className="mt-2">
+            <SavedTopicChat actor={actor} topic={topic} createTopic={createTopic} variant="workspace" sectionOf={sectionOf}
+              placeholder={topic ? 'Continue this topic...' : 'Describe where your reasoning stalls...'}
+              renderPrompts={renderPrompts}
+              problem={topic?.kind === 'problem' && topic.problemId ? { problemId: topic.problemId, solutionRevealed: topic.solutionRevealed } : undefined}
+              empty={topic ? (
+                <p className="py-6 text-center font-display text-xl text-muted-foreground" data-testid="status-topic-empty">This topic has no turns yet. Ask the first question below.</p>
+              ) : (
+                <div className="py-4" data-testid="status-new-topic">
+                  <h2 className="font-display text-3xl leading-tight md:text-[2.4rem]">What questions do you have today?</h2>
+                  <p className="mt-2 max-w-xl text-sm text-muted-foreground">Your first question starts a topic saved to your account. Come back to it any time and the tutor picks up from the same thread.</p>
+                  {remembered && <button type="button" onClick={() => open(remembered)} data-testid="button-resume-last" className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium transition hover:border-primary hover:text-primary"><History className="h-3 w-3" />Resume your last topic</button>}
+                </div>
+              )} />
+          </div>
+        )}
       </section>
+      <DeleteTopicDialog topic={topic} actor={actor} open={deleting && !!topic} onOpenChange={setDeleting} onDeleted={onDeleted} />
+    </>
+  );
+}
 
-      <aside className="space-y-5 lg:sticky lg:top-40 lg:self-start">
-        <StudentCourseFiles />
-        <ConsentPanel sessionTags={sessionTags} />
-      </aside>
+function Unavailable({ title, body, onNew }: { title: string; body: string; onNew: () => void }) {
+  return (
+    <div data-testid="status-topic-unavailable" className="mt-6 rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
+      <FileQuestion className="mx-auto h-7 w-7 text-muted-foreground" />
+      <h2 className="mt-3 font-display text-2xl">{title}</h2>
+      <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{body}</p>
+      <button type="button" onClick={onNew} data-testid="button-unavailable-new" className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground active:scale-95"><Plus className="h-4 w-4" />Start a new topic</button>
     </div>
   );
 }

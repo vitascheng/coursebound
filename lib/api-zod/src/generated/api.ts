@@ -8,6 +8,1463 @@
 import * as zod from 'zod';
 
 
+/**
+ * @summary Published classroom files and shared student layout
+ */
+export const getCourseFilesResponseLayoutItemIdMax = 100;
+
+export const getCourseFilesResponseResourcesItemVersionsItemIndexSectionsItemTitleMax = 200;
+
+
+
+export const getCourseFilesResponseResourcesItemVersionsItemIndexSectionsMax = 800;
+
+export const getCourseFilesResponseResourcesItemVersionsItemIndexProblemsItemLabelMax = 120;
+
+export const getCourseFilesResponseResourcesItemVersionsItemIndexProblemsItemQuestionMax = 12000;
+
+
+export const getCourseFilesResponseResourcesItemVersionsItemIndexProblemsMax = 3000;
+
+
+export const getCourseFilesResponseResourcesItemVersionsItemIndexExcludedTutorPagesMax = 800;
+
+export const getCourseFilesResponseResourcesItemVersionsItemProblemsItemOneLabelMax = 120;
+
+export const getCourseFilesResponseResourcesItemVersionsItemProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const GetCourseFilesResponse = zod.object({
+  "revision": zod.number().int(),
+  "layout": zod.array(zod.object({
+  "id": zod.string().max(getCourseFilesResponseLayoutItemIdMax),
+  "location": zod.enum(['home', 'handout'])
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "kind": zod.string(),
+  "builtin": zod.boolean(),
+  "revision": zod.number().int(),
+  "viewHref": zod.string(),
+  "deleted": zod.boolean(),
+  "activeVersionId": zod.string().nullable(),
+  "versions": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(getCourseFilesResponseResourcesItemVersionsItemIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(getCourseFilesResponseResourcesItemVersionsItemIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(getCourseFilesResponseResourcesItemVersionsItemIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(getCourseFilesResponseResourcesItemVersionsItemIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(getCourseFilesResponseResourcesItemVersionsItemIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(getCourseFilesResponseResourcesItemVersionsItemIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(getCourseFilesResponseResourcesItemVersionsItemProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(getCourseFilesResponseResourcesItemVersionsItemProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish()
+}))
+})),
+  "activeTextbookVersionId": zod.string().nullable()
+})
+
+
+export const getInstructorFilesResponseOneLayoutItemIdMax = 100;
+
+export const getInstructorFilesResponseOneResourcesItemVersionsItemIndexSectionsItemTitleMax = 200;
+
+
+
+export const getInstructorFilesResponseOneResourcesItemVersionsItemIndexSectionsMax = 800;
+
+export const getInstructorFilesResponseOneResourcesItemVersionsItemIndexProblemsItemLabelMax = 120;
+
+export const getInstructorFilesResponseOneResourcesItemVersionsItemIndexProblemsItemQuestionMax = 12000;
+
+
+export const getInstructorFilesResponseOneResourcesItemVersionsItemIndexProblemsMax = 3000;
+
+
+export const getInstructorFilesResponseOneResourcesItemVersionsItemIndexExcludedTutorPagesMax = 800;
+
+export const getInstructorFilesResponseOneResourcesItemVersionsItemProblemsItemOneLabelMax = 120;
+
+export const getInstructorFilesResponseOneResourcesItemVersionsItemProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const GetInstructorFilesResponse = zod.object({
+  "revision": zod.number().int(),
+  "layout": zod.array(zod.object({
+  "id": zod.string().max(getInstructorFilesResponseOneLayoutItemIdMax),
+  "location": zod.enum(['home', 'handout'])
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "kind": zod.string(),
+  "builtin": zod.boolean(),
+  "revision": zod.number().int(),
+  "viewHref": zod.string(),
+  "deleted": zod.boolean(),
+  "activeVersionId": zod.string().nullable(),
+  "versions": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(getInstructorFilesResponseOneResourcesItemVersionsItemIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(getInstructorFilesResponseOneResourcesItemVersionsItemIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(getInstructorFilesResponseOneResourcesItemVersionsItemIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(getInstructorFilesResponseOneResourcesItemVersionsItemIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(getInstructorFilesResponseOneResourcesItemVersionsItemIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(getInstructorFilesResponseOneResourcesItemVersionsItemIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(getInstructorFilesResponseOneResourcesItemVersionsItemProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(getInstructorFilesResponseOneResourcesItemVersionsItemProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish()
+}))
+})),
+  "activeTextbookVersionId": zod.string().nullable()
+}).and(zod.object({
+  "storageConfigured": zod.boolean()
+}))
+
+
+
+export const requestCourseFileUploadBodyNameMax = 240;
+
+export const requestCourseFileUploadBodyContentTypeMax = 120;
+
+export const requestCourseFileUploadBodySizeMax = 524288000;
+
+export const requestCourseFileUploadBodyTitleMax = 200;
+
+export const requestCourseFileUploadBodyDescriptionMax = 1000;
+
+export const requestCourseFileUploadBodyResourceIdMax = 100;
+
+
+
+
+export const RequestCourseFileUploadBody = zod.object({
+  "expectedAccountId": zod.string().min(1),
+  "name": zod.string().min(1).max(requestCourseFileUploadBodyNameMax),
+  "contentType": zod.string().max(requestCourseFileUploadBodyContentTypeMax),
+  "size": zod.number().int().min(1).max(requestCourseFileUploadBodySizeMax),
+  "title": zod.string().min(1).max(requestCourseFileUploadBodyTitleMax),
+  "description": zod.string().max(requestCourseFileUploadBodyDescriptionMax),
+  "resourceId": zod.string().max(requestCourseFileUploadBodyResourceIdMax).optional(),
+  "expectedResourceRevision": zod.number().int().min(1).optional()
+})
+
+export const requestCourseFileUploadResponseVersionIndexSectionsItemTitleMax = 200;
+
+
+
+export const requestCourseFileUploadResponseVersionIndexSectionsMax = 800;
+
+export const requestCourseFileUploadResponseVersionIndexProblemsItemLabelMax = 120;
+
+export const requestCourseFileUploadResponseVersionIndexProblemsItemQuestionMax = 12000;
+
+
+export const requestCourseFileUploadResponseVersionIndexProblemsMax = 3000;
+
+
+export const requestCourseFileUploadResponseVersionIndexExcludedTutorPagesMax = 800;
+
+export const requestCourseFileUploadResponseVersionProblemsItemOneLabelMax = 120;
+
+export const requestCourseFileUploadResponseVersionProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const RequestCourseFileUploadResponse = zod.object({
+  "resourceId": zod.string(),
+  "version": zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(requestCourseFileUploadResponseVersionIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(requestCourseFileUploadResponseVersionIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(requestCourseFileUploadResponseVersionIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(requestCourseFileUploadResponseVersionIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(requestCourseFileUploadResponseVersionIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(requestCourseFileUploadResponseVersionIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(requestCourseFileUploadResponseVersionProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(requestCourseFileUploadResponseVersionProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish()
+}),
+  "uploadURL": zod.string()
+})
+
+
+export const renameCourseFilePathIdMax = 100;
+
+
+
+export const RenameCourseFileParams = zod.object({
+  "id": zod.coerce.string().max(renameCourseFilePathIdMax)
+})
+
+
+
+export const renameCourseFileBodyTwoTitleMax = 200;
+
+export const renameCourseFileBodyTwoDescriptionMax = 1000;
+
+
+
+export const RenameCourseFileBody = zod.object({
+  "expectedAccountId": zod.string().min(1),
+  "expectedRevision": zod.number().int().min(1)
+}).and(zod.object({
+  "title": zod.string().min(1).max(renameCourseFileBodyTwoTitleMax),
+  "description": zod.string().max(renameCourseFileBodyTwoDescriptionMax)
+}))
+
+export const renameCourseFileResponseVersionsItemIndexSectionsItemTitleMax = 200;
+
+
+
+export const renameCourseFileResponseVersionsItemIndexSectionsMax = 800;
+
+export const renameCourseFileResponseVersionsItemIndexProblemsItemLabelMax = 120;
+
+export const renameCourseFileResponseVersionsItemIndexProblemsItemQuestionMax = 12000;
+
+
+export const renameCourseFileResponseVersionsItemIndexProblemsMax = 3000;
+
+
+export const renameCourseFileResponseVersionsItemIndexExcludedTutorPagesMax = 800;
+
+export const renameCourseFileResponseVersionsItemProblemsItemOneLabelMax = 120;
+
+export const renameCourseFileResponseVersionsItemProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const RenameCourseFileResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "kind": zod.string(),
+  "builtin": zod.boolean(),
+  "revision": zod.number().int(),
+  "viewHref": zod.string(),
+  "deleted": zod.boolean(),
+  "activeVersionId": zod.string().nullable(),
+  "versions": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(renameCourseFileResponseVersionsItemIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(renameCourseFileResponseVersionsItemIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(renameCourseFileResponseVersionsItemIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(renameCourseFileResponseVersionsItemIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(renameCourseFileResponseVersionsItemIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(renameCourseFileResponseVersionsItemIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(renameCourseFileResponseVersionsItemProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(renameCourseFileResponseVersionsItemProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish()
+}))
+})
+
+
+export const deleteCourseFilePathIdMax = 100;
+
+
+
+export const DeleteCourseFileParams = zod.object({
+  "id": zod.coerce.string().max(deleteCourseFilePathIdMax)
+})
+
+
+
+
+
+export const DeleteCourseFileBody = zod.object({
+  "expectedAccountId": zod.string().min(1),
+  "expectedRevision": zod.number().int().min(1)
+})
+
+export const deleteCourseFileResponseLayoutItemIdMax = 100;
+
+export const deleteCourseFileResponseResourcesItemVersionsItemIndexSectionsItemTitleMax = 200;
+
+
+
+export const deleteCourseFileResponseResourcesItemVersionsItemIndexSectionsMax = 800;
+
+export const deleteCourseFileResponseResourcesItemVersionsItemIndexProblemsItemLabelMax = 120;
+
+export const deleteCourseFileResponseResourcesItemVersionsItemIndexProblemsItemQuestionMax = 12000;
+
+
+export const deleteCourseFileResponseResourcesItemVersionsItemIndexProblemsMax = 3000;
+
+
+export const deleteCourseFileResponseResourcesItemVersionsItemIndexExcludedTutorPagesMax = 800;
+
+export const deleteCourseFileResponseResourcesItemVersionsItemProblemsItemOneLabelMax = 120;
+
+export const deleteCourseFileResponseResourcesItemVersionsItemProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const DeleteCourseFileResponse = zod.object({
+  "revision": zod.number().int(),
+  "layout": zod.array(zod.object({
+  "id": zod.string().max(deleteCourseFileResponseLayoutItemIdMax),
+  "location": zod.enum(['home', 'handout'])
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "kind": zod.string(),
+  "builtin": zod.boolean(),
+  "revision": zod.number().int(),
+  "viewHref": zod.string(),
+  "deleted": zod.boolean(),
+  "activeVersionId": zod.string().nullable(),
+  "versions": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(deleteCourseFileResponseResourcesItemVersionsItemIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(deleteCourseFileResponseResourcesItemVersionsItemIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(deleteCourseFileResponseResourcesItemVersionsItemIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(deleteCourseFileResponseResourcesItemVersionsItemIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(deleteCourseFileResponseResourcesItemVersionsItemIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(deleteCourseFileResponseResourcesItemVersionsItemIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(deleteCourseFileResponseResourcesItemVersionsItemProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(deleteCourseFileResponseResourcesItemVersionsItemProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish()
+}))
+})),
+  "activeTextbookVersionId": zod.string().nullable()
+})
+
+
+
+
+export const publishCourseFileLayoutBodyTwoLayoutItemIdMax = 100;
+
+export const publishCourseFileLayoutBodyTwoLayoutMax = 500;
+
+
+
+export const PublishCourseFileLayoutBody = zod.object({
+  "expectedAccountId": zod.string().min(1),
+  "expectedRevision": zod.number().int().min(1)
+}).and(zod.object({
+  "layout": zod.array(zod.object({
+  "id": zod.string().max(publishCourseFileLayoutBodyTwoLayoutItemIdMax),
+  "location": zod.enum(['home', 'handout'])
+})).max(publishCourseFileLayoutBodyTwoLayoutMax)
+}))
+
+export const publishCourseFileLayoutResponseLayoutItemIdMax = 100;
+
+export const publishCourseFileLayoutResponseResourcesItemVersionsItemIndexSectionsItemTitleMax = 200;
+
+
+
+export const publishCourseFileLayoutResponseResourcesItemVersionsItemIndexSectionsMax = 800;
+
+export const publishCourseFileLayoutResponseResourcesItemVersionsItemIndexProblemsItemLabelMax = 120;
+
+export const publishCourseFileLayoutResponseResourcesItemVersionsItemIndexProblemsItemQuestionMax = 12000;
+
+
+export const publishCourseFileLayoutResponseResourcesItemVersionsItemIndexProblemsMax = 3000;
+
+
+export const publishCourseFileLayoutResponseResourcesItemVersionsItemIndexExcludedTutorPagesMax = 800;
+
+export const publishCourseFileLayoutResponseResourcesItemVersionsItemProblemsItemOneLabelMax = 120;
+
+export const publishCourseFileLayoutResponseResourcesItemVersionsItemProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const PublishCourseFileLayoutResponse = zod.object({
+  "revision": zod.number().int(),
+  "layout": zod.array(zod.object({
+  "id": zod.string().max(publishCourseFileLayoutResponseLayoutItemIdMax),
+  "location": zod.enum(['home', 'handout'])
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "kind": zod.string(),
+  "builtin": zod.boolean(),
+  "revision": zod.number().int(),
+  "viewHref": zod.string(),
+  "deleted": zod.boolean(),
+  "activeVersionId": zod.string().nullable(),
+  "versions": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(publishCourseFileLayoutResponseResourcesItemVersionsItemIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(publishCourseFileLayoutResponseResourcesItemVersionsItemIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(publishCourseFileLayoutResponseResourcesItemVersionsItemIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(publishCourseFileLayoutResponseResourcesItemVersionsItemIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(publishCourseFileLayoutResponseResourcesItemVersionsItemIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(publishCourseFileLayoutResponseResourcesItemVersionsItemIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(publishCourseFileLayoutResponseResourcesItemVersionsItemProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(publishCourseFileLayoutResponseResourcesItemVersionsItemProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish()
+}))
+})),
+  "activeTextbookVersionId": zod.string().nullable()
+})
+
+
+export const CompleteCourseFileUploadParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+
+
+
+
+export const CompleteCourseFileUploadBody = zod.object({
+  "expectedAccountId": zod.string().min(1),
+  "expectedRevision": zod.number().int().min(1)
+})
+
+export const completeCourseFileUploadResponseIndexSectionsItemTitleMax = 200;
+
+
+
+export const completeCourseFileUploadResponseIndexSectionsMax = 800;
+
+export const completeCourseFileUploadResponseIndexProblemsItemLabelMax = 120;
+
+export const completeCourseFileUploadResponseIndexProblemsItemQuestionMax = 12000;
+
+
+export const completeCourseFileUploadResponseIndexProblemsMax = 3000;
+
+
+export const completeCourseFileUploadResponseIndexExcludedTutorPagesMax = 800;
+
+export const completeCourseFileUploadResponseProblemsItemOneLabelMax = 120;
+
+export const completeCourseFileUploadResponseProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const CompleteCourseFileUploadResponse = zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(completeCourseFileUploadResponseIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(completeCourseFileUploadResponseIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(completeCourseFileUploadResponseIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(completeCourseFileUploadResponseIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(completeCourseFileUploadResponseIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(completeCourseFileUploadResponseIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(completeCourseFileUploadResponseProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(completeCourseFileUploadResponseProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish()
+})
+
+
+export const IndexCourseFileParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+
+
+
+
+export const IndexCourseFileBody = zod.object({
+  "expectedAccountId": zod.string().min(1),
+  "expectedRevision": zod.number().int().min(1)
+})
+
+export const indexCourseFileResponseIndexSectionsItemTitleMax = 200;
+
+
+
+export const indexCourseFileResponseIndexSectionsMax = 800;
+
+export const indexCourseFileResponseIndexProblemsItemLabelMax = 120;
+
+export const indexCourseFileResponseIndexProblemsItemQuestionMax = 12000;
+
+
+export const indexCourseFileResponseIndexProblemsMax = 3000;
+
+
+export const indexCourseFileResponseIndexExcludedTutorPagesMax = 800;
+
+export const indexCourseFileResponseProblemsItemOneLabelMax = 120;
+
+export const indexCourseFileResponseProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const IndexCourseFileResponse = zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(indexCourseFileResponseIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(indexCourseFileResponseIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(indexCourseFileResponseIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(indexCourseFileResponseIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(indexCourseFileResponseIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(indexCourseFileResponseIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(indexCourseFileResponseProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(indexCourseFileResponseProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish()
+})
+
+
+export const ReviewCourseFileIndexParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+
+
+export const reviewCourseFileIndexBodyTwoSectionsItemTitleMax = 200;
+
+
+
+export const reviewCourseFileIndexBodyTwoSectionsMax = 800;
+
+export const reviewCourseFileIndexBodyTwoProblemsItemLabelMax = 120;
+
+export const reviewCourseFileIndexBodyTwoProblemsItemQuestionMax = 12000;
+
+
+export const reviewCourseFileIndexBodyTwoProblemsMax = 3000;
+
+
+export const reviewCourseFileIndexBodyTwoExcludedTutorPagesMax = 800;
+
+
+
+export const ReviewCourseFileIndexBody = zod.object({
+  "expectedAccountId": zod.string().min(1),
+  "expectedRevision": zod.number().int().min(1)
+}).and(zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(reviewCourseFileIndexBodyTwoSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(reviewCourseFileIndexBodyTwoSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(reviewCourseFileIndexBodyTwoProblemsItemLabelMax),
+  "question": zod.string().min(1).max(reviewCourseFileIndexBodyTwoProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(reviewCourseFileIndexBodyTwoProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(reviewCourseFileIndexBodyTwoExcludedTutorPagesMax)
+})).and(zod.object({
+  "verifiedAgainstOriginal": zod.boolean(),
+  "noLegacySolutionReuse": zod.boolean()
+}))
+
+export const reviewCourseFileIndexResponseIndexSectionsItemTitleMax = 200;
+
+
+
+export const reviewCourseFileIndexResponseIndexSectionsMax = 800;
+
+export const reviewCourseFileIndexResponseIndexProblemsItemLabelMax = 120;
+
+export const reviewCourseFileIndexResponseIndexProblemsItemQuestionMax = 12000;
+
+
+export const reviewCourseFileIndexResponseIndexProblemsMax = 3000;
+
+
+export const reviewCourseFileIndexResponseIndexExcludedTutorPagesMax = 800;
+
+export const reviewCourseFileIndexResponseProblemsItemOneLabelMax = 120;
+
+export const reviewCourseFileIndexResponseProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const ReviewCourseFileIndexResponse = zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(reviewCourseFileIndexResponseIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(reviewCourseFileIndexResponseIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(reviewCourseFileIndexResponseIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(reviewCourseFileIndexResponseIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(reviewCourseFileIndexResponseIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(reviewCourseFileIndexResponseIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(reviewCourseFileIndexResponseProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(reviewCourseFileIndexResponseProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish()
+})
+
+
+export const PublishCourseFileVersionParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+
+
+
+
+
+export const PublishCourseFileVersionBody = zod.object({
+  "expectedAccountId": zod.string().min(1),
+  "expectedRevision": zod.number().int().min(1)
+}).and(zod.object({
+  "expectedManifestRevision": zod.number().int().min(1)
+}))
+
+export const publishCourseFileVersionResponseLayoutItemIdMax = 100;
+
+export const publishCourseFileVersionResponseResourcesItemVersionsItemIndexSectionsItemTitleMax = 200;
+
+
+
+export const publishCourseFileVersionResponseResourcesItemVersionsItemIndexSectionsMax = 800;
+
+export const publishCourseFileVersionResponseResourcesItemVersionsItemIndexProblemsItemLabelMax = 120;
+
+export const publishCourseFileVersionResponseResourcesItemVersionsItemIndexProblemsItemQuestionMax = 12000;
+
+
+export const publishCourseFileVersionResponseResourcesItemVersionsItemIndexProblemsMax = 3000;
+
+
+export const publishCourseFileVersionResponseResourcesItemVersionsItemIndexExcludedTutorPagesMax = 800;
+
+export const publishCourseFileVersionResponseResourcesItemVersionsItemProblemsItemOneLabelMax = 120;
+
+export const publishCourseFileVersionResponseResourcesItemVersionsItemProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const PublishCourseFileVersionResponse = zod.object({
+  "revision": zod.number().int(),
+  "layout": zod.array(zod.object({
+  "id": zod.string().max(publishCourseFileVersionResponseLayoutItemIdMax),
+  "location": zod.enum(['home', 'handout'])
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "kind": zod.string(),
+  "builtin": zod.boolean(),
+  "revision": zod.number().int(),
+  "viewHref": zod.string(),
+  "deleted": zod.boolean(),
+  "activeVersionId": zod.string().nullable(),
+  "versions": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(publishCourseFileVersionResponseResourcesItemVersionsItemIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(publishCourseFileVersionResponseResourcesItemVersionsItemIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(publishCourseFileVersionResponseResourcesItemVersionsItemIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(publishCourseFileVersionResponseResourcesItemVersionsItemIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(publishCourseFileVersionResponseResourcesItemVersionsItemIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(publishCourseFileVersionResponseResourcesItemVersionsItemIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(publishCourseFileVersionResponseResourcesItemVersionsItemProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(publishCourseFileVersionResponseResourcesItemVersionsItemProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish()
+}))
+})),
+  "activeTextbookVersionId": zod.string().nullable()
+})
+
+
+export const GetCourseFileVersionParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const getCourseFileVersionResponseIndexSectionsItemTitleMax = 200;
+
+
+
+export const getCourseFileVersionResponseIndexSectionsMax = 800;
+
+export const getCourseFileVersionResponseIndexProblemsItemLabelMax = 120;
+
+export const getCourseFileVersionResponseIndexProblemsItemQuestionMax = 12000;
+
+
+export const getCourseFileVersionResponseIndexProblemsMax = 3000;
+
+
+export const getCourseFileVersionResponseIndexExcludedTutorPagesMax = 800;
+
+export const getCourseFileVersionResponseProblemsItemOneLabelMax = 120;
+
+export const getCourseFileVersionResponseProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const GetCourseFileVersionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(getCourseFileVersionResponseIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(getCourseFileVersionResponseIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(getCourseFileVersionResponseIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(getCourseFileVersionResponseIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(getCourseFileVersionResponseIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(getCourseFileVersionResponseIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(getCourseFileVersionResponseProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(getCourseFileVersionResponseProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish()
+})
+
+
+export const GetCourseFileContentParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const GetCourseFileContentResponse = zod.unknown()
+
+
+export const DownloadCourseFileParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const DownloadCourseFileResponse = zod.unknown()
+
+
+
+
+
+export const GetCourseFilePageQueryParams = zod.object({
+  "versionId": zod.coerce.string().uuid(),
+  "page": zod.coerce.number().int().min(1)
+})
+
+export const GetCourseFilePageResponse = zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "title": zod.string(),
+  "page": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "markdown": zod.string(),
+  "checks": zod.array(zod.string()),
+  "ready": zod.boolean(),
+  "tutorEligible": zod.boolean()
+})
+
+
+export const getCourseFileSourcePathIdMax = 100;
+
+
+
+export const GetCourseFileSourceParams = zod.object({
+  "id": zod.coerce.string().max(getCourseFileSourcePathIdMax)
+})
+
+export const GetCourseFileSourceResponse = zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "title": zod.string(),
+  "page": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "markdown": zod.string(),
+  "checks": zod.array(zod.string()),
+  "ready": zod.boolean(),
+  "tutorEligible": zod.boolean()
+})
+
+
+export const getCourseFileProblemPathIdMax = 100;
+
+
+
+export const GetCourseFileProblemParams = zod.object({
+  "id": zod.coerce.string().max(getCourseFileProblemPathIdMax)
+})
+
+export const getCourseFileProblemResponseOneLabelMax = 120;
+
+export const getCourseFileProblemResponseOneQuestionMax = 12000;
+
+
+
+
+export const GetCourseFileProblemResponse = zod.object({
+  "label": zod.string().min(1).max(getCourseFileProblemResponseOneLabelMax),
+  "question": zod.string().min(1).max(getCourseFileProblemResponseOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))
+
+
+/**
+ * @summary List only the signed-in account's saved tutor topics
+ */
+export const listTutorConversationsQueryOffsetDefault = 0;
+export const listTutorConversationsQueryOffsetMin = 0;
+
+export const listTutorConversationsQueryLimitDefault = 20;
+export const listTutorConversationsQueryLimitMax = 50;
+
+export const listTutorConversationsQuerySearchMax = 200;
+
+export const listTutorConversationsQueryProblemIdMax = 80;
+
+
+
+export const ListTutorConversationsQueryParams = zod.object({
+  "offset": zod.coerce.number().int().min(listTutorConversationsQueryOffsetMin).default(listTutorConversationsQueryOffsetDefault),
+  "limit": zod.coerce.number().int().min(1).max(listTutorConversationsQueryLimitMax).default(listTutorConversationsQueryLimitDefault),
+  "search": zod.coerce.string().max(listTutorConversationsQuerySearchMax).optional(),
+  "kind": zod.enum(['workspace', 'problem']).optional(),
+  "problemId": zod.coerce.string().max(listTutorConversationsQueryProblemIdMax).optional()
+})
+
+
+export const listTutorConversationsResponseConversationsItemExchangeCountMin = 0;
+
+export const listTutorConversationsResponseConversationsItemLatestSequenceMin = 0;
+
+export const listTutorConversationsResponseTotalMin = 0;
+
+export const listTutorConversationsResponseOffsetMin = 0;
+
+
+
+
+export const ListTutorConversationsResponse = zod.object({
+  "conversations": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "kind": zod.enum(['workspace', 'problem']),
+  "problemId": zod.string().nullable(),
+  "solutionRevealed": zod.boolean(),
+  "version": zod.number().int().min(1),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "exchangeCount": zod.number().int().min(listTutorConversationsResponseConversationsItemExchangeCountMin),
+  "latestSequence": zod.number().int().min(listTutorConversationsResponseConversationsItemLatestSequenceMin)
+})),
+  "total": zod.number().int().min(listTutorConversationsResponseTotalMin),
+  "offset": zod.number().int().min(listTutorConversationsResponseOffsetMin),
+  "limit": zod.number().int().min(1)
+})
+
+
+/**
+ * @summary Start a private account-owned tutor topic
+ */
+export const createTutorConversationBodyExpectedAccountIdMax = 128;
+
+export const createTutorConversationBodyProblemIdMax = 80;
+
+export const createTutorConversationBodyTitleMax = 120;
+
+
+
+export const CreateTutorConversationBody = zod.object({
+  "expectedAccountId": zod.string().min(1).max(createTutorConversationBodyExpectedAccountIdMax),
+  "kind": zod.enum(['workspace', 'problem']),
+  "problemId": zod.string().min(1).max(createTutorConversationBodyProblemIdMax).optional(),
+  "title": zod.string().min(1).max(createTutorConversationBodyTitleMax).optional()
+})
+
+
+export const createTutorConversationResponseExchangeCountMin = 0;
+
+export const createTutorConversationResponseLatestSequenceMin = 0;
+
+
+
+export const CreateTutorConversationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "kind": zod.enum(['workspace', 'problem']),
+  "problemId": zod.string().nullable(),
+  "solutionRevealed": zod.boolean(),
+  "version": zod.number().int().min(1),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "exchangeCount": zod.number().int().min(createTutorConversationResponseExchangeCountMin),
+  "latestSequence": zod.number().int().min(createTutorConversationResponseLatestSequenceMin)
+})
+
+
+/**
+ * @summary Read owned topic metadata
+ */
+export const GetTutorConversationParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+
+export const getTutorConversationResponseExchangeCountMin = 0;
+
+export const getTutorConversationResponseLatestSequenceMin = 0;
+
+
+
+export const GetTutorConversationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "kind": zod.enum(['workspace', 'problem']),
+  "problemId": zod.string().nullable(),
+  "solutionRevealed": zod.boolean(),
+  "version": zod.number().int().min(1),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "exchangeCount": zod.number().int().min(getTutorConversationResponseExchangeCountMin),
+  "latestSequence": zod.number().int().min(getTutorConversationResponseLatestSequenceMin)
+})
+
+
+/**
+ * @summary Rename an owned topic without changing its original messages or source binding
+ */
+export const RenameTutorConversationParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const renameTutorConversationBodyExpectedAccountIdMax = 128;
+
+
+export const renameTutorConversationBodyTitleMax = 120;
+
+
+
+export const RenameTutorConversationBody = zod.object({
+  "expectedAccountId": zod.string().min(1).max(renameTutorConversationBodyExpectedAccountIdMax),
+  "expectedVersion": zod.number().int().min(1),
+  "title": zod.string().min(1).max(renameTutorConversationBodyTitleMax)
+})
+
+
+export const renameTutorConversationResponseExchangeCountMin = 0;
+
+export const renameTutorConversationResponseLatestSequenceMin = 0;
+
+
+
+export const RenameTutorConversationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "kind": zod.enum(['workspace', 'problem']),
+  "problemId": zod.string().nullable(),
+  "solutionRevealed": zod.boolean(),
+  "version": zod.number().int().min(1),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "exchangeCount": zod.number().int().min(renameTutorConversationResponseExchangeCountMin),
+  "latestSequence": zod.number().int().min(renameTutorConversationResponseLatestSequenceMin)
+})
+
+
+/**
+ * @summary Delete an owned topic and its currently shared copies; downloaded reports cannot be recalled
+ */
+export const DeleteTutorConversationParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const deleteTutorConversationBodyExpectedAccountIdMax = 128;
+
+
+
+
+export const DeleteTutorConversationBody = zod.object({
+  "expectedAccountId": zod.string().min(1).max(deleteTutorConversationBodyExpectedAccountIdMax),
+  "expectedVersion": zod.number().int().min(1)
+})
+
+export const DeleteTutorConversationResponse = zod.object({
+  "deleted": zod.boolean()
+})
+
+
+/**
+ * @summary Read an owned topic's original questions and server replies with stable pagination
+ */
+
+export const listTutorExchangesQueryLimitDefault = 25;
+export const listTutorExchangesQueryLimitMax = 100;
+
+
+
+export const ListTutorExchangesQueryParams = zod.object({
+  "conversationId": zod.coerce.string().uuid(),
+  "beforeSequence": zod.coerce.number().int().min(1).optional(),
+  "limit": zod.coerce.number().int().min(1).max(listTutorExchangesQueryLimitMax).default(listTutorExchangesQueryLimitDefault)
+})
+
+
+export const listTutorExchangesResponseExchangesItemAnswerOneSavedChatContextEarlierExchangesMin = 0;
+
+export const listTutorExchangesResponseExchangesItemAnswerOneSavedChatContextSummaryThroughSequenceMin = 0;
+
+
+
+export const ListTutorExchangesResponse = zod.object({
+  "exchanges": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "requestId": zod.string().uuid(),
+  "sequence": zod.number().int().min(1),
+  "question": zod.string(),
+  "answer": zod.union([zod.object({
+  "content": zod.string(),
+  "citations": zod.array(zod.string()),
+  "tags": zod.array(zod.string()),
+  "mode": zod.enum(['live', 'fallback']),
+  "safeFailure": zod.boolean(),
+  "sharing": zod.object({
+  "status": zod.enum(['shared', 'partial', 'not_shared', 'failed']),
+  "message": zod.string(),
+  "conversationId": zod.string().uuid().optional()
+}).optional(),
+  "savedChat": zod.object({
+  "conversationId": zod.string().uuid(),
+  "exchangeId": zod.string().uuid(),
+  "requestId": zod.string().uuid(),
+  "status": zod.enum(['saved', 'unconfirmed']),
+  "message": zod.string(),
+  "context": zod.object({
+  "scope": zod.enum(['private', 'shared']),
+  "earlierExchanges": zod.number().int().min(listTutorExchangesResponseExchangesItemAnswerOneSavedChatContextEarlierExchangesMin),
+  "summaryThroughSequence": zod.number().int().min(listTutorExchangesResponseExchangesItemAnswerOneSavedChatContextSummaryThroughSequenceMin),
+  "summaryUsed": zod.boolean(),
+  "completeContext": zod.boolean()
+})
+}).optional()
+}),zod.null()]),
+  "status": zod.enum(['processing', 'complete', 'failed']),
+  "submittedAt": zod.coerce.date(),
+  "repliedAt": zod.coerce.date().nullable(),
+  "lastError": zod.string().nullable()
+})),
+  "hasMore": zod.boolean(),
+  "oldestSequence": zod.number().int().nullable()
+})
+
+
+/**
+ * @summary Read the current shared class announcement
+ */
+export const getClassUpdateResponseBodyMax = 6000;
+
+export const getClassUpdateResponseVersionMin = 0;
+
+
+
+export const GetClassUpdateResponse = zod.object({
+  "body": zod.string().max(getClassUpdateResponseBodyMax),
+  "version": zod.number().int().min(getClassUpdateResponseVersionMin),
+  "updatedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary Publish or clear the announcement as a verified instructor
+ */
+export const publishClassUpdateBodyBodyMax = 6000;
+
+export const publishClassUpdateBodyExpectedVersionMin = 0;
+
+
+
+export const PublishClassUpdateBody = zod.object({
+  "body": zod.string().max(publishClassUpdateBodyBodyMax),
+  "expectedVersion": zod.number().int().min(publishClassUpdateBodyExpectedVersionMin)
+})
+
+export const publishClassUpdateResponseBodyMax = 6000;
+
+export const publishClassUpdateResponseVersionMin = 0;
+
+
+
+export const PublishClassUpdateResponse = zod.object({
+  "body": zod.string().max(publishClassUpdateResponseBodyMax),
+  "version": zod.number().int().min(publishClassUpdateResponseVersionMin),
+  "updatedAt": zod.coerce.date().nullable()
+})
+
+
 export const GetCourseResponse = zod.object({
   "id": zod.string(),
   "code": zod.string(),
@@ -24,7 +1481,12 @@ export const GetCourseResponse = zod.object({
 })
 
 
+export const sendQuestionBodyConversationAccountIdMax = 128;
+
 export const sendQuestionBodyMessageMax = 3000;
+
+
+export const sendQuestionBodySharingAccountIdMax = 128;
 
 export const sendQuestionBodyProblemIdMax = 80;
 
@@ -35,7 +1497,13 @@ export const sendQuestionBodyHistoryMax = 20;
 
 
 export const SendQuestionBody = zod.object({
+  "conversationId": zod.string().uuid().optional().describe('Optional owned saved topic; requires conversationAccountId and clientRequestId.'),
+  "conversationAccountId": zod.string().min(1).max(sendQuestionBodyConversationAccountIdMax).optional(),
+  "clientRequestId": zod.string().uuid().optional().describe('Stable retry key; a replay must not duplicate the question or generate another reply.'),
   "message": zod.string().min(1).max(sendQuestionBodyMessageMax),
+  "shareConsentVersion": zod.number().int().min(1).optional().describe('Explicit current full-chat consent version; never derived from tag consent. Omit for private or offline tutoring.'),
+  "sharingAccountId": zod.string().min(1).max(sendQuestionBodySharingAccountIdMax).optional().describe('Must match the authenticated student when full-chat sharing is requested; prevents stale tabs sharing under another account.'),
+  "conversationKey": zod.string().uuid().optional().describe('Browser session conversation key, required together with shareConsentVersion. Ownership is derived from login.'),
   "problemId": zod.string().min(1).max(sendQuestionBodyProblemIdMax).optional().describe('Optional Additional Problem Set exercise ID; the server loads its trusted context.'),
   "solutionRevealed": zod.boolean().optional().describe('Whether the student has explicitly opened the reference solution.'),
   "history": zod.array(zod.object({
@@ -44,12 +1512,37 @@ export const SendQuestionBody = zod.object({
 })).max(sendQuestionBodyHistoryMax)
 })
 
+export const sendQuestionResponseSavedChatContextEarlierExchangesMin = 0;
+
+export const sendQuestionResponseSavedChatContextSummaryThroughSequenceMin = 0;
+
+
+
 export const SendQuestionResponse = zod.object({
   "content": zod.string(),
   "citations": zod.array(zod.string()),
   "tags": zod.array(zod.string()),
   "mode": zod.enum(['live', 'fallback']),
-  "safeFailure": zod.boolean()
+  "safeFailure": zod.boolean(),
+  "sharing": zod.object({
+  "status": zod.enum(['shared', 'partial', 'not_shared', 'failed']),
+  "message": zod.string(),
+  "conversationId": zod.string().uuid().optional()
+}).optional(),
+  "savedChat": zod.object({
+  "conversationId": zod.string().uuid(),
+  "exchangeId": zod.string().uuid(),
+  "requestId": zod.string().uuid(),
+  "status": zod.enum(['saved', 'unconfirmed']),
+  "message": zod.string(),
+  "context": zod.object({
+  "scope": zod.enum(['private', 'shared']),
+  "earlierExchanges": zod.number().int().min(sendQuestionResponseSavedChatContextEarlierExchangesMin),
+  "summaryThroughSequence": zod.number().int().min(sendQuestionResponseSavedChatContextSummaryThroughSequenceMin),
+  "summaryUsed": zod.boolean(),
+  "completeContext": zod.boolean()
+})
+}).optional()
 })
 
 
@@ -82,26 +1575,221 @@ export const GetInsightsResponse = zod.object({
 })
 
 
+export const createRecitationBodyTopicMin = 3;
+export const createRecitationBodyTopicMax = 240;
+
+export const createRecitationBodyDurationMinutesDefault = 50;
+export const createRecitationBodyDurationMinutesMin = 10;
+export const createRecitationBodyDurationMinutesMax = 180;
+
+export const createRecitationBodyInformationMax = 5000;
+
+
+
 export const CreateRecitationBody = zod.object({
-  "tag": zod.string()
+  "topic": zod.string().min(createRecitationBodyTopicMin).max(createRecitationBodyTopicMax),
+  "durationMinutes": zod.number().int().min(createRecitationBodyDurationMinutesMin).max(createRecitationBodyDurationMinutesMax).default(createRecitationBodyDurationMinutesDefault),
+  "information": zod.string().max(createRecitationBodyInformationMax).optional(),
+  "scope": zod.enum(['demo', 'shared']),
+  "period": zod.enum(['this_week', 'last_7_days', 'last_24_hours', 'all_time']),
+  "tag": zod.enum(['base-case', 'inductive-hypothesis', 'inductive-step', 'proof-structure']).optional().describe('Optional selected recommendation, verified against a fresh snapshot.')
 })
+
+export const createRecitationResponseTotalMinutesMin = 10;
+export const createRecitationResponseTotalMinutesMax = 180;
+
+export const createRecitationResponseContentMax = 36000;
+
+export const createRecitationResponseSnapshotChatEvidenceConversationCountMin = 0;
+
+export const createRecitationResponseSnapshotChatEvidenceExchangeCountMin = 0;
+
+export const createRecitationResponseSnapshotChatEvidenceCharacterCountMin = 0;
+
+export const createRecitationResponseSnapshotChatEvidenceReadExchangesMin = 0;
+
+export const createRecitationResponseSnapshotChatEvidenceBatchCountMin = 0;
+
+
+export const createRecitationResponseStepsItemMinutesMax = 180;
+
+
+
+
+export const createRecitationResponseStepsMin = 3;
+export const createRecitationResponseStepsMax = 12;
+
+
 
 export const CreateRecitationResponse = zod.object({
   "title": zod.string(),
+  "topic": zod.string(),
   "objective": zod.string(),
-  "totalMinutes": zod.number().int(),
+  "totalMinutes": zod.number().int().min(createRecitationResponseTotalMinutesMin).max(createRecitationResponseTotalMinutesMax),
   "status": zod.string(),
-  "steps": zod.array(zod.object({
-  "minutes": zod.number().int(),
+  "content": zod.string().min(1).max(createRecitationResponseContentMax),
+  "mode": zod.enum(['live', 'template']),
+  "provenance": zod.string(),
+  "snapshot": zod.object({
+  "scope": zod.enum(['demo', 'shared']),
+  "period": zod.enum(['this_week', 'last_7_days', 'last_24_hours', 'all_time']),
+  "periodLabel": zod.string(),
+  "start": zod.string().nullable(),
+  "end": zod.string(),
+  "generatedAt": zod.string(),
+  "threshold": zod.number().int(),
+  "note": zod.string(),
+  "chatEvidence": zod.object({
+  "conversationCount": zod.number().int().min(createRecitationResponseSnapshotChatEvidenceConversationCountMin),
+  "exchangeCount": zod.number().int().min(createRecitationResponseSnapshotChatEvidenceExchangeCountMin),
+  "characterCount": zod.number().int().min(createRecitationResponseSnapshotChatEvidenceCharacterCountMin),
+  "readExchanges": zod.number().int().min(createRecitationResponseSnapshotChatEvidenceReadExchangesMin),
+  "batchCount": zod.number().int().min(createRecitationResponseSnapshotChatEvidenceBatchCountMin),
+  "groups": zod.array(zod.object({
   "title": zod.string(),
-  "activity": zod.string(),
-  "sourceId": zod.string()
+  "summary": zod.string(),
+  "count": zod.number().int().min(1),
+  "exchangeIds": zod.array(zod.string())
+})),
+  "sources": zod.array(zod.object({
+  "exchangeId": zod.string().uuid(),
+  "conversationId": zod.string().uuid()
+}))
+}).optional(),
+  "themes": zod.array(zod.object({
+  "tag": zod.string(),
+  "title": zod.string(),
+  "count": zod.number().int(),
+  "description": zod.string()
+}))
+}).optional(),
+  "sourceIds": zod.array(zod.string()),
+  "steps": zod.array(zod.object({
+  "minutes": zod.number().int().min(1).max(createRecitationResponseStepsItemMinutesMax),
+  "title": zod.string().min(1),
+  "activity": zod.string().min(1),
+  "sourceId": zod.string().min(1)
+})).min(createRecitationResponseStepsMin).max(createRecitationResponseStepsMax)
+})
+
+
+/**
+ * @summary Fresh privacy-filtered topic recommendations
+ */
+export const GetTeachingTopicsQueryParams = zod.object({
+  "scope": zod.enum(['demo', 'shared']),
+  "period": zod.enum(['this_week', 'last_7_days', 'last_24_hours', 'all_time'])
+})
+
+export const getTeachingTopicsResponseChatEvidenceConversationCountMin = 0;
+
+export const getTeachingTopicsResponseChatEvidenceExchangeCountMin = 0;
+
+export const getTeachingTopicsResponseChatEvidenceCharacterCountMin = 0;
+
+export const getTeachingTopicsResponseChatEvidenceReadExchangesMin = 0;
+
+export const getTeachingTopicsResponseChatEvidenceBatchCountMin = 0;
+
+
+
+
+export const GetTeachingTopicsResponse = zod.object({
+  "scope": zod.enum(['demo', 'shared']),
+  "period": zod.enum(['this_week', 'last_7_days', 'last_24_hours', 'all_time']),
+  "periodLabel": zod.string(),
+  "start": zod.string().nullable(),
+  "end": zod.string(),
+  "generatedAt": zod.string(),
+  "threshold": zod.number().int(),
+  "note": zod.string(),
+  "chatEvidence": zod.object({
+  "conversationCount": zod.number().int().min(getTeachingTopicsResponseChatEvidenceConversationCountMin),
+  "exchangeCount": zod.number().int().min(getTeachingTopicsResponseChatEvidenceExchangeCountMin),
+  "characterCount": zod.number().int().min(getTeachingTopicsResponseChatEvidenceCharacterCountMin),
+  "readExchanges": zod.number().int().min(getTeachingTopicsResponseChatEvidenceReadExchangesMin),
+  "batchCount": zod.number().int().min(getTeachingTopicsResponseChatEvidenceBatchCountMin),
+  "groups": zod.array(zod.object({
+  "title": zod.string(),
+  "summary": zod.string(),
+  "count": zod.number().int().min(1),
+  "exchangeIds": zod.array(zod.string())
+})),
+  "sources": zod.array(zod.object({
+  "exchangeId": zod.string().uuid(),
+  "conversationId": zod.string().uuid()
+}))
+}).optional(),
+  "themes": zod.array(zod.object({
+  "tag": zod.string(),
+  "title": zod.string(),
+  "count": zod.number().int(),
+  "description": zod.string()
 }))
 })
 
 
 /**
- * @summary Discuss privacy-filtered student question themes, not homework answers
+ * @summary Draft an original problem-set-level ten-minute quiz for teacher review
+ */
+export const createQuizBodyTopicMin = 3;
+export const createQuizBodyTopicMax = 240;
+
+export const createQuizBodyQuestionCountDefault = 2;
+export const createQuizBodyInformationMax = 4000;
+
+
+
+export const CreateQuizBody = zod.object({
+  "topic": zod.string().min(createQuizBodyTopicMin).max(createQuizBodyTopicMax),
+  "questionCount": zod.union([zod.literal(1),zod.literal(2)]).default(createQuizBodyQuestionCountDefault),
+  "information": zod.string().max(createQuizBodyInformationMax).optional()
+})
+
+
+
+export const createQuizResponseQuestionsItemPromptMin = 120;
+export const createQuizResponseQuestionsItemPromptMax = 6000;
+
+export const createQuizResponseQuestionsItemPointsMax = 10;
+
+export const createQuizResponseQuestionsItemMinutesMax = 10;
+
+export const createQuizResponseQuestionsItemAnswerLinesMin = 10;
+export const createQuizResponseQuestionsItemAnswerLinesMax = 28;
+
+export const createQuizResponseQuestionsItemInspirationIdsMax = 3;
+
+export const createQuizResponseQuestionsItemAdaptationNoteMax = 1200;
+
+export const createQuizResponseQuestionsMax = 2;
+
+
+
+export const CreateQuizResponse = zod.object({
+  "title": zod.string().min(1),
+  "topic": zod.string(),
+  "durationMinutes": zod.literal(10),
+  "totalPoints": zod.literal(10),
+  "studentInstructions": zod.string(),
+  "status": zod.string(),
+  "difficultyRationale": zod.string().min(1),
+  "attribution": zod.string(),
+  "mode": zod.enum(['live']),
+  "questions": zod.array(zod.object({
+  "id": zod.string(),
+  "prompt": zod.string().min(createQuizResponseQuestionsItemPromptMin).max(createQuizResponseQuestionsItemPromptMax),
+  "points": zod.number().int().min(1).max(createQuizResponseQuestionsItemPointsMax),
+  "minutes": zod.number().int().min(1).max(createQuizResponseQuestionsItemMinutesMax),
+  "answerLines": zod.number().int().min(createQuizResponseQuestionsItemAnswerLinesMin).max(createQuizResponseQuestionsItemAnswerLinesMax),
+  "inspirationIds": zod.array(zod.string()).min(1).max(createQuizResponseQuestionsItemInspirationIdsMax),
+  "adaptationNote": zod.string().min(1).max(createQuizResponseQuestionsItemAdaptationNoteMax)
+})).min(1).max(createQuizResponseQuestionsMax)
+})
+
+
+/**
+ * @summary Analyze explicitly shared full conversations or legacy tag evidence
  */
 export const sendInstructorMessageBodyMessageMax = 3000;
 
@@ -113,8 +1801,9 @@ export const sendInstructorMessageBodyHistoryMax = 12;
 
 export const SendInstructorMessageBody = zod.object({
   "message": zod.string().min(1).max(sendInstructorMessageBodyMessageMax),
+  "useSharedChats": zod.boolean().optional().describe('Read the full currently consented student exchanges, not the legacy tag aggregate. Only valid with shared scope.'),
   "scope": zod.enum(['demo', 'shared']),
-  "period": zod.enum(['this_week', 'last_7_days', 'all_time']),
+  "period": zod.enum(['this_week', 'last_7_days', 'last_24_hours', 'all_time']),
   "history": zod.array(zod.object({
   "role": zod.enum(['user', 'assistant']),
   "content": zod.string().max(sendInstructorMessageBodyHistoryItemContentMax)
@@ -123,6 +1812,17 @@ export const SendInstructorMessageBody = zod.object({
 
 export const sendInstructorMessageResponseContentMax = 16000;
 
+export const sendInstructorMessageResponseSnapshotChatEvidenceConversationCountMin = 0;
+
+export const sendInstructorMessageResponseSnapshotChatEvidenceExchangeCountMin = 0;
+
+export const sendInstructorMessageResponseSnapshotChatEvidenceCharacterCountMin = 0;
+
+export const sendInstructorMessageResponseSnapshotChatEvidenceReadExchangesMin = 0;
+
+export const sendInstructorMessageResponseSnapshotChatEvidenceBatchCountMin = 0;
+
+
 
 
 export const SendInstructorMessageResponse = zod.object({
@@ -130,13 +1830,30 @@ export const SendInstructorMessageResponse = zod.object({
   "mode": zod.enum(['live', 'fallback']),
   "snapshot": zod.object({
   "scope": zod.enum(['demo', 'shared']),
-  "period": zod.enum(['this_week', 'last_7_days', 'all_time']),
+  "period": zod.enum(['this_week', 'last_7_days', 'last_24_hours', 'all_time']),
   "periodLabel": zod.string(),
   "start": zod.string().nullable(),
   "end": zod.string(),
   "generatedAt": zod.string(),
   "threshold": zod.number().int(),
   "note": zod.string(),
+  "chatEvidence": zod.object({
+  "conversationCount": zod.number().int().min(sendInstructorMessageResponseSnapshotChatEvidenceConversationCountMin),
+  "exchangeCount": zod.number().int().min(sendInstructorMessageResponseSnapshotChatEvidenceExchangeCountMin),
+  "characterCount": zod.number().int().min(sendInstructorMessageResponseSnapshotChatEvidenceCharacterCountMin),
+  "readExchanges": zod.number().int().min(sendInstructorMessageResponseSnapshotChatEvidenceReadExchangesMin),
+  "batchCount": zod.number().int().min(sendInstructorMessageResponseSnapshotChatEvidenceBatchCountMin),
+  "groups": zod.array(zod.object({
+  "title": zod.string(),
+  "summary": zod.string(),
+  "count": zod.number().int().min(1),
+  "exchangeIds": zod.array(zod.string())
+})),
+  "sources": zod.array(zod.object({
+  "exchangeId": zod.string().uuid(),
+  "conversationId": zod.string().uuid()
+}))
+}).optional(),
   "themes": zod.array(zod.object({
   "tag": zod.string(),
   "title": zod.string(),
@@ -153,6 +1870,529 @@ export const SendInstructorMessageResponse = zod.object({
  */
 export const HealthCheckResponse = zod.object({
   "status": zod.string()
+})
+
+
+export const GetCurrentAuthUserResponse = zod.object({
+  "user": zod.union([zod.object({
+  "id": zod.string(),
+  "andrewId": zod.string(),
+  "role": zod.enum(['student', 'instructor']),
+  "mustChangePassword": zod.boolean()
+}),zod.null()])
+})
+
+
+export const requestRegistrationCodeBodyAndrewIdMax = 32;
+
+
+export const requestRegistrationCodeBodyAndrewIdRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+
+
+export const RequestRegistrationCodeBody = zod.object({
+  "andrewId": zod.string().min(1).max(requestRegistrationCodeBodyAndrewIdMax).regex(requestRegistrationCodeBodyAndrewIdRegExp)
+})
+
+export const RequestRegistrationCodeResponse = zod.object({
+  "requestId": zod.string().uuid(),
+  "expiresInSeconds": zod.number().int(),
+  "resendAfterSeconds": zod.number().int(),
+  "message": zod.string()
+})
+
+
+export const verifyRegistrationCodeBodyCodeMin = 6;
+export const verifyRegistrationCodeBodyCodeMax = 6;
+
+
+export const verifyRegistrationCodeBodyCodeRegExp = new RegExp('^[0-9]{6}$');
+
+
+export const VerifyRegistrationCodeBody = zod.object({
+  "requestId": zod.string().uuid(),
+  "code": zod.string().min(verifyRegistrationCodeBodyCodeMin).max(verifyRegistrationCodeBodyCodeMax).regex(verifyRegistrationCodeBodyCodeRegExp)
+})
+
+export const VerifyRegistrationCodeResponse = zod.object({
+  "registrationToken": zod.string(),
+  "expiresInSeconds": zod.number().int()
+})
+
+
+export const registerStudentBodyAndrewIdMax = 32;
+
+
+export const registerStudentBodyAndrewIdRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+export const registerStudentBodyPasswordMin = 8;
+export const registerStudentBodyPasswordMax = 128;
+
+export const registerStudentBodyConfirmPasswordMin = 8;
+export const registerStudentBodyConfirmPasswordMax = 128;
+
+export const registerStudentBodyRegistrationTokenMin = 64;
+export const registerStudentBodyRegistrationTokenMax = 64;
+
+
+export const registerStudentBodyRegistrationTokenRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const RegisterStudentBody = zod.object({
+  "andrewId": zod.string().min(1).max(registerStudentBodyAndrewIdMax).regex(registerStudentBodyAndrewIdRegExp),
+  "password": zod.string().min(registerStudentBodyPasswordMin).max(registerStudentBodyPasswordMax),
+  "confirmPassword": zod.string().min(registerStudentBodyConfirmPasswordMin).max(registerStudentBodyConfirmPasswordMax),
+  "requestId": zod.string().uuid(),
+  "registrationToken": zod.string().min(registerStudentBodyRegistrationTokenMin).max(registerStudentBodyRegistrationTokenMax).regex(registerStudentBodyRegistrationTokenRegExp)
+})
+
+export const RegisterStudentResponse = zod.object({
+  "user": zod.union([zod.object({
+  "id": zod.string(),
+  "andrewId": zod.string(),
+  "role": zod.enum(['student', 'instructor']),
+  "mustChangePassword": zod.boolean()
+}),zod.null()])
+})
+
+
+export const signInAccountBodyAndrewIdMax = 32;
+
+
+export const signInAccountBodyAndrewIdRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+export const signInAccountBodyPasswordMax = 128;
+
+
+
+export const SignInAccountBody = zod.object({
+  "andrewId": zod.string().min(1).max(signInAccountBodyAndrewIdMax).regex(signInAccountBodyAndrewIdRegExp),
+  "password": zod.string().min(1).max(signInAccountBodyPasswordMax)
+})
+
+export const SignInAccountResponse = zod.object({
+  "user": zod.union([zod.object({
+  "id": zod.string(),
+  "andrewId": zod.string(),
+  "role": zod.enum(['student', 'instructor']),
+  "mustChangePassword": zod.boolean()
+}),zod.null()])
+})
+
+
+export const SignOutAccountResponse = zod.void()
+
+
+export const changeAccountPasswordBodyCurrentPasswordMax = 128;
+
+export const changeAccountPasswordBodyNewPasswordMin = 8;
+export const changeAccountPasswordBodyNewPasswordMax = 128;
+
+export const changeAccountPasswordBodyExpectedAccountIdMax = 128;
+
+
+
+export const ChangeAccountPasswordBody = zod.object({
+  "currentPassword": zod.string().min(1).max(changeAccountPasswordBodyCurrentPasswordMax),
+  "newPassword": zod.string().min(changeAccountPasswordBodyNewPasswordMin).max(changeAccountPasswordBodyNewPasswordMax),
+  "expectedAccountId": zod.string().min(1).max(changeAccountPasswordBodyExpectedAccountIdMax).describe('Concurrency assertion matching the signed-in account; never an authorization grant.')
+})
+
+export const ChangeAccountPasswordResponse = zod.object({
+  "user": zod.union([zod.object({
+  "id": zod.string(),
+  "andrewId": zod.string(),
+  "role": zod.enum(['student', 'instructor']),
+  "mustChangePassword": zod.boolean()
+}),zod.null()])
+})
+
+
+export const requestPasswordRecoveryBodyAndrewIdMax = 32;
+
+
+export const requestPasswordRecoveryBodyAndrewIdRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+
+
+export const RequestPasswordRecoveryBody = zod.object({
+  "andrewId": zod.string().min(1).max(requestPasswordRecoveryBodyAndrewIdMax).regex(requestPasswordRecoveryBodyAndrewIdRegExp)
+})
+
+export const RequestPasswordRecoveryResponse = zod.object({
+  "requestId": zod.string().uuid(),
+  "expiresInSeconds": zod.number().int(),
+  "resendAfterSeconds": zod.number().int(),
+  "message": zod.string()
+})
+
+
+export const verifyRecoveryCodeBodyCodeMin = 6;
+export const verifyRecoveryCodeBodyCodeMax = 6;
+
+
+export const verifyRecoveryCodeBodyCodeRegExp = new RegExp('^[0-9]{6}$');
+
+
+export const VerifyRecoveryCodeBody = zod.object({
+  "requestId": zod.string().uuid(),
+  "code": zod.string().min(verifyRecoveryCodeBodyCodeMin).max(verifyRecoveryCodeBodyCodeMax).regex(verifyRecoveryCodeBodyCodeRegExp)
+})
+
+export const VerifyRecoveryCodeResponse = zod.object({
+  "resetToken": zod.string(),
+  "expiresInSeconds": zod.number().int(),
+  "passwordMinLength": zod.union([zod.literal(8),zod.literal(12)])
+})
+
+
+export const resetRecoveredPasswordBodyResetTokenMin = 64;
+export const resetRecoveredPasswordBodyResetTokenMax = 64;
+
+
+export const resetRecoveredPasswordBodyResetTokenRegExp = new RegExp('^[a-f0-9]{64}$');
+export const resetRecoveredPasswordBodyNewPasswordMin = 8;
+export const resetRecoveredPasswordBodyNewPasswordMax = 128;
+
+export const resetRecoveredPasswordBodyConfirmPasswordMin = 8;
+export const resetRecoveredPasswordBodyConfirmPasswordMax = 128;
+
+
+
+export const ResetRecoveredPasswordBody = zod.object({
+  "requestId": zod.string().uuid(),
+  "resetToken": zod.string().min(resetRecoveredPasswordBodyResetTokenMin).max(resetRecoveredPasswordBodyResetTokenMax).regex(resetRecoveredPasswordBodyResetTokenRegExp),
+  "newPassword": zod.string().min(resetRecoveredPasswordBodyNewPasswordMin).max(resetRecoveredPasswordBodyNewPasswordMax),
+  "confirmPassword": zod.string().min(resetRecoveredPasswordBodyConfirmPasswordMin).max(resetRecoveredPasswordBodyConfirmPasswordMax)
+})
+
+export const ResetRecoveredPasswordResponse = zod.void()
+
+
+export const GetClassroomAccessResponse = zod.object({
+  "userId": zod.string(),
+  "displayName": zod.string(),
+  "role": zod.enum(['student', 'instructor'])
+})
+
+
+export const getClassroomThreadsQueryCursorMax = 512;
+
+
+
+export const GetClassroomThreadsQueryParams = zod.object({
+  "cursor": zod.coerce.string().max(getClassroomThreadsQueryCursorMax).optional()
+})
+
+export const getClassroomThreadsResponseItemsItemReplyCountMin = 0;
+
+
+
+export const GetClassroomThreadsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "body": zod.string(),
+  "authorName": zod.string(),
+  "authorRole": zod.enum(['student', 'instructor']),
+  "createdAt": zod.coerce.date(),
+  "replyCount": zod.number().int().min(getClassroomThreadsResponseItemsItemReplyCountMin),
+  "hasInstructorReply": zod.boolean()
+})),
+  "nextCursor": zod.string().nullable()
+})
+
+
+export const createClassroomThreadBodyBodyMin = 3;
+export const createClassroomThreadBodyBodyMax = 8000;
+
+
+
+export const CreateClassroomThreadBody = zod.object({
+  "body": zod.string().min(createClassroomThreadBodyBodyMin).max(createClassroomThreadBodyBodyMax),
+  "clientRequestId": zod.string().uuid()
+})
+
+export const createClassroomThreadResponseReplyCountMin = 0;
+
+
+
+export const CreateClassroomThreadResponse = zod.object({
+  "id": zod.string().uuid(),
+  "body": zod.string(),
+  "authorName": zod.string(),
+  "authorRole": zod.enum(['student', 'instructor']),
+  "createdAt": zod.coerce.date(),
+  "replyCount": zod.number().int().min(createClassroomThreadResponseReplyCountMin),
+  "hasInstructorReply": zod.boolean()
+})
+
+
+export const GetClassroomThreadParams = zod.object({
+  "threadId": zod.coerce.string().uuid()
+})
+
+export const getClassroomThreadResponseReplyCountMin = 0;
+
+
+
+export const GetClassroomThreadResponse = zod.object({
+  "id": zod.string().uuid(),
+  "body": zod.string(),
+  "authorName": zod.string(),
+  "authorRole": zod.enum(['student', 'instructor']),
+  "createdAt": zod.coerce.date(),
+  "replyCount": zod.number().int().min(getClassroomThreadResponseReplyCountMin),
+  "hasInstructorReply": zod.boolean()
+})
+
+
+export const GetClassroomRepliesParams = zod.object({
+  "threadId": zod.coerce.string().uuid()
+})
+
+export const getClassroomRepliesQueryCursorMax = 512;
+
+
+
+export const GetClassroomRepliesQueryParams = zod.object({
+  "cursor": zod.coerce.string().max(getClassroomRepliesQueryCursorMax).optional()
+})
+
+export const GetClassroomRepliesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "threadId": zod.string().uuid(),
+  "body": zod.string(),
+  "authorName": zod.string(),
+  "authorRole": zod.enum(['student', 'instructor']),
+  "createdAt": zod.coerce.date()
+})),
+  "nextCursor": zod.string().nullable()
+})
+
+
+export const CreateClassroomReplyParams = zod.object({
+  "threadId": zod.coerce.string().uuid()
+})
+
+export const createClassroomReplyBodyBodyMax = 8000;
+
+
+
+export const CreateClassroomReplyBody = zod.object({
+  "body": zod.string().min(1).max(createClassroomReplyBodyBodyMax),
+  "clientRequestId": zod.string().uuid()
+})
+
+export const CreateClassroomReplyResponse = zod.object({
+  "id": zod.string().uuid(),
+  "threadId": zod.string().uuid(),
+  "body": zod.string(),
+  "authorName": zod.string(),
+  "authorRole": zod.enum(['student', 'instructor']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * Optional wording and LaTeX assistance only. Does not post or save the draft.
+ */
+export const rewriteClassroomQuestionBodyTextMin = 3;
+export const rewriteClassroomQuestionBodyTextMax = 8000;
+
+
+
+export const RewriteClassroomQuestionBody = zod.object({
+  "text": zod.string().min(rewriteClassroomQuestionBodyTextMin).max(rewriteClassroomQuestionBodyTextMax)
+})
+
+export const rewriteClassroomQuestionResponseSuggestionMax = 8000;
+
+export const rewriteClassroomQuestionResponseNotesItemMax = 1000;
+
+export const rewriteClassroomQuestionResponseNotesMax = 8;
+
+
+
+export const RewriteClassroomQuestionResponse = zod.object({
+  "suggestion": zod.string().min(1).max(rewriteClassroomQuestionResponseSuggestionMax),
+  "notes": zod.array(zod.string().max(rewriteClassroomQuestionResponseNotesItemMax)).max(rewriteClassroomQuestionResponseNotesMax)
+})
+
+
+export const getChatSharingResponseVersionMin = 0;
+
+export const getChatSharingResponseSharedConversationsMin = 0;
+
+export const getChatSharingResponseSharedExchangesMin = 0;
+
+
+
+export const GetChatSharingResponse = zod.object({
+  "enabled": zod.boolean(),
+  "version": zod.number().int().min(getChatSharingResponseVersionMin),
+  "sharedConversations": zod.number().int().min(getChatSharingResponseSharedConversationsMin),
+  "sharedExchanges": zod.number().int().min(getChatSharingResponseSharedExchangesMin),
+  "updatedAt": zod.coerce.date().nullable()
+})
+
+
+export const setChatSharingBodyExpectedVersionMin = 0;
+
+export const setChatSharingBodyExpectedAccountIdMax = 128;
+
+
+
+export const SetChatSharingBody = zod.object({
+  "enabled": zod.boolean(),
+  "expectedVersion": zod.number().int().min(setChatSharingBodyExpectedVersionMin),
+  "expectedAccountId": zod.string().min(1).max(setChatSharingBodyExpectedAccountIdMax).describe('Account-switch concurrency assertion; never an authorization grant.')
+})
+
+export const setChatSharingResponseVersionMin = 0;
+
+export const setChatSharingResponseSharedConversationsMin = 0;
+
+export const setChatSharingResponseSharedExchangesMin = 0;
+
+
+
+export const SetChatSharingResponse = zod.object({
+  "enabled": zod.boolean(),
+  "version": zod.number().int().min(setChatSharingResponseVersionMin),
+  "sharedConversations": zod.number().int().min(setChatSharingResponseSharedConversationsMin),
+  "sharedExchanges": zod.number().int().min(setChatSharingResponseSharedExchangesMin),
+  "updatedAt": zod.coerce.date().nullable()
+})
+
+
+export const listOwnSharedChatsQueryOffsetDefault = 0;
+export const listOwnSharedChatsQueryOffsetMin = 0;
+
+export const listOwnSharedChatsQueryLimitDefault = 10;
+export const listOwnSharedChatsQueryLimitMax = 50;
+
+export const listOwnSharedChatsQuerySearchMax = 200;
+
+
+
+export const ListOwnSharedChatsQueryParams = zod.object({
+  "offset": zod.coerce.number().int().min(listOwnSharedChatsQueryOffsetMin).default(listOwnSharedChatsQueryOffsetDefault),
+  "limit": zod.coerce.number().int().min(1).max(listOwnSharedChatsQueryLimitMax).default(listOwnSharedChatsQueryLimitDefault),
+  "search": zod.coerce.string().max(listOwnSharedChatsQuerySearchMax).optional(),
+  "period": zod.enum(['this_week', 'last_7_days', 'last_24_hours', 'all_time']).optional()
+})
+
+
+export const listOwnSharedChatsResponseTotalMin = 0;
+
+export const listOwnSharedChatsResponseOffsetMin = 0;
+
+
+
+
+export const ListOwnSharedChatsResponse = zod.object({
+  "conversations": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "exchanges": zod.number().int().min(1),
+  "updatedAt": zod.coerce.date()
+})),
+  "total": zod.number().int().min(listOwnSharedChatsResponseTotalMin),
+  "offset": zod.number().int().min(listOwnSharedChatsResponseOffsetMin),
+  "limit": zod.number().int().min(1)
+})
+
+
+export const GetOwnSharedChatParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const getOwnSharedChatResponseTotalMin = 0;
+
+export const getOwnSharedChatResponseOffsetMin = 0;
+
+
+
+
+export const GetOwnSharedChatResponse = zod.object({
+  "id": zod.string().uuid(),
+  "exchanges": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "question": zod.string(),
+  "answer": zod.string().nullable(),
+  "replyMode": zod.string().nullable(),
+  "citations": zod.array(zod.string()),
+  "submittedAt": zod.coerce.date(),
+  "repliedAt": zod.coerce.date().nullable(),
+  "problemId": zod.string().nullable()
+})),
+  "total": zod.number().int().min(getOwnSharedChatResponseTotalMin),
+  "offset": zod.number().int().min(getOwnSharedChatResponseOffsetMin),
+  "limit": zod.number().int().min(1)
+})
+
+
+export const listInstructorSharedChatsQueryOffsetDefault = 0;
+export const listInstructorSharedChatsQueryOffsetMin = 0;
+
+export const listInstructorSharedChatsQueryLimitDefault = 10;
+export const listInstructorSharedChatsQueryLimitMax = 50;
+
+export const listInstructorSharedChatsQuerySearchMax = 200;
+
+
+
+export const ListInstructorSharedChatsQueryParams = zod.object({
+  "offset": zod.coerce.number().int().min(listInstructorSharedChatsQueryOffsetMin).default(listInstructorSharedChatsQueryOffsetDefault),
+  "limit": zod.coerce.number().int().min(1).max(listInstructorSharedChatsQueryLimitMax).default(listInstructorSharedChatsQueryLimitDefault),
+  "search": zod.coerce.string().max(listInstructorSharedChatsQuerySearchMax).optional(),
+  "period": zod.enum(['this_week', 'last_7_days', 'last_24_hours', 'all_time']).optional()
+})
+
+
+export const listInstructorSharedChatsResponseTotalMin = 0;
+
+export const listInstructorSharedChatsResponseOffsetMin = 0;
+
+
+
+
+export const ListInstructorSharedChatsResponse = zod.object({
+  "conversations": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "exchanges": zod.number().int().min(1),
+  "updatedAt": zod.coerce.date()
+})),
+  "total": zod.number().int().min(listInstructorSharedChatsResponseTotalMin),
+  "offset": zod.number().int().min(listInstructorSharedChatsResponseOffsetMin),
+  "limit": zod.number().int().min(1)
+})
+
+
+export const GetInstructorSharedChatParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const getInstructorSharedChatResponseTotalMin = 0;
+
+export const getInstructorSharedChatResponseOffsetMin = 0;
+
+
+
+
+export const GetInstructorSharedChatResponse = zod.object({
+  "id": zod.string().uuid(),
+  "exchanges": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "question": zod.string(),
+  "answer": zod.string().nullable(),
+  "replyMode": zod.string().nullable(),
+  "citations": zod.array(zod.string()),
+  "submittedAt": zod.coerce.date(),
+  "repliedAt": zod.coerce.date().nullable(),
+  "problemId": zod.string().nullable()
+})),
+  "total": zod.number().int().min(getInstructorSharedChatResponseTotalMin),
+  "offset": zod.number().int().min(getInstructorSharedChatResponseOffsetMin),
+  "limit": zod.number().int().min(1)
 })
 
 

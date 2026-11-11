@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ChatEvidence } from './chatEvidence';
 import type { InstructorPeriod } from './instructorPeriod';
 import type { InstructorScope } from './instructorScope';
 import type { Theme } from './theme';
@@ -19,5 +20,6 @@ export interface InstructorSnapshot {
   generatedAt: string;
   threshold: number;
   note: string;
+  chatEvidence?: ChatEvidence;
   themes: Theme[];
 }

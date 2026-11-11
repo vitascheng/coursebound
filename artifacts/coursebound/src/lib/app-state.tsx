@@ -47,12 +47,14 @@ export function errorText(e: unknown): string {
   return String(e);
 }
 
-function loadContribution(key: string): Contribution {
+export function loadContribution(key: string, defaultEnabled = false): Contribution {
   try {
-    const v = JSON.parse(localStorage.getItem(key) || 'null');
+    const raw = localStorage.getItem(key);
+    if (raw === null) return { enabled: defaultEnabled, tags: [] };
+    const v = JSON.parse(raw);
     if (v && typeof v.enabled === 'boolean' && Array.isArray(v.tags)) return { enabled: v.enabled, tags: v.tags.filter((t: unknown) => typeof t === 'string') };
-  } catch { /* ignore */ }
-  return { enabled: false, tags: [] };
+  } catch { /* Never enable sharing when a saved choice cannot be read. */ }
+  return { enabled: false, tags: [], message: 'Your saved sharing preference could not be read. Sharing is off; choose a setting to continue.' };
 }
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
@@ -63,7 +65,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
   const [messages, setMessagesState] = useState<ChatMessage[]>([]);
   const [simulated, setSimulatedState] = useState<Contribution>(() => loadContribution(SIM_KEY));
-  const [onlineShared, setOnlineSharedState] = useState<Contribution>(() => loadContribution(SHARE_KEY));
+  const [onlineShared, setOnlineSharedState] = useState<Contribution>(() => loadContribution(SHARE_KEY, true));
   const setSimulated = useCallback((c: Contribution) => {
     setSimulatedState(c);
     localStorage.setItem(SIM_KEY, JSON.stringify({ enabled: c.enabled, tags: c.tags }));
@@ -118,7 +120,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       const urls = new Set<string>([base, `${base}sw.js`]);
       for (const e of performance.getEntriesByType('resource')) {
         const u = new URL(e.name);
-        if (u.origin === origin && !u.pathname.includes('/api/') && !u.pathname.includes('@vite/client') && !u.search.includes('t=')) urls.add(u.href);
+        if (u.origin === origin && !/\.(mp4|webm|mov|m4v|mp3|m4a|ogg|wav)$/i.test(u.pathname) && !u.pathname.includes('/api/') && !u.pathname.includes('@vite/client') && !u.search.includes('t=')) urls.add(u.href);
       }
       document.querySelectorAll('script[src],link[rel="stylesheet"]').forEach((el) => {
         const href = (el as HTMLScriptElement).src || (el as HTMLLinkElement).href;

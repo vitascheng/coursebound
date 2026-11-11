@@ -5,7 +5,25 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { InstructorPeriod } from './instructorPeriod';
+import type { InstructorScope } from './instructorScope';
+import type { PlanInputTag } from './planInputTag';
 
 export interface PlanInput {
-  tag: string;
+  /**
+     * @minLength 3
+     * @maxLength 240
+     */
+  topic: string;
+  /**
+     * @minimum 10
+     * @maximum 180
+     */
+  durationMinutes: number;
+  /** @maxLength 5000 */
+  information?: string;
+  scope: InstructorScope;
+  period: InstructorPeriod;
+  /** Optional selected recommendation, verified against a fresh snapshot. */
+  tag?: PlanInputTag;
 }

@@ -5,12 +5,12 @@ import { eq, sql } from "drizzle-orm";
 import {
   GetCourseResponse, SendQuestionBody, SendQuestionResponse,
   SetContributionBody, SetContributionResponse, GetInsightsResponse,
-  CreateRecitationBody, CreateRecitationResponse,
 } from "@workspace/api-zod";
-import { course, themes, allowedTags, planFor } from "../lib/course";
-import { fallbackGuidance, liveGuidance } from "../lib/guidance";
+import { course, themes, allowedTags } from "../lib/course";
 import { problemById } from "@workspace/course-content";
-import { liveProblemGuidance, unavailableProblemGuidance } from "../lib/problem-guidance";
+import { requireSameOrigin } from "../lib/classroom-access";
+import { processTutorQuestion } from "../lib/question-processing";
+import { TutorError } from "../lib/tutor-errors";
 
 const router: IRouter = Router();
 const limits = new Map<string, { count: number; since: number }>();
@@ -21,7 +21,7 @@ router.use((_req, res, next) => {
 router.get("/course", (_req, res) => {
   res.json(GetCourseResponse.parse(course));
 });
-router.post("/guidance", async (req, res): Promise<void> => {
+router.post("/guidance", requireSameOrigin, async (req, res): Promise<void> => {
   const input = SendQuestionBody.safeParse(req.body);
   if (!input.success || !input.data.message.trim()) {
     res.status(400).json({ error: "Please provide a question of 1–3,000 characters and up to 20 recent turns." });
@@ -31,13 +31,18 @@ router.post("/guidance", async (req, res): Promise<void> => {
     res.status(404).json({ error: "This exercise is not in the Additional Problem Set." });
     return;
   }
+  const wantsSharing = input.data.shareConsentVersion !== undefined;
+  if (wantsSharing !== (input.data.conversationKey !== undefined) || wantsSharing !== (input.data.sharingAccountId !== undefined)) {
+    res.status(400).json({ error: "Provide the full-chat consent version, account ID and conversation key together, or omit all three for private tutoring." });
+    return;
+  }
   // Rate-limit an opaque browser identifier, never retain message content.
   let token = req.cookies?.cb_browser;
   if (typeof token !== "string" || !/^[a-f0-9-]{36}$/.test(token)) {
     token = randomUUID();
     res.cookie("cb_browser", token, { httpOnly: true, sameSite: "strict", secure: req.secure || req.get("x-forwarded-proto") === "https", maxAge: 86400000 * 30, path: "/api" });
   }
-  const key = createHash("sha256").update(token).digest("hex");
+  const key = createHash("sha256").update(req.isAuthenticated() ? `account:${req.user.id}` : `browser:${token}`).digest("hex");
   const now = Date.now();
   const limit = limits.get(key);
   if (limit && now - limit.since < 60000 && limit.count >= 20) {
@@ -48,13 +53,12 @@ router.post("/guidance", async (req, res): Promise<void> => {
   else limit.count++;
   if (limits.size > 10000) for (const [k, v] of limits) if (now - v.since > 60000) limits.delete(k);
   try {
-    const result = input.data.problemId
-      ? await liveProblemGuidance(input.data.message, input.data.history, input.data.problemId, input.data.solutionRevealed === true)
-      : await liveGuidance(input.data.message, input.data.history);
-    res.json(SendQuestionResponse.parse(result));
+    const actor = req.isAuthenticated() ? { id: req.user.id, role: req.user.role, mustChangePassword: req.user.mustChangePassword } : null;
+    res.json(SendQuestionResponse.parse(await processTutorQuestion(input.data, actor, req.log)));
   } catch (e) {
-    req.log.warn({ err: e instanceof Error ? e.message : String(e) }, "Live guidance unavailable; serving labeled reviewed fallback");
-    res.json(SendQuestionResponse.parse(input.data.problemId ? unavailableProblemGuidance() : fallbackGuidance(input.data.message, input.data.history)));
+    if (e instanceof TutorError) { res.status(e.status).json({ error: e.message }); return; }
+    req.log.warn('Tutor processing could not be confirmed; no private content logged');
+    res.status(503).json({ error: 'Could not confirm this question or its saved context. Your draft should be kept. Reload topic history before retrying to avoid a duplicate.' });
   }
 });
 router.put("/contribution", async (req, res): Promise<void> => {
@@ -93,19 +97,7 @@ async function visibleThemes() {
 router.get("/insights", async (_req, res): Promise<void> => {
   res.json(GetInsightsResponse.parse({
     threshold: 5, themes: await visibleThemes(), demo: true,
-    note: "Simulated cohort plus opt-in browser contributions. Themes below 5 are withheld, including their names and counts. Browser deduplication is not verified distinct students. This public demo has no authenticated roles; do not use real student data.",
+    note: "Simulated cohort plus browser contributions with sharing enabled. Themes below 5 are withheld, including their names and counts. Browser deduplication is not verified distinct students. Instructor access is authenticated, but these counts are not verified class observations. Public Class Q&A is separate.",
   }));
-});
-router.post("/recitation", async (req, res): Promise<void> => {
-  const input = CreateRecitationBody.safeParse(req.body);
-  if (!input.success || !allowedTags.includes(input.data.tag)) {
-    res.status(400).json({ error: "Choose an available concept theme." });
-    return;
-  }
-  if (!(await visibleThemes()).some(t => t.tag === input.data.tag)) {
-    res.status(403).json({ error: "This theme has not reached the privacy threshold." });
-    return;
-  }
-  res.json(CreateRecitationResponse.parse(planFor(input.data.tag)));
 });
 export default router;

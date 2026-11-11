@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { FileText, Lock } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
-import { STUDENT_MATERIALS, type MaterialPlacement } from '@/lib/student-material-layout';
+import { builtInMaterialCatalogue } from '@workspace/course-content';
+import type { CourseFilePlacement as MaterialPlacement } from '@workspace/api-client-react';
 
 export type PreviewKind = 'upload' | 'replace' | 'publish' | 'manage';
 
+const STUDENT_MATERIALS = builtInMaterialCatalogue();
 const byId = new Map(STUDENT_MATERIALS.map((m) => [m.id, m]));
 const fmtSize = (b: number) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`);
 const field = 'mt-1 w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring';

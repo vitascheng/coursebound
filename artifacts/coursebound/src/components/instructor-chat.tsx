@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { motion } from 'framer-motion';
 import { useSendInstructorMessage, type InstructorReply, type InstructorScope, type InstructorPeriod, type Turn } from '@workspace/api-client-react';
-import { AlertTriangle, ArrowUp, MessagesSquare, RotateCcw, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowUp, MessagesSquare, RotateCcw } from 'lucide-react';
+import { SnapshotProvenance, sourceLabel } from '@/components/chat-evidence';
 import { useAppState, errorText } from '@/lib/app-state';
 import { instructorDemoReply } from '@/lib/instructor-demo';
 import { MathMarkdown } from '@/components/math-markdown';
@@ -16,18 +17,15 @@ const STARTERS = ['Which concepts need attention?', 'How should I respond in cla
 const FOLLOWUPS = ['Explain the top theme and its limits', 'Suggest one in-class question for that theme', 'What evidence is too thin to act on?'];
 const SCOPES: { v: InstructorScope; label: string; hint: string }[] = [
   { v: 'demo', label: 'Simulated sample only', hint: 'Undated demo sample. Not actual weekly student data.' },
-  { v: 'shared', label: 'Opt-in shared only', hint: 'Only browser contributions that opted in. No simulated baseline.' },
+  { v: 'shared', label: 'Shared conversations', hint: 'Full questions and AI replies from students who explicitly opted in. Counts are exchanges, not unique students; absent data does not mean no confusion.' },
 ];
 const PERIODS: { v: InstructorPeriod; label: string }[] = [
+  { v: 'last_24_hours', label: 'Last 24 hours' },
   { v: 'this_week', label: 'This week (UTC)' },
   { v: 'last_7_days', label: 'Last 7 days' },
   { v: 'all_time', label: 'All available' },
 ];
 
-const fmt = (s: string) => {
-  const d = new Date(s);
-  return isNaN(d.getTime()) ? s : d.toLocaleString('en-US', { timeZone: 'UTC', timeZoneName: 'short' });
-};
 let seq = 0;
 const nid = () => `m${Date.now()}-${seq++}`;
 
@@ -50,7 +48,7 @@ const PeriodPicker = Segmented<InstructorPeriod>;
 export function InstructorChat() {
   const { local, mode, simulated } = useAppState();
   const send = useSendInstructorMessage();
-  const [scope, setScope] = useState<InstructorScope>('demo');
+  const [scope, setScope] = useState<InstructorScope>(() => (local ? 'demo' : 'shared'));
   const [period, setPeriod] = useState<InstructorPeriod>('this_week');
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -58,6 +56,8 @@ export function InstructorChat() {
   const [failed, setFailed] = useState<{ text: string; error: string } | null>(null);
   const reqId = useRef(0);
   const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { if (local) setScope('demo'); }, [local]);
 
   const reset = () => { reqId.current++; setMsgs([]); setFailed(null); setPending(false); setInput(''); };
   useEffect(() => { reset(); }, [scope, period, local]);
@@ -73,7 +73,7 @@ export function InstructorChat() {
     try {
       const reply = local
         ? instructorDemoReply(text, scope, period, simulated.enabled ? simulated.tags : [])
-        : await send.mutateAsync({ data: { message: text, history, scope, period } });
+        : await send.mutateAsync({ data: { message: text, history, scope, period, ...(scope === 'shared' ? { useSharedChats: true } : {}) } });
       if (id !== reqId.current) return;
       setMsgs((m) => [...m, { id: nid(), role: 'assistant', content: reply.content, reply }]);
     } catch (e) {
@@ -96,7 +96,7 @@ export function InstructorChat() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-semibold text-primary md:text-2xl">Analysis conversation</h2>
-            <p className="mt-1 max-w-xl text-xs text-muted-foreground">Aggregated question themes only, never homework answers or individual conversations. Separate from student chat. Kept while you switch tabs; cleared on reload. Online, your prompts and the released aggregate snapshot are sent to AI; this app does not save the conversation.</p>
+            <p className="mt-1 max-w-xl text-xs text-muted-foreground">{scope === 'shared' ? 'Reads full conversations students explicitly chose to share, grouped by the server with links to each source exchange.' : 'Simulated sample themes only.'} Separate from student chat. Kept while you switch tabs; cleared on reload. Online, your prompts and the selected evidence are sent to AI; this app does not save the conversation.</p>
           </div>
           <button type="button" data-testid="button-new-conversation" onClick={reset} disabled={pending || (msgs.length === 0 && !failed)}
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm transition hover:border-primary active:scale-95 disabled:opacity-40">
@@ -114,7 +114,7 @@ export function InstructorChat() {
           </div>
         </div>
         <p data-testid="text-chat-scope-hint" className="mt-3 text-xs text-muted-foreground">
-          {scopeHint} Theme counts may overlap and are not distinct student totals. Themes under 5 contributions are never shown.
+          {scopeHint}{scope === 'demo' && ' Theme counts may overlap and are not distinct student totals.'}
           {local && <span className="mt-1 block font-semibold text-accent">{mode === 'offline' ? 'Offline Demo' : 'Fallback mode'}: answers come from a bundled rule-based summary. Shared data is unavailable offline.</span>}
           {pending && <span className="mt-1 block">Source and period are locked while a reply is pending.</span>}
         </p>
@@ -125,7 +125,7 @@ export function InstructorChat() {
           <div data-testid="empty-chat" className="grid place-items-center py-6 text-center">
             <MessagesSquare className="h-8 w-8 text-muted-foreground/60" />
             <p className="mt-3 font-display text-xl">Start with a question</p>
-            <p className="mt-1 text-sm text-muted-foreground">If the selected snapshot has no theme above the threshold, the answer will say evidence is insufficient.</p>
+            <p className="mt-1 text-sm text-muted-foreground">If the selected evidence is too thin, the answer will say so.</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {STARTERS.map((s, i) => (
                 <button key={s} type="button" data-testid={`button-starter-${i}`} onClick={() => void ask(s, msgs)}
@@ -142,31 +142,25 @@ export function InstructorChat() {
             {m.reply && (
               <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider">
                 <span data-testid={`status-reply-mode-${i}`} className={cn('rounded-full px-2 py-0.5', m.reply.mode === 'live' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-accent')}>{m.reply.mode === 'live' ? 'Live AI' : 'Rule-based summary'}</span>
-                <span className="rounded-full bg-secondary px-2 py-0.5 text-muted-foreground">{m.reply.snapshot.scope === 'demo' ? 'Simulated sample' : 'Opt-in shared'}</span>
+                <span className="rounded-full bg-secondary px-2 py-0.5 text-muted-foreground">{sourceLabel(m.reply.snapshot)}</span>
                 <span data-testid={`text-reply-period-${i}`} className="rounded-full bg-secondary px-2 py-0.5 normal-case tracking-normal text-muted-foreground">{m.reply.snapshot.periodLabel}</span>
               </div>
             )}
             <MathMarkdown source={m.content} compact />
             {m.reply && (
-              <footer data-testid={`text-reply-provenance-${i}`} className="mt-3 border-t border-dashed border-border pt-2 text-xs text-muted-foreground">
-                <p className="flex items-start gap-1.5"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />{m.reply.snapshot.note}</p>
-                <p className="mt-1 font-mono">
-                  {m.reply.snapshot.scope === 'demo' ? 'Undated sample — no observed date range'
-                    : m.reply.snapshot.start ? `${fmt(m.reply.snapshot.start)} to ${fmt(m.reply.snapshot.end)}` : `Up to ${fmt(m.reply.snapshot.end)}`}
-                  {' | '}snapshot {fmt(m.reply.snapshot.generatedAt)}{' | '}threshold {m.reply.snapshot.threshold}{' | '}{m.reply.snapshot.themes.filter((t) => t.count >= m.reply!.snapshot.threshold).length} visible themes
-                </p>
-                {m.reply.snapshot.scope === 'demo' && <p className="mt-1">Undated demo sample: not actual weekly student data. Counts may overlap across themes.</p>}
+              <>
+                <SnapshotProvenance snapshot={m.reply.snapshot} testId={`text-reply-provenance-${i}`} />
                 <div className="mt-3">
                   <InstructorPdfButton document={instructorReplyPdf(m.reply, msgs[i - 1]?.role === 'user' ? msgs[i - 1].content : '')}
                     testId={`button-download-instructor-pdf-${i}`} />
                 </div>
-              </footer>
+              </>
             )}
           </motion.article>
         ))}
         {pending && (
           <div data-testid="status-chat-pending" className="flex items-center gap-1.5 rounded-xl border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
-            Reading the theme snapshot
+            {scope === 'shared' ? 'Reading shared conversations' : 'Reading the theme snapshot'}
             {[0, 1, 2].map((d) => <span key={d} className="dot-pulse inline-block h-1.5 w-1.5 rounded-full bg-accent" style={{ animationDelay: `${d * 0.15}s` }} />)}
           </div>
         )}

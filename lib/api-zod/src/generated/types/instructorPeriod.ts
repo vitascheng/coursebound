@@ -12,5 +12,6 @@ export type InstructorPeriod = typeof InstructorPeriod[keyof typeof InstructorPe
 export const InstructorPeriod = {
   this_week: 'this_week',
   last_7_days: 'last_7_days',
+  last_24_hours: 'last_24_hours',
   all_time: 'all_time',
 } as const;

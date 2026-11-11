@@ -6,3 +6,6 @@
 .pythonlibs
 __pycache__
 /generated-artifacts/
+
+# Preview-only recording is not part of an application build or deployment.
+attached_assets/Latex_Proofwriting_Session_1794084969676.mp4

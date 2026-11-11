@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import type { InstructorPdfDocument } from '@/lib/instructor-pdf-document';
+import { saveTeachingFile } from '@/lib/teaching-history';
 
 export function InstructorPdfButton({ document, testId }: { document: InstructorPdfDocument; testId: string }) {
   const [busy, setBusy] = useState(false);
@@ -11,8 +12,15 @@ export function InstructorPdfButton({ document, testId }: { document: Instructor
     setStatus(null);
     try {
       const { downloadInstructorPdf } = await import('@/lib/download-instructor-pdf');
-      await downloadInstructorPdf(document);
-      setStatus({ error: false, text: 'PDF download started.' });
+      const blob = await downloadInstructorPdf(document);
+      if (document.historyDraft && blob) {
+        try {
+          await saveTeachingFile({ draft: document.historyDraft, format: 'pdf', filename: document.filename, blob });
+          setStatus({ error: false, text: 'PDF downloaded and saved in browser report history.' });
+        } catch {
+          setStatus({ error: true, text: 'PDF downloaded, but browser history could not be saved. Keep your downloaded copy.' });
+        }
+      } else setStatus({ error: false, text: 'PDF download started.' });
     } catch {
       setStatus({ error: true, text: 'PDF could not be generated. Please retry; the original response is still available.' });
     } finally {

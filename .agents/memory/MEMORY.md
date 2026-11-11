@@ -1,8 +1,21 @@
+- [Browser PDF verification](browser-pdf-verification.md) — remote downloads may not reach the workspace; verify actual PDF bytes and rendered pages, not download-started text.
+- [Student workspace hierarchy](student-workspace-layout.md) — brief welcome, two full English example questions on separate rows, and input immediately underneath.
 - [Claude guidance JSON and refusals](claude-json-guidance.md) — fable: effort low, JSON-only prompt, allow empty citations on safeFailure or refusals get demoted to fallback.
 - [Lecture slide PDF extraction quirks](slide-extraction.md) — hardcode deck titles, collapse incremental-reveal pages, strip leading slide-number lines.
 - [PDF math re-typesetting pipeline](pdf-math-typesetting.md) — LLM re-typesets flattened PDF text to Markdown+LaTeX with check notes; batch jobs must save incrementally and be resumable.
 - [Long-lived preview failures](preview-runtime-diagnosis.md) — a clean page capture does not rule out a runtime failure in an existing cached/HMR session.
 - [Preview JSX instrumentation](preview-jsx-instrumentation.md) — explicit generic type arguments on JSX tags can pass tsc yet break the dev preview transform.
-- [Instructor workspace scope](instructor-materials-scope.md) — chat-first, separate reporting/files; teacher file management includes built-in textbook replacement.
-- [Browser PDF verification](browser-pdf-verification.md) — remote downloads may not reach the workspace; verify actual PDF bytes and rendered pages, not download-started text.
-- [Student workspace hierarchy](student-workspace-layout.md) — brief welcome, two full English example questions on separate rows, and input immediately underneath.
+- [Instructor workspace scope](instructor-materials-scope.md) — chat-first; textbook replacement; browser-local document history; isolated read-only instructor preview.
+- [Student workspace scope](student-workspace-scope.md) — compact prompts/input, textbook/slides home shortcuts, non-scrolling navigation, uniform material cards, confirmed sharing toggles.
+- [Classroom discussion](classroom-discussion-scope.md) — public student–professor Q&A stays separate from private AI chat; students control AI rewrites before sending.
+- [Andrew mailbox verification](andrew-mailbox-recovery.md) — six-digit codes for new signup and both roles' recovery; matching passwords; no teacher activation.
+- [Gmail sender changes](gmail-sender-authorization.md) — authorize and verify the intended mailbox; an already-connected integration card does not switch accounts.
+- [Offline document navigation](offline-document-navigation.md) — PDF iframe/new-tab navigations must not overwrite or fall back to the cached HTML app shell.
+- [Static assets and ignored uploads](static-assets-and-uploads.md) — Chat uploads may be globally Git-ignored; keep small build-time UI images with the app.
+- [Authentication layout scope](auth-layout-scope.md) — Half-page portrait placement is approved; lower it only in full-page layouts and preserve its full vertical content.
+- [Class updates](class-updates-scope.md) — Announcements are real instructor-authored shared content, not browser-local layout previews or private AI messages.
+- [Full-chat sharing intent](full-chat-sharing-intent.md) — teacher analysis needs questions plus AI context, not fixed tags; earlier tag permission cannot authorize private text.
+- [OpenAPI parameter generation](openapi-codegen-quirks.md) — path-plus-query detail parameters can collide across generated client and Zod exports.
+- [Personal tutor continuity](personal-tutor-history.md) — account-owned saved topics serve the learner; personal saving does not authorize teacher access.
+- [Schema migration safety](schema-migration-safety.md) — nullable uniqueness can trigger unsafe truncation prompts; a successful exit alone does not prove changes applied.
+- [Uploaded-file integrity](uploaded-file-integrity.md) — upload completion does not revoke signed PUTs; seal immutable bytes and separate AI preparation from faculty verification.

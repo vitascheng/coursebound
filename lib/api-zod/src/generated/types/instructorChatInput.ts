@@ -15,6 +15,8 @@ export interface InstructorChatInput {
      * @maxLength 3000
      */
   message: string;
+  /** Read the full currently consented student exchanges, not the legacy tag aggregate. Only valid with shared scope. */
+  useSharedChats?: boolean;
   scope: InstructorScope;
   period: InstructorPeriod;
   /** @maxItems 12 */

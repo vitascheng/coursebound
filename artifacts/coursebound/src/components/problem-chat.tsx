@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { AlertTriangle, CornerDownLeft, MessageSquareText, RotateCcw, WifiOff } from 'lucide-react';
 import { useSendQuestion, type Guidance, type Turn } from '@workspace/api-client-react';
@@ -6,12 +6,19 @@ import { textbookPages } from '@workspace/course-content';
 import { MathMarkdown } from '@/components/math-markdown';
 import { useAppState, errorText } from '@/lib/app-state';
 import { cn } from '@/lib/utils';
+import { SharingStatus } from '@/components/sharing-status';
+import { useFullChatSharing, newConversationKey } from '@/lib/chat-sharing';
+import { FileCitationLabel } from '@/components/citation-label';
+import { isNewSourceId } from '@/lib/course-files';
+import { SavedProblemChat } from '@/components/saved-problem-chat';
+import { useTutorAccess } from '@/lib/tutor-topics';
 
 const MAX = 3000;
 type Msg = { role: 'user' | 'assistant'; content: string; guidance?: Guidance };
 const known = new Set(textbookPages.map(p => p.id));
 
 function Citation({ id }: { id: string }) {
+  if (isNewSourceId(id)) return <Link href={`/materials?s=${encodeURIComponent(id)}`} className="font-semibold text-primary underline-offset-2 hover:underline"><FileCitationLabel id={id} /></Link>;
   const m = /^tb-p(\d+)$/.exec(id);
   const label = m ? `Book PDF p. ${m[1]}` : id;
   if (known.has(id)) return <Link href={`/materials?s=${encodeURIComponent(id)}`} className="font-semibold text-primary underline-offset-2 hover:underline">{label}</Link>;
@@ -19,13 +26,26 @@ function Citation({ id }: { id: string }) {
 }
 
 /** Session-only tutor conversation scoped to one problem. Remount (key) on problem change to reset. */
-export function ProblemChat({ problemId, solutionRevealed }: { problemId: string; solutionRevealed: boolean }) {
+function SessionProblemChat({ problemId, solutionRevealed }: { problemId: string; solutionRevealed: boolean }) {
   const { local } = useAppState();
   const send = useSendQuestion();
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState('');
   const [failed, setFailed] = useState<{ text: string; error: string } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const sharing = useFullChatSharing();
+  // Stable key for this problem conversation (component remounts per problem); epoch guards stale replies.
+  const convKey = useRef(newConversationKey());
+  const epoch = useRef(0);
+  const lastUser = useRef(sharing.userId);
+  const actorRef = useRef(sharing.userId);
+  actorRef.current = sharing.userId;
+  useEffect(() => {
+    if (lastUser.current === sharing.userId) return;
+    lastUser.current = sharing.userId; epoch.current++; convKey.current = newConversationKey();
+    setMsgs([]); setFailed(null); setDraft('');
+  }, [sharing.userId]);
+  useEffect(() => () => { epoch.current++; }, []);
 
   const submit = (text: string) => {
     const message = text.trim().slice(0, MAX);
@@ -34,12 +54,16 @@ export function ProblemChat({ problemId, solutionRevealed }: { problemId: string
     setFailed(null);
     setMsgs(m => [...m, { role: 'user', content: message }]);
     setDraft('');
-    send.mutate({ data: { message, history, problemId, solutionRevealed } }, {
+    const id = epoch.current;
+    const actor = sharing.userId;
+    send.mutate({ data: { message, history, problemId, solutionRevealed, ...sharing.fields(convKey.current) } }, {
       onSuccess: g => {
+        if (id !== epoch.current || actor !== actorRef.current) return;
         setMsgs(m => [...m, { role: 'assistant', content: g.content, guidance: g }]);
         setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
       },
       onError: e => {
+        if (id !== epoch.current || actor !== actorRef.current) return;
         setMsgs(m => m.slice(0, -1));
         setDraft(message);
         setFailed({ text: message, error: errorText(e) });
@@ -50,7 +74,7 @@ export function ProblemChat({ problemId, solutionRevealed }: { problemId: string
   return (
     <section data-testid="section-problem-chat" className="mt-8 rounded-2xl border border-primary/20 bg-primary/[0.03] p-5">
       <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><MessageSquareText className="h-4 w-4" />Ask about this problem</p>
-      <p className="mt-1 text-xs text-muted-foreground">Live AI tutor, grounded in this exercise. Your question and recent turns are sent to the AI service. The app does not save this conversation or share it with instructors; it is cleared when you move on.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Live AI tutor, grounded in this exercise. {sharing.active ? 'Full-chat sharing is on: new questions and AI replies are saved for instructors. Follow-ups use earlier shared turns in this problem, not private history.' : 'Your question and recent turns are sent to the AI service. Session-only: not saved to any account or shared with instructors; it is cleared when you move on. Sign in online to keep exercise threads.'}</p>
 
       {local ? (
         <div data-testid="status-problem-chat-offline" className="mt-4 flex gap-3 rounded-lg border border-dashed border-border bg-card/70 p-4 text-sm">
@@ -72,6 +96,7 @@ export function ProblemChat({ problemId, solutionRevealed }: { problemId: string
                       {m.guidance && m.guidance.citations.length > 0 && (
                         <p className="mt-2 flex flex-wrap gap-x-2 border-t border-border pt-2 text-xs text-muted-foreground">Referenced: {m.guidance.citations.map((c, k) => <span key={c}>{k > 0 && '· '}<Citation id={c} /></span>)}</p>
                       )}
+                      <SharingStatus sharing={m.guidance?.sharing} testId={`status-problem-chat-sharing-${i}`} />
                     </>
                   )}
                 </li>
@@ -109,4 +134,11 @@ export function ProblemChat({ problemId, solutionRevealed }: { problemId: string
       )}
     </section>
   );
+}
+
+/** Saved, resumable threads for a verified online account; session-only otherwise. */
+export function ProblemChat({ problemId, solutionRevealed }: { problemId: string; solutionRevealed: boolean }) {
+  const { eligible, actor } = useTutorAccess();
+  if (eligible && actor) return <SavedProblemChat key={actor} actor={actor} problemId={problemId} solutionRevealed={solutionRevealed} />;
+  return <SessionProblemChat problemId={problemId} solutionRevealed={solutionRevealed} />;
 }

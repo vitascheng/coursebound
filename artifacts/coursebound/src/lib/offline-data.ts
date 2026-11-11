@@ -193,15 +193,20 @@ export function offlinePlan(tag: string): Plan {
     ? 'Ask pairs to write the sum through k + 1 as the sum through k plus one new term. Ask them to underline only the portion that the hypothesis allows them to replace.'
     : 'Ask pairs to explain what would be missing if a proof checked only its base case, then what would be missing if it showed only a conditional step.';
   return {
-    title: `10-minute recitation: ${theme.title}`,
+    title: `50-minute recitation: ${theme.title}`,
+    topic: theme.title,
     objective: theme.description,
-    totalMinutes: 10,
+    totalMinutes: 50,
     status: 'Draft for instructor review',
+    mode: 'template',
+    content: `## Offline template only\n\nThis bundled outline does not generate custom teaching materials. Reconnect to prepare a topic-specific recitation.\n\n${diagnostic}`,
+    sourceIds: [sourceId],
+    provenance: 'Bundled offline teaching template, not generated from current student data.',
     steps: [
-      { minutes: 2, title: 'Elicit the reasoning', activity: `Invite students to describe ${theme.title.toLowerCase()} without requesting public personal disclosures. Use the handout section as the shared reference.`, sourceId },
-      { minutes: 3, title: 'Think, pair, explain', activity: diagnostic, sourceId },
-      { minutes: 3, title: 'Compare and repair', activity: 'Discuss two volunteered approaches. Ask which statement is assumed and which must still be justified. Let students repair the argument rather than presenting a complete proof.', sourceId },
-      { minutes: 2, title: 'Exit check', activity: 'Ask each student to write one sentence explaining the role of this step and one remaining question. Review privately to choose the next teaching intervention.', sourceId },
+      { minutes: 10, title: 'Elicit the reasoning', activity: `Invite students to describe ${theme.title.toLowerCase()} without requesting public personal disclosures. Use the handout section as the shared reference.`, sourceId },
+      { minutes: 15, title: 'Think, pair, explain', activity: diagnostic, sourceId },
+      { minutes: 15, title: 'Compare and repair', activity: 'Discuss two volunteered approaches. Ask which statement is assumed and which must still be justified. Let students repair the argument rather than presenting a complete proof.', sourceId },
+      { minutes: 10, title: 'Exit check', activity: 'Ask each student to write one sentence explaining the role of this step and one remaining question. Review privately to choose the next teaching intervention.', sourceId },
     ],
   };
 }

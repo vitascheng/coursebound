@@ -1,10 +1,12 @@
 import type { InstructorReply } from '@workspace/api-client-react';
+import type { TeachingHistoryDraft } from './teaching-history-types';
 
 export type InstructorPdfDocument = {
   title: string;
   filename: string;
   markdown: string;
   details: string[];
+  historyDraft?: TeachingHistoryDraft;
 };
 
 /** Export one response, with its own snapshot, never the current UI selection
@@ -18,10 +20,11 @@ export function instructorReplyPdf(reply: InstructorReply, request: string): Ins
   const date = /^\d{4}-\d{2}-\d{2}/.exec(s.generatedAt)?.[0] ?? 'export';
   return {
     title, filename: `coursebound-${name}-${date}.pdf`, markdown: reply.content,
+    historyDraft: { kind: 'report', title, summary: `Instructor response | ${s.periodLabel}`, payload: reply },
     details: [
       reply.mode === 'live' ? 'Live AI-generated response; review before use.' : 'Rule-based summary, not a live AI-generated response.',
       s.scope === 'demo' ? 'Simulated, undated sample. Not actual weekly student activity.'
-        : 'Opt-in shared aggregate. Browser contributions are not verified distinct students.',
+        : 'Opt-in shared conversations: student questions and AI replies. Counts are not verified distinct students; missing evidence does not imply no confusion.',
       `Selected period: ${s.periodLabel}${s.scope === 'demo' ? ' (illustrative only)' : ' (UTC)'}.`,
       s.scope === 'demo' ? 'Observed date range: none; the sample is undated.'
         : `Data window: ${s.start ?? 'all available records'} to ${s.end}.`,
