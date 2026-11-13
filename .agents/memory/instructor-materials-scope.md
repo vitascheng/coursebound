@@ -20,6 +20,12 @@ The Instructor workspace should prioritize conversation, with reporting and file
 
 **How to apply:** Preserve that hierarchy in future redesigns. Do not put all reporting, file-management and recitation content back onto the initial screen.
 
+Teacher top-level navigation should have a single Workspace home entry, not separate Instructor and Workspace entries pointing to the same role-specific homepage.
+
+**Why:** The creator identified the two entries as duplicates and explicitly asked to retain only Workspace.
+
+**How to apply:** Keep the role-aware teacher homepage and its existing tools accessible through Workspace; do not remove teacher functionality or alter student navigation to deduplicate the teacher menu.
+
 Supplementary PDFs should be categorized by broad mathematical topic and integrated into the matching supplementary collection, rather than listed only by upload filename.
 
 **Why:** The creator explicitly asked to regroup supplementary PDFs by their major topics.

@@ -3,17 +3,15 @@ import { Link, useLocation } from 'wouter';
 import { useHealthCheck, getHealthCheckQueryKey } from '@workspace/api-client-react';
 import { useAuth } from '@workspace/auth-web';
 import { useClassroomAccess } from '@/lib/classroom-access';
-import { BookOpen, GraduationCap, LogIn, LogOut, MessagesSquare, Presentation, ShieldCheck, Wifi, WifiOff, AlertTriangle, RotateCcw, Download, CheckCircle2 } from 'lucide-react';
+import { BookOpen, GraduationCap, LogIn, LogOut, MessagesSquare, ShieldCheck, Wifi, WifiOff, AlertTriangle, RotateCcw, Download, CheckCircle2 } from 'lucide-react';
 import { useAppState } from '@/lib/app-state';
 import { cn } from '@/lib/utils';
 
-function useNav() {
-  const { isInstructor } = useClassroomAccess();
+function getNav(isInstructor: boolean) {
   return isInstructor
     ? [
-        { href: '/instructor', label: 'Instructor', icon: Presentation, id: 'instructor' },
-        { href: '/classroom', label: 'Student questions', icon: MessagesSquare, id: 'classroom' },
         { href: '/', label: 'Workspace', icon: GraduationCap, id: 'workspace' },
+        { href: '/classroom', label: 'Student questions', icon: MessagesSquare, id: 'classroom' },
         { href: '/materials', label: 'Handout', icon: BookOpen, id: 'materials' },
         { href: '/privacy', label: 'Privacy', icon: ShieldCheck, id: 'privacy' },
       ]
@@ -91,8 +89,9 @@ function ModeSwitch() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
+  const { isInstructor } = useClassroomAccess();
   const { mode, fallbackReason, clearFallback, setMode, offlineReady, prepareOffline, preparing } = useAppState();
-  const NAV = useNav();
+  const NAV = getNav(isInstructor);
   return (
     <div className="grain min-h-[100dvh] bg-background paper-grid">
       <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
@@ -108,7 +107,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <nav aria-label="Main navigation" className="order-3 grid w-full min-w-0 auto-rows-fr grid-cols-2 gap-1 overflow-visible sm:flex sm:flex-wrap sm:items-center">
             {NAV.map((n) => {
-              const active = n.href === '/' ? loc === '/' : loc.startsWith(n.href);
+              const active = n.href === '/' ? loc === '/' || (isInstructor && loc === '/instructor') : loc.startsWith(n.href);
               return (
                 <Link key={n.id} href={n.href} data-testid={`link-nav-${n.id}`} aria-current={active ? 'page' : undefined}
                   className={cn('relative flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors sm:justify-start sm:whitespace-nowrap', active ? 'text-primary font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60')}>
