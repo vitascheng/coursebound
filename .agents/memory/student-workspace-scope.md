@@ -32,6 +32,12 @@ On Handout → All materials, Textbook should have the same visual treatment as 
 
 **How to apply:** Preserve equal visual emphasis when restyling the collection directory; do not reintroduce a special textbook tint or border.
 
+The Handout landing page should have one Supplementary materials entry, with supplementary PDFs, videos, and notes organized inside it.
+
+**Why:** The creator reiterated that supplementary materials were meant to be consolidated into one entry, not spread across the Handout homepage.
+
+**How to apply:** Keep this collection-first structure consistent for signed-in and signed-out views. Preserve broad-topic categories and nested note collections inside it, along with instructor publishing, hiding, and version controls.
+
 Put source, licensing, and page-preparation explanations on Privacy, not in the Handout directory.
 
 **Why:** The creator asked to move this entire notice out of Handout because explanatory remarks occupy space and detract from the learning interface.
