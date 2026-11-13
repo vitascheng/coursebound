@@ -57,6 +57,7 @@ Thumbs.db
 .cache/
 .local/
 
-# Large preview-only recording; keep the original outside code history.
+# Original recording bytes belong in private App Storage, never code history.
 /attached_assets/Latex_Proofwriting_Session_1794084969676.mp4
+/attached_assets/*.mp4
 /generated-artifacts/
