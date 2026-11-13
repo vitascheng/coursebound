@@ -4,10 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   useCreateTutorConversation, useGetTutorConversation, useListTutorExchanges, type TutorConversation,
 } from '@workspace/api-client-react';
-import { BookOpenCheck, CloudOff, FileQuestion, History, Lock, LogIn, PanelLeft, Pencil, Plus, RefreshCcw, RotateCcw, SlidersHorizontal, Trash2, WifiOff } from 'lucide-react';
-import { TagConsentPanel } from '@/components/tag-consent-panel';
-import { FullChatSharingPanel } from '@/components/full-chat-sharing-panel';
-import { StudentCourseFiles } from '@/components/student-course-files';
+import { BookOpenCheck, CloudOff, FileQuestion, History, Lock, LogIn, PanelLeft, Pencil, Plus, RefreshCcw, RotateCcw, Trash2, WifiOff } from 'lucide-react';
+import { ConceptTagSync } from '@/components/concept-tag-sync';
 import { ClassUpdateBanner } from '@/components/class-update-banner';
 import { SessionChat } from '@/components/session-chat';
 import { SavedTopicChat, TranscriptSkeleton, type PromptMessage } from '@/components/saved-topic-chat';
@@ -35,15 +33,11 @@ function Prompts({ prompts, onPick, onRefresh, label }: { prompts: string[]; onP
       <div className="flex flex-col gap-1.5">
         {prompts.map((p, i) => (
           <button key={p} type="button" data-testid={`button-starter-${i}`} onClick={() => onPick(p)}
-            className="w-full rounded-lg border border-border bg-card/80 px-3 py-2 text-left text-[13px] leading-snug transition hover:border-primary hover:bg-primary/5 hover:text-primary active:scale-[0.99]">{p}</button>
+            className="w-full w-full rounded-xl border border-border bg-card px-4 py-2.5 text-left text-sm leading-snug shadow-[0_1px_0_hsl(var(--border))] transition hover:-translate-y-px hover:border-primary/60 hover:bg-secondary/60 active:translate-y-0">{p}</button>
         ))}
       </div>
     </div>
   );
-}
-
-function Tools({ sessionTags }: { sessionTags: string[] }) {
-  return <div className="space-y-5"><StudentCourseFiles /><FullChatSharingPanel /><TagConsentPanel sessionTags={sessionTags} /></div>;
 }
 
 export default function WorkspacePage() {
@@ -51,7 +45,6 @@ export default function WorkspacePage() {
   const { course } = useCourse();
   const { messages } = useAppState();
   const [rotation, setRotation] = useState(() => Math.floor(Math.random() * STARTERS.length));
-  const [toolsOpen, setToolsOpen] = useState(false);
   const [savedTags, setSavedTags] = useState<string[]>([]);
   const sectionOf = (id: string) => course.materials.find((m) => m.id === id)?.section ?? id;
 
@@ -78,12 +71,13 @@ export default function WorkspacePage() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[264px_minmax(0,1fr)] xl:grid-cols-[264px_minmax(0,1fr)_300px]">
+    <div className="fade-up mx-auto grid max-w-6xl gap-8 lg:grid-cols-[248px_minmax(0,1fr)]">
+      <ConceptTagSync tags={tags} />
       {eligible && actor ? (
-        <SavedWorkspace key={actor} actor={actor} renderPrompts={renderPrompts} sectionOf={sectionOf} onTools={() => setToolsOpen(true)} onTags={setSavedTags} courseLabel={`${course.code} ${course.title}`} />
+        <SavedWorkspace key={actor} actor={actor} renderPrompts={renderPrompts} sectionOf={sectionOf} onTags={setSavedTags} courseLabel={`${course.code} ${course.title}`} />
       ) : (
         <>
-          <aside className="hidden lg:block lg:sticky lg:top-40 lg:self-start">
+          <aside className="hidden lg:block lg:sticky lg:top-28 lg:self-start">
             <div data-testid="panel-topics-unavailable" className="rounded-xl border border-dashed border-border bg-card/50 p-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Your topics</p>
               {verifying ? (
@@ -94,7 +88,7 @@ export default function WorkspacePage() {
             </div>
           </aside>
           <section className="min-w-0">
-            <Header courseLabel={`${course.code} ${course.title}`} title="Reasoning workspace" onTools={() => setToolsOpen(true)} />
+            <Header courseLabel={`${course.code} ${course.title}`} title="Reasoning workspace" />
             <ClassUpdateBanner />
             {verifying ? <div className="mt-4"><TranscriptSkeleton /></div> : (
               <SessionChat sectionOf={sectionOf} notice={notice}
@@ -104,13 +98,6 @@ export default function WorkspacePage() {
         </>
       )}
 
-      <aside className="hidden xl:block xl:sticky xl:top-40 xl:max-h-[calc(100dvh-11rem)] xl:self-start xl:overflow-y-auto"><Tools sessionTags={tags} /></aside>
-      <Sheet open={toolsOpen} onOpenChange={setToolsOpen}>
-        <SheetContent side="right" className="w-[92vw] max-w-sm overflow-y-auto bg-background">
-          <SheetTitle className="font-display text-lg">Course files and sharing</SheetTitle>
-          <div className="mt-4"><Tools sessionTags={tags} /></div>
-        </SheetContent>
-      </Sheet>
     </div>
   );
 }
@@ -123,7 +110,7 @@ function Notice({ icon, text, action, tone }: { icon: ReactNode; text: string; a
   );
 }
 
-function Header({ courseLabel, title, onTools, onTopics, children }: { courseLabel: string; title: ReactNode; onTools: () => void; onTopics?: () => void; children?: ReactNode }) {
+function Header({ courseLabel, title, onTopics, children }: { courseLabel: string; title: ReactNode; onTopics?: () => void; children?: ReactNode }) {
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
       <div className="flex min-w-0 items-start gap-2">
@@ -131,22 +118,18 @@ function Header({ courseLabel, title, onTools, onTopics, children }: { courseLab
           className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-md border border-border bg-card lg:hidden"><PanelLeft className="h-4 w-4" /></button>}
         <div className="min-w-0">
           <p className="truncate font-mono text-[11px] text-muted-foreground">{courseLabel}</p>
-          <h1 className="font-display text-2xl font-semibold leading-tight text-primary md:text-3xl" data-testid="text-topic-title">{title}</h1>
+          <h1 className="font-display text-2xl font-semibold leading-tight text-foreground md:text-[2rem]" data-testid="text-topic-title">{title}</h1>
           {children}
         </div>
       </div>
-      <button type="button" onClick={onTools} data-testid="button-open-tools"
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium transition hover:border-primary xl:hidden">
-        <SlidersHorizontal className="h-3.5 w-3.5" /><span className="hidden sm:inline">Files and sharing</span>
-      </button>
     </div>
   );
 }
 
-function SavedWorkspace({ actor, renderPrompts, sectionOf, onTools, onTags, courseLabel }: {
+function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }: {
   actor: string; courseLabel: string;
   renderPrompts: (a: { messages: readonly PromptMessage[]; draft: string; ask: (t: string) => void }) => ReactNode;
-  sectionOf: (id: string) => string; onTools: () => void; onTags: (t: string[]) => void;
+  sectionOf: (id: string) => string; onTags: (t: string[]) => void;
 }) {
   const qc = useQueryClient();
   const search = useSearch();
@@ -196,7 +179,7 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTools, onTags, cour
 
   return (
     <>
-      <aside className="hidden lg:block lg:sticky lg:top-40 lg:h-[calc(100dvh-11rem)] lg:self-start">{rail}</aside>
+      <aside className="hidden lg:block lg:sticky lg:top-28 lg:h-[calc(100dvh-8rem)] lg:self-start">{rail}</aside>
       <Sheet open={railOpen} onOpenChange={setRailOpen}>
         <SheetContent side="left" className="flex w-[86vw] max-w-xs flex-col bg-sidebar pt-10">
           <SheetTitle className="sr-only">Your topics</SheetTitle>
@@ -205,7 +188,7 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTools, onTags, cour
       </Sheet>
 
       <section className="min-w-0">
-        <Header courseLabel={courseLabel} title={title} onTools={onTools} onTopics={() => setRailOpen(true)}>
+        <Header courseLabel={courseLabel} title={title} onTopics={() => setRailOpen(true)}>
           {topic && (renaming ? (
             <ul className="mt-1 max-w-md"><RenameRow topic={topic} actor={actor} onDone={() => setRenaming(false)} /></ul>
           ) : (

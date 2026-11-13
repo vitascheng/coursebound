@@ -13,3 +13,9 @@ Earlier sharing permission covered tags, not full private text. The creator acce
 **Why:** Expanding the meaning of an existing checked box would expose conversations under a permission the student never gave.
 
 **How to apply:** Never infer full-chat permission from legacy defaults or personal history persistence. Neither earlier private messages nor their summaries may supply context for a reply archived to teachers. Keep instructor-only sharing separate from public Class Q&A.
+
+Newly registered students should review preselected full-chat and concept-tag recommendations, but full-chat sharing must remain inactive until they explicitly confirm. Existing users retain their actual choices.
+
+**Why:** When asked to distinguish default recommendations from authorization, the creator explicitly chose “新用户默认勾选并确认”, rather than resetting all users.
+
+**How to apply:** Scope the welcome review to future registrations, not merely accounts lacking a consent record. Both accepting and declining must persist. Keep earlier private conversations private and never re-enable an existing opt-out as part of a redesign.

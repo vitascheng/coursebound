@@ -1,34 +1,33 @@
-import type { ReactNode } from 'react';
-import { Megaphone, RotateCcw } from 'lucide-react';
-import { Link } from 'wouter';
+import { ChevronDown, Megaphone, RotateCcw } from 'lucide-react';
 import { ClassUpdateMarkdown } from '@/components/class-update-markdown';
 import { useClassUpdateQuery } from '@/lib/class-update';
 
 /** Small read-only announcement strip shown above the student question panel. */
 export function ClassUpdateBanner() {
   const { q, gate, data } = useClassUpdateQuery(true);
-  let body: ReactNode;
-  if (gate === 'offline') body = <span className="text-muted-foreground">Class updates are not available in Offline Demo.</span>;
-  else if (gate === 'signed-out') body = <span className="text-muted-foreground"><Link href="/login" data-testid="link-update-signin" className="font-medium text-primary underline underline-offset-2">Sign in</Link> to see your instructor's latest update.</span>;
-  else if (gate === 'password') body = <span className="text-muted-foreground">Change your password to see class updates.</span>;
-  else if (gate === 'unverified') body = <span className="text-muted-foreground">Your account could not be verified, so class updates are hidden.</span>;
-  else if (gate !== 'ready' || q.isLoading) body = <span aria-label="Loading update" className="inline-block h-3.5 w-48 max-w-full animate-pulse rounded bg-muted align-middle" />;
-  else if (q.isError && !data) body = (
-    <span className="text-muted-foreground">Could not load the class update.{' '}
+  // No announcement space is reserved for signed-out, offline, or empty states.
+  // Account/network warnings remain available in their existing global controls.
+  if (gate !== 'ready' || q.isLoading) return null;
+  if (q.isError && !data) return (
+    <p role="status" className="mb-3 text-xs text-muted-foreground">
+      Class update unavailable.{' '}
       <button type="button" data-testid="button-retry-update" onClick={() => void q.refetch()} className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><RotateCcw className="h-3 w-3" />Retry</button>
-    </span>
+    </p>
   );
-  else if (!data?.body.trim()) body = <span className="text-muted-foreground">No update from your instructor right now.</span>;
-  else body = <ClassUpdateMarkdown source={data.body} className="text-foreground" />;
+  if (!data?.body.trim()) return null;
 
   return (
-    <section data-testid="banner-class-update" aria-label="Class update" aria-live="polite"
-      className="margin-rule mb-4 flex items-start gap-3 rounded-xl border border-card-border bg-card/80 px-4 py-3 text-sm shadow-sm">
-      <Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
-      <div className="min-w-0 flex-1">
-        <span className="mr-1.5 float-left font-semibold text-accent">Update:</span>
-        <div data-testid="text-class-update" className="min-w-0 [&_.prose>:first-child]:mt-0">{body}</div>
+    <details data-testid="banner-class-update" aria-label="Class update"
+      className="group mb-4 rounded-xl border border-border bg-card/70 text-[13px]">
+      <summary data-testid="button-expand-class-update" className="flex cursor-pointer list-none items-center gap-2.5 rounded-xl px-3.5 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <Megaphone className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+        <span className="shrink-0 font-semibold text-foreground">Course update</span>
+        <span className="hidden min-w-0 flex-1 truncate text-muted-foreground sm:block">A note from your instructor</span>
+        <ChevronDown className="ml-auto h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div data-testid="text-class-update" className="min-w-0 border-t border-border px-4 py-3 [&_.prose>:first-child]:mt-0">
+        <ClassUpdateMarkdown source={data.body} className="text-foreground" />
       </div>
-    </section>
+    </details>
   );
 }

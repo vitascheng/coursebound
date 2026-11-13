@@ -62,10 +62,38 @@ async function seed(owner = a, question = 'Why is the inductive hypothesis not c
   assert.equal(await finishSharedExchange(capture, { content: answer, mode: 'live', citations: ['m2'] }), true);
   return capture;
 }
+test('new-student recommendations do not authorize sharing and declining persists as an explicit choice', async () => {
+  await db.insert(chatSharingTable).values({ userId: a, needsConfirmation: true });
+  const pending = (await client.get(status).auth(student, { type: 'bearer' }).expect(200)).body;
+  assert.equal(pending.needsConfirmation, true);
+  assert.equal(pending.enabled, false);
+  assert.equal(await beginSharedExchange(a, 0, randomUUID(), 'Not authorized'), null);
+  const declined = (await client.put(status).auth(student, { type: 'bearer' }).send(consentInput(false, 0)).expect(200)).body;
+  assert.equal(declined.enabled, false);
+  assert.equal(declined.needsConfirmation, false);
+  assert.equal(declined.version, 1);
+  await client.put(status).auth(student, { type: 'bearer' }).send(consentInput(true, 0)).expect(409);
+  const reloaded = (await client.get(status).auth(student, { type: 'bearer' }).expect(200)).body;
+  assert.equal(reloaded.enabled, false);
+  assert.equal(reloaded.needsConfirmation, false);
+});
+
+test('confirming a new-student recommendation enables future sharing only', async () => {
+  await db.insert(chatSharingTable).values({ userId: a, needsConfirmation: true });
+  const confirmed = (await client.put(status).auth(student, { type: 'bearer' }).send(consentInput(true, 0)).expect(200)).body;
+  assert.equal(confirmed.enabled, true);
+  assert.equal(confirmed.needsConfirmation, false);
+  assert.equal(confirmed.version, 1);
+  assert.equal(confirmed.sharedExchanges, 0);
+  assert.equal(await beginSharedExchange(a, 0, randomUUID(), 'Old permission'), null);
+  assert.ok(await beginSharedExchange(a, 1, randomUUID(), 'New question'));
+});
+
 test('full sharing starts off; legacy tag opt-in and old private history never authorize or backfill it', async () => {
   await client.put('/api/contribution').send({ enabled: true, tags: ['base-case'] }).expect(200);
   const s = (await client.get(status).auth(student, { type: 'bearer' }).expect(200)).body;
   assert.equal(s.enabled, false); assert.equal(s.version, 0);
+  assert.equal(s.needsConfirmation, false);
   const reply = await client.post('/api/guidance').auth(student, { type: 'bearer' }).send({ message: 'Where is the base case?', history: [{ role: 'user', content: 'PRIVATE-BEFORE-CONSENT' }] }).expect(200);
   assert.equal(reply.body.sharing, undefined);
   assert.equal((await db.select().from(sharedChatExchangesTable)).length, 0);

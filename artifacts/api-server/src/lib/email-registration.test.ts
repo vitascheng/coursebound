@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
-import { db, emailRegistrationsTable as registrations, usersTable, sessionsTable, authRateLimitsTable } from '@workspace/db';
+import { db, emailRegistrationsTable as registrations, usersTable, sessionsTable, authRateLimitsTable, chatSharingTable } from '@workspace/db';
 import { eq } from 'drizzle-orm';
 import app from '../app';
 import { startAuthTestSchema } from './auth-test-fixture';
@@ -64,6 +64,9 @@ test('leading-zero code is single-use, both passwords must match, and signup is 
   assert.equal(result.body.user.role, 'student'); assert.equal(result.body.user.mustChangePassword, false);
   const stored = await account('zero-signup');
   assert.ok(stored.emailVerifiedAt); assert.ok(await verifyPassword(password, stored.passwordHash));
+  const [sharingChoice] = await db.select().from(chatSharingTable).where(eq(chatSharingTable.userId, stored.id));
+  assert.equal(sharingChoice.needsConfirmation, true);
+  assert.equal(sharingChoice.enabled, false);
   assert.match((result.headers['set-cookie'] as unknown as string[])[0], /HttpOnly/);
   assert.match((result.headers['set-cookie'] as unknown as string[])[0], /Secure/);
   assert.match((result.headers['set-cookie'] as unknown as string[])[0], /SameSite=Lax/);

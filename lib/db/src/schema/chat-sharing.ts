@@ -6,6 +6,7 @@ import { usersTable } from './auth';
 export const chatSharingTable = pgTable('chat_sharing', {
   userId: varchar('user_id').primaryKey().references(() => usersTable.id, { onDelete: 'cascade' }),
   enabled: boolean('enabled').notNull().default(false),
+  needsConfirmation: boolean('needs_confirmation').notNull().default(false),
   version: integer('version').notNull().default(0),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

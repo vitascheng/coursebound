@@ -1152,6 +1152,9 @@ components:
       required: [enabled, version, sharedConversations, sharedExchanges, updatedAt]
       properties:
         enabled: { type: boolean }
+        needsConfirmation:
+          type: boolean
+          description: Only new registrations require reviewing preselected sharing choices. No sharing is authorized until explicitly confirmed.
         version: { type: integer, minimum: 0 }
         sharedConversations: { type: integer, minimum: 0 }
         sharedExchanges: { type: integer, minimum: 0 }

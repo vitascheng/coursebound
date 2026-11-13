@@ -6,10 +6,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useAppState, errorText } from '@/lib/app-state';
 import { TAGS } from '@/lib/offline-data';
+import { useFullChatSharing } from '@/lib/chat-sharing';
 
 /** Legacy browser-bound concept-tag consent. Never enables or implies full-chat sharing. */
 export function TagConsentPanel({ sessionTags }: { sessionTags: string[] }) {
   const { local, mode, simulated, setSimulated, onlineShared, setOnlineShared } = useAppState();
+  const sharing = useFullChatSharing();
+  const awaitingReview = !local && sharing.eligible && sharing.data?.needsConfirmation === true;
   const qc = useQueryClient();
   const [err, setErr] = useState<string | null>(null);
   const [serverMsg, setServerMsg] = useState<string | null>(null);
@@ -43,13 +46,8 @@ export function TagConsentPanel({ sessionTags }: { sessionTags: string[] }) {
       onSettled: () => { savingRef.current = false; },
     });
   };
-  const saveRef = useRef(save);
-  saveRef.current = save;
-  const key = preview.join(',');
-  useEffect(() => {
-    if (!dialogOpen && !savingRef.current && current.enabled && key !== current.tags.join(',') && preview.length > 0 && !contrib.isPending) saveRef.current(true, preview);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, current.enabled, local, dialogOpen]);
+  // Background aggregation lives in ConceptTagSync on the workspace, not in
+  // the settings page. Opening Privacy must not itself submit any new labels.
 
   return (
     <section className="rounded-xl border border-card-border bg-card p-5 shadow-sm">
@@ -69,7 +67,7 @@ export function TagConsentPanel({ sessionTags }: { sessionTags: string[] }) {
         <p className="mt-2 text-[11px] text-muted-foreground">Not included by this setting: transcript, name, email, timestamps.</p>
       </div>
       <label className="mt-4 flex cursor-pointer items-start gap-3">
-        <Checkbox ref={checkboxRef} data-testid="checkbox-consent" checked={current.enabled} disabled={contrib.isPending}
+        <Checkbox ref={checkboxRef} data-testid="checkbox-consent" checked={current.enabled} disabled={contrib.isPending || awaitingReview}
           onCheckedChange={(v) => {
             if (typeof v === 'boolean' && v !== current.enabled && !savingRef.current) setPendingChange({ enabled: v, local });
           }} className="mt-0.5" />
@@ -79,11 +77,12 @@ export function TagConsentPanel({ sessionTags }: { sessionTags: string[] }) {
         </span>
       </label>
       <div aria-live="polite" className="mt-3 text-xs">
+        {awaitingReview && <p className="font-medium text-primary">Awaiting your welcome confirmation. Your choice is not active yet.</p>}
         {current.message && <p role="status" className="text-muted-foreground">{current.message}</p>}
         {contrib.isPending && <p className="text-muted-foreground">Saving...</p>}
         {err && <p data-testid="text-consent-error" className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-destructive">Could not save: {err}. Your saved setting is unchanged.</p>}
         {!err && serverMsg && <p data-testid="text-consent-status" className="text-[hsl(var(--sage))]">{serverMsg}</p>}
-        {!err && !serverMsg && current.enabled && <p data-testid="text-consent-status" className="text-muted-foreground">
+        {!err && !serverMsg && current.enabled && !awaitingReview && <p data-testid="text-consent-status" className="text-muted-foreground">
           {current.tags.length > 0
             ? `${local ? 'Currently simulating' : 'Last shared tags'}: ${current.tags.join(', ')}${mode === 'online' && !local ? ' (last confirmed by server)' : ''}`
             : local ? 'Simulation is on. Concept tags will stay in this browser.' : 'Sharing is on. Concept tags will be sent when available.'}

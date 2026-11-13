@@ -406,6 +406,8 @@ export interface TutorExchangeList {
 
 export interface ChatSharing {
   enabled: boolean;
+  /** Only new registrations require reviewing preselected sharing choices. No sharing is authorized until explicitly confirmed. */
+  needsConfirmation?: boolean;
   /** @minimum 0 */
   version: number;
   /** @minimum 0 */

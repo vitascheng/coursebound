@@ -25,7 +25,7 @@ export function useFullChatSharing() {
     },
   });
   const data = eligible && !q.isError ? q.data : undefined;
-  const active = !!data && data.enabled && data.version > 0;
+  const active = !!data && data.enabled && !data.needsConfirmation && data.version > 0;
   return {
     eligible,
     userId: access.userId,

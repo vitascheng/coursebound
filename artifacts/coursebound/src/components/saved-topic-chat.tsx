@@ -330,7 +330,7 @@ export function SavedTopicChat({
         {createError && <p data-testid="status-create-error" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">Could not start a saved topic: {createError}. Your question is back in the box below.</p>}
       </div>
 
-      <div className={cn(variant === 'workspace' ? 'sticky bottom-0 z-10 -mx-1 mt-4 bg-gradient-to-t from-background via-background to-background/0 px-1 pb-2 pt-4' : 'mt-4')}>
+      <div className={cn(variant === 'workspace' && !showEmpty ? 'sticky bottom-0 z-10 -mx-1 mt-4 bg-gradient-to-t from-background via-background to-background/0 px-1 pb-2 pt-4' : 'mt-4')}>
         {!inFlight && !creating && renderPrompts?.({ messages, draft, ask: (t) => void ask(t) })}
         <form onSubmit={(e) => { e.preventDefault(); void ask(draft); }} className="mt-2">
           <div className="flex items-end gap-2 rounded-xl border border-input bg-card p-1.5 shadow-sm transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10">

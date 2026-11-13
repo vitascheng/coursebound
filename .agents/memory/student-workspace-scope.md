@@ -8,11 +8,17 @@ Keep two full-sentence question suggestions on separate rows, with the student's
 
 **How to apply:** Preserve this compact grouping when changing the student workspace. New conversations may offer varied course starting points; ongoing conversations should offer relevant follow-ups without generating assignment answers.
 
-The student homepage's upper-right course-material shortcuts should contain only the textbook and lecture slides. Supplementary readings and videos remain in the Handout library.
+The student homepage should not have a right-hand Course materials or sharing-settings sidebar. Course resources remain accessible through Handout; full-chat and concept-tag controls belong on Privacy.
 
-**Why:** The creator explicitly asked to move all other materials out of “Home, upper right”.
+**Why:** After previously limiting the shortcuts to textbook and slides, the creator requested removing Course materials entirely from the sidebar and moving both sharing panels to Privacy to reduce clutter.
 
-**How to apply:** Preserve this baseline when changing the resource menu, including for returning browsers with an older saved layout. This does not remove resources from Handout or disable later intentional layout edits.
+**How to apply:** Keep the homepage focused on learning and conversations. Do not restore a files/sharing drawer as a mobile substitute. Preserve the history-topic navigation, resource library, and background concept aggregation without displaying the settings there.
+
+Course updates should be unobtrusive: no empty announcement area, and a real update can expand when the learner wants to read it.
+
+**Why:** The creator asked to retain updates without compromising the homepage's simpler appearance.
+
+**How to apply:** Keep announcements instructor-authored and access-controlled; never substitute a fictional update or force a long announcement open above the question composer.
 
 Top-level course navigation should not have its own scrollable area. Keep every role-appropriate entry visible with responsive wrapping rather than requiring students to scroll the tabs.
 

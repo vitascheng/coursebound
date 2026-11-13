@@ -5,7 +5,7 @@ import type { ChatCapture, Guidance, InstructorPeriod } from '@workspace/api-zod
 import { reportingWindow } from './instructor-analytics';
 import { clearChatDigests } from './shared-chat-digest-cache';
 
-const eligible = () => and(eq(consent.enabled, true), eq(consent.version, chats.consentVersion), eq(users.role, 'student'), eq(users.mustChangePassword, false), isNotNull(users.passwordHash));
+const eligible = () => and(eq(consent.enabled, true), eq(consent.needsConfirmation, false), eq(consent.version, chats.consentVersion), eq(users.role, 'student'), eq(users.mustChangePassword, false), isNotNull(users.passwordHash));
 function joined() {
   return db.select({
     id: exchanges.id, conversationId: chats.id, question: exchanges.question, answer: exchanges.answer,
@@ -17,11 +17,11 @@ function joined() {
 export async function chatSharingStatus(userId: string) {
   return db.transaction(async tx => {
     const [row] = await tx.select().from(consent).where(eq(consent.userId, userId)).for('share');
-    if (!row) return { enabled: false, version: 0, sharedConversations: 0, sharedExchanges: 0, updatedAt: null };
+    if (!row) return { enabled: false, needsConfirmation: false, version: 0, sharedConversations: 0, sharedExchanges: 0, updatedAt: null };
     const [totals] = await tx.select({ chats: countDistinct(chats.id), exchanges: count(exchanges.id) }).from(chats)
       .leftJoin(exchanges, eq(exchanges.conversationId, chats.id))
       .where(and(eq(chats.userId, userId), eq(chats.consentVersion, row.version)));
-    return { enabled: row.enabled, version: row.version, sharedConversations: totals.chats, sharedExchanges: totals.exchanges, updatedAt: row.updatedAt.toISOString() };
+    return { enabled: row.enabled && !row.needsConfirmation, needsConfirmation: row.needsConfirmation, version: row.version, sharedConversations: totals.chats, sharedExchanges: totals.exchanges, updatedAt: row.updatedAt.toISOString() };
   });
 }
 export async function changeChatSharing(userId: string, enabled: boolean, expectedVersion: number) {
@@ -29,7 +29,7 @@ export async function changeChatSharing(userId: string, enabled: boolean, expect
     await tx.insert(consent).values({ userId }).onConflictDoNothing();
     const [row] = await tx.select().from(consent).where(eq(consent.userId, userId)).for('update');
     if (row.version !== expectedVersion) return false;
-    if (row.enabled !== enabled) await tx.update(consent).set({ enabled, version: row.version + 1, updatedAt: new Date() }).where(eq(consent.userId, userId));
+    if (row.enabled !== enabled || row.needsConfirmation) await tx.update(consent).set({ enabled, needsConfirmation: false, version: row.version + 1, updatedAt: new Date() }).where(eq(consent.userId, userId));
     if (!enabled) await tx.delete(chats).where(eq(chats.userId, userId));
     if (!enabled) await tx.delete(memories).where(and(ilike(memories.scopeKey, 'shared:%'), inArray(memories.conversationId, tx.select({ id: topics.id }).from(topics).where(eq(topics.userId, userId)))));
     return true;
@@ -41,7 +41,7 @@ export type CaptureToken = { userId: string; version: number; exchangeId: string
 export async function beginSharedExchange(userId: string, version: number, clientKey: string, question: string, problemId?: string, saved?: { conversationId: string; exchangeId: string }): Promise<CaptureToken | null> {
   return db.transaction(async tx => {
     const [permission] = await tx.select().from(consent).where(eq(consent.userId, userId)).for('update');
-    if (!permission?.enabled || permission.version !== version) return null;
+    if (!permission?.enabled || permission.needsConfirmation || permission.version !== version) return null;
     // Recheck role under the same transaction; never accept client actor/role.
     const [student] = await tx.select().from(users).where(eq(users.id, userId));
     if (!student || student.role !== 'student' || student.mustChangePassword || !student.passwordHash) return null;

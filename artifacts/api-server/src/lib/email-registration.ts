@@ -1,5 +1,5 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
-import { db, emailRegistrationsTable as registrations, usersTable, type EmailRegistration } from '@workspace/db';
+import { db, emailRegistrationsTable as registrations, usersTable, chatSharingTable, type EmailRegistration } from '@workspace/db';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { StudentRegistration } from '@workspace/api-zod';
 import { createSession } from './auth';
@@ -90,6 +90,9 @@ export async function completeRegistration(input: StudentRegistration) {
     }).onConflictDoNothing().returning();
     await tx.update(registrations).set({ consumedAt: new Date() }).where(eq(registrations.id, row.id));
     if (!user) return null;
+    // Recommendations are not permission: only future registrations get the
+    // welcome review, and their full-chat sharing remains off until confirmation.
+    await tx.insert(chatSharingTable).values({ userId: user.id, needsConfirmation: true });
     return { user, sid: await createSession(user, tx) };
   });
   if (!result) throw existingAccount();

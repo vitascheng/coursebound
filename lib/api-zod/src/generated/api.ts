@@ -2226,6 +2226,7 @@ export const getChatSharingResponseSharedExchangesMin = 0;
 
 export const GetChatSharingResponse = zod.object({
   "enabled": zod.boolean(),
+  "needsConfirmation": zod.boolean().optional().describe('Only new registrations require reviewing preselected sharing choices. No sharing is authorized until explicitly confirmed.'),
   "version": zod.number().int().min(getChatSharingResponseVersionMin),
   "sharedConversations": zod.number().int().min(getChatSharingResponseSharedConversationsMin),
   "sharedExchanges": zod.number().int().min(getChatSharingResponseSharedExchangesMin),
@@ -2255,6 +2256,7 @@ export const setChatSharingResponseSharedExchangesMin = 0;
 
 export const SetChatSharingResponse = zod.object({
   "enabled": zod.boolean(),
+  "needsConfirmation": zod.boolean().optional().describe('Only new registrations require reviewing preselected sharing choices. No sharing is authorized until explicitly confirmed.'),
   "version": zod.number().int().min(setChatSharingResponseVersionMin),
   "sharedConversations": zod.number().int().min(setChatSharingResponseSharedConversationsMin),
   "sharedExchanges": zod.number().int().min(setChatSharingResponseSharedExchangesMin),

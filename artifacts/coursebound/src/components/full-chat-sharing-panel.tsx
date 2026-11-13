@@ -9,7 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useAppState, errorText } from '@/lib/app-state';
 import { useFullChatSharing, isConflict } from '@/lib/chat-sharing';
 
-/** Account-bound permission to share full questions and AI replies. Default off; separate from legacy tag consent. */
+/** Account-bound permission, never implied by recommended choices or legacy tag consent. */
 export function FullChatSharingPanel() {
   const { local } = useAppState();
   const sharing = useFullChatSharing();
@@ -53,7 +53,7 @@ export function FullChatSharingPanel() {
         <MessageSquareShare className="h-4 w-4 text-primary" />
         <h2 className="font-display text-lg font-semibold">Share your chat</h2>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">Off by default. When on, the server keeps the complete text of each question you send afterwards and the AI reply, so real instructors can see where you actually get stuck. Earlier messages are never uploaded.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Let your instructors understand where you get stuck by sharing future questions and AI replies. New students review a preselected recommendation before anything is shared. Your existing choice stays unchanged, and earlier private messages are never uploaded.</p>
 
       {local || !sharing.eligible ? (
         <p data-testid="text-full-sharing-unavailable" className="mt-3 rounded-lg border border-dashed border-border bg-background/60 p-3 text-xs text-muted-foreground">
@@ -65,6 +65,15 @@ export function FullChatSharingPanel() {
         <div role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive">
           Could not read your sharing setting. Questions are not shared until it loads.
           <button type="button" data-testid="button-retry-full-sharing" onClick={() => void sharing.query.refetch()} className="ml-2 font-semibold underline">Retry</button>
+        </div>
+      ) : d.needsConfirmation ? (
+        <div className="mt-4 space-y-3 rounded-lg bg-secondary/60 p-4 text-sm">
+          <label className="flex items-center gap-3">
+            <Checkbox checked disabled aria-label="Recommended full-chat sharing, awaiting confirmation" />
+            <span>Recommended on · not active yet</span>
+          </label>
+          <p className="text-xs text-muted-foreground">No full chats are shared until you review and confirm your choices.</p>
+          <Link href="/" data-testid="link-review-sharing-welcome" className="inline-flex font-semibold text-primary underline">Review recommended choices</Link>
         </div>
       ) : (
         <>
