@@ -225,7 +225,7 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
           {topic && (
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
               <span data-testid="status-topic-saved" className="inline-flex items-center gap-1 font-medium text-[hsl(var(--sage))]"><Lock className="h-3 w-3" />Saved to your account</span>
-              <span data-testid="text-topic-sharing-scope">{sharingActive ? 'Full-chat sharing is on: turns sent while it is on also reach teachers.' : 'Only turns you explicitly share reach teachers.'}</span>
+              <span data-testid="text-topic-sharing-scope">{sharingActive ? 'Contributing to AI teaching analysis · original chats stay private.' : 'Not contributing to teaching analysis.'}</span>
               <span>{topic.exchangeCount} turn{topic.exchangeCount === 1 ? '' : 's'} · updated {ago(topic.updatedAt)}</span>
               {topic.kind === 'problem' && topic.problemId && (
                 isNewProblemId(topic.problemId) ? <NewProblemTopicLink problemId={topic.problemId} chatId={topic.id} /> : (

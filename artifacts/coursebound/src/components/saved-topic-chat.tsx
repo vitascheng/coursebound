@@ -88,8 +88,10 @@ export function TranscriptSkeleton() {
  * The parent supplies the topic (or null for a not-yet-created one) and a creator.
  */
 export function SavedTopicChat({
-  actor, topic, createTopic, problem, variant, sectionOf, renderPrompts, empty, placeholder,
+  actor, topic, createTopic, problem, variant, sectionOf, renderPrompts, empty, placeholder, draftScope,
 }: {
+  /** Separates unsent drafts of not-yet-created topics (e.g. one per Handout widget). */
+  draftScope?: string;
   actor: string;
   topic: TutorConversation | null;
   createTopic: (question: string) => Promise<TutorConversation>;
@@ -108,7 +110,7 @@ export function SavedTopicChat({
   const actorRef = useRef(liveActor); actorRef.current = liveActor;
   const topicId = topic?.id ?? null;
   const topicRef = useRef(topicId); topicRef.current = topicId;
-  const draftSlot = topicId ?? `new:${variant}:${problem?.problemId ?? ''}`;
+  const draftSlot = topicId ?? `new:${variant}:${problem?.problemId ?? draftScope ?? ''}`;
 
   const [draft, setDraftState] = useState(() => topicDrafts.get(actor, draftSlot));
   const allPending = useSyncExternalStore(pendingSends.subscribe, pendingSends.snapshot);

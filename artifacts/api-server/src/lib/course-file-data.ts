@@ -102,7 +102,7 @@ export async function readFilePage(actor: FileActor, id: string, page: number): 
   const [row] = await db.select().from(pages).where(and(eq(pages.versionId, id), eq(pages.page, page)));
   if (!row) throw new CourseFileError(404, 'This page is not available in this file version.');
   return { id: row.id, versionId: id, resourceId: r.id, title: v.title || r.title, page, pageCount: v.pageCount,
-    markdown: row.markdown ?? '', checks: row.checks, ready: row.status === 'ready', tutorEligible: !!v.reviewedAt && !v.directory?.excludedTutorPages.includes(page) && row.tutorEligible };
+    versionRevision: v.revision, markdown: row.markdown ?? '', checks: row.checks, ready: row.status === 'ready', tutorEligible: !!v.reviewedAt && !v.directory?.excludedTutorPages.includes(page) && row.tutorEligible };
 }
 export async function readFileSource(actor: FileActor, id: string) {
   const match = /^cf-([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})-p([1-9]\d*)$/i.exec(id);

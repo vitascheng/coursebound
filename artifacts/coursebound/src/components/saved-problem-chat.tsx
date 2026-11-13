@@ -67,7 +67,7 @@ export function SavedProblemChat({ actor, problemId, solutionRevealed }: { actor
     <section data-testid="section-problem-chat" className="mt-8 rounded-2xl border border-primary/20 bg-primary/[0.03] p-4 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><MessageSquareText className="h-4 w-4" />Ask about this problem</p>
-        <span className="inline-flex items-center gap-1 text-[11px] text-[hsl(var(--sage))]"><Lock className="h-3 w-3" />Saved to your account · {sharingActive ? 'turns sent while full-chat sharing is on also reach teachers' : 'only explicitly shared turns reach teachers'}</span>
+        <span className="inline-flex items-center gap-1 text-[11px] text-[hsl(var(--sage))]"><Lock className="h-3 w-3" />Saved to your account · {sharingActive ? 'contributing to AI teaching analysis, not instructor browsing' : 'not contributing to teaching analysis'}</span>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5" data-testid="list-problem-threads">

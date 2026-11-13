@@ -1,0 +1,21 @@
+---
+name: Handout authoring scope
+description: Creator-requested Canvas-like inline course organization and its publication boundaries.
+---
+The instructor's Handout is an editable course page, not just a file gallery or a settings list for the removed homepage materials sidebar. Faculty can organize sections, chapters, text, files and AI chat widgets, including drag reordering.
+
+**Why:** The creator explicitly asked to remove the obsolete student-side location settings and adopt Canvas-like module/category editing directly on Handout.
+
+**How to apply:** Preserve the existing readers, source/version review, and course library. Keep ordinary directory organization collection-first by default, but allow an instructor's explicitly published custom sections and chapters to replace that default arrangement. Do not restore homepage shortcut/sidebar settings as an authoring prerequisite.
+
+Editing a course page, saving its shared faculty draft, and publishing its student-visible structure are separate actions. Removing a layout item is not deleting its underlying file.
+
+**Why:** Reorganizing live teaching materials should not expose half-edited content, delete academic sources, or bypass faculty verification of newly uploaded files.
+
+**How to apply:** Keep a saved draft separate from the live page; validate referenced files before publication. Preserve local edits on conflict, require explicit discard/reload choices, and move a section/chapter with its descendants. AI widgets reuse private account-owned tutor conversations, not a teacher-readable shared transcript.
+
+AI widgets are for instructor-defined educational uses, not a fixed chapter-Q&A template. Each widget needs an editable name and purpose/instructions.
+
+**Why:** When offered chapter-specific Q&A, instructor-defined uses, or a generic chat entry, the creator explicitly chose instructor-defined uses.
+
+**How to apply:** Let faculty configure different instructional behaviors, such as concept checks or reasoning feedback. A surrounding chapter provides context, not a restriction to one interaction format. Preserve verified-source grounding, academic-integrity rules and private account-owned history.

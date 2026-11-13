@@ -76,7 +76,7 @@ export function DeleteTopicDialog({ topic, actor, open, onOpenChange, onDeleted 
             <DialogDescription asChild>
               <div className="mt-2 space-y-2 text-sm text-muted-foreground">
                 <p><span className="font-semibold text-foreground" data-testid="text-delete-topic-title">{bound?.title}</span>{bound ? ` · ${bound.exchanges} turn${bound.exchanges === 1 ? '' : 's'}` : ''}</p>
-                <p>Your saved questions and replies in this topic are removed from your account. Any copies currently shared with instructors from this topic are withdrawn too.</p>
+                <p>Your saved questions and replies in this topic are removed from your account. Any contributions from this topic are also withdrawn from future teaching analysis.</p>
                 <p>Reports instructors already saved or downloaded cannot be recalled. This cannot be undone.</p>
               </div>
             </DialogDescription>

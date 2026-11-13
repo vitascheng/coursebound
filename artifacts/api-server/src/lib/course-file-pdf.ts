@@ -31,6 +31,15 @@ const FormattedPage = z.object({
   checks: z.array(z.string().max(1000)).max(30),
   tutorEligible: z.boolean(),
 });
+export function validateCourseMarkdown(markdown: string) {
+  if (!markdown.trim() || markdown.length > 60000) throw new CourseFileError(422, 'Use 1–60,000 characters of page content.');
+  const math = /\$\$([\s\S]*?)\$\$|(?<!\\)\$([^$\n]+?)(?<!\\)\$/g;
+  for (const match of markdown.matchAll(math)) {
+    try { katex.renderToString(match[1] ?? match[2], { throwOnError: true, strict: 'error', trust: false }); }
+    catch { throw new CourseFileError(422, 'A formula could not be rendered. Check the LaTeX before saving or asking AI to try again.'); }
+  }
+  if (/(?<!\\)\$/.test(markdown.replace(math, ''))) throw new CourseFileError(422, 'A math delimiter is incomplete. Use matching $...$ or $$...$$ pairs.');
+}
 export async function formatCoursePage(text: string, page: number) {
   if (!text.trim()) return { markdown: '*This page is blank in the original PDF.*', headings: [], exercises: [], checks: [], tutorEligible: false };
   const response = await anthropic.messages.create({
@@ -41,10 +50,7 @@ export async function formatCoursePage(text: string, page: number) {
   if (response.stop_reason === 'max_tokens') throw new CourseFileError(422, 'This page is too long to format reliably.');
   const output = response.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
   const formatted = FormattedPage.parse(JSON.parse(output.replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '')));
-  for (const match of formatted.markdown.matchAll(/\$\$([\s\S]*?)\$\$|(?<!\\)\$([^$\n]+?)(?<!\\)\$/g)) {
-    try { katex.renderToString(match[1] ?? match[2], { throwOnError: true, strict: 'error', trust: false }); }
-    catch { throw new CourseFileError(422, 'A formula on this page could not be typeset safely. Resume to retry, then compare with the original.'); }
-  }
+  validateCourseMarkdown(formatted.markdown);
   if (formatted.checks.length || /(?:^|\n)\s*(?:solutions?\s+(?:to|for)|answers?\s+(?:to|for)|(?:midterm|final)\s+(?:exam|examination))/im.test(text)) formatted.tutorEligible = false;
   return formatted;
 }

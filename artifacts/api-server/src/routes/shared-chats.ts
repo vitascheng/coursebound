@@ -2,7 +2,6 @@ import { Router, type IRouter, type Request, type Response, type NextFunction } 
 import {
   GetChatSharingResponse, SetChatSharingBody, SetChatSharingResponse,
   ListOwnSharedChatsQueryParams, ListOwnSharedChatsResponse, GetOwnSharedChatParams, GetOwnSharedChatResponse,
-  ListInstructorSharedChatsQueryParams, ListInstructorSharedChatsResponse, GetInstructorSharedChatParams, GetInstructorSharedChatResponse,
 } from '@workspace/api-zod';
 import { requireLogin, requireInstructor } from '../lib/classroom-access';
 import { changeChatSharing, chatSharingStatus, listSharedChats, readSharedChat } from '../lib/shared-chats';
@@ -15,7 +14,11 @@ function student(req: Request, res: Response, next: NextFunction) {
   });
 }
 router.use('/sharing/chat', student);
-router.use('/instructor/shared-chats', requireInstructor);
+// Retire both browsing and known-ID access on the server, not only in the UI.
+router.use('/instructor/shared-chats', requireInstructor, (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.status(403).json({ error: 'Student transcripts are private. Use instructor AI chat or weekly reports for privacy-filtered analysis.' });
+});
 router.get('/sharing/chat', async (req, res): Promise<void> => {
   res.json(GetChatSharingResponse.parse(await chatSharingStatus(req.user!.id)));
 });
@@ -39,17 +42,5 @@ router.get('/sharing/chat/conversations/:id', async (req, res): Promise<void> =>
   const data = await readSharedChat(params.data.id, req.user!.id);
   if (!data) { res.status(404).json({ error: 'This shared conversation is unavailable or has been withdrawn.' }); return; }
   res.json(GetOwnSharedChatResponse.parse(data));
-});
-router.get('/instructor/shared-chats', async (req, res): Promise<void> => {
-  const query = ListInstructorSharedChatsQueryParams.safeParse(req.query);
-  if (!query.success) { res.status(400).json({ error: 'Use a valid page, search and reporting period.' }); return; }
-  res.json(ListInstructorSharedChatsResponse.parse(await listSharedChats(query.data)));
-});
-router.get('/instructor/shared-chats/:id', async (req, res): Promise<void> => {
-  const params = GetInstructorSharedChatParams.safeParse(req.params);
-  if (!params.success) { res.status(400).json({ error: 'Invalid conversation ID.' }); return; }
-  const data = await readSharedChat(params.data.id);
-  if (!data) { res.status(404).json({ error: 'This shared conversation is unavailable or has been withdrawn.' }); return; }
-  res.json(GetInstructorSharedChatResponse.parse(data));
 });
 export default router;

@@ -20,6 +20,18 @@ Formatter warnings and tutor exclusions are suggestions until faculty review. Th
 
 **How to apply:** Default uncertain/answer/exam pages to excluded, require deliberate faculty verification, preserve visible verification notes, and never import solutions from another edition.
 
+Faculty review must support manual page corrections and instruction-driven AI proposals, not just a read-only rendering and index controls. An AI suggestion is not a saved correction or faculty approval.
+
+**Why:** The creator needs to fix incorrect typesetting directly from the upload review page rather than re-uploading a PDF or editing source code.
+
+**How to apply:** Keep applying a suggestion, saving the study page, confirming faculty review and publishing as separate actions. Preserve the sealed original PDF and version-specific source bindings. Any saved page correction invalidates the previous review; published editions remain immutable.
+
+Bind optimistic edit permissions to the revision of the content the instructor actually loaded, not the newest revision from an unrelated background metadata refresh.
+
+**Why:** Refreshing a revision number while preserving an older local draft can silently authorize overwriting another instructor's changes.
+
+**How to apply:** Retain the loaded content revision while a draft or proposal is pending. A conflict must preserve the draft and require an explicit reload/discard choice; only a clean, newly read page or the instructor's own successful save may advance its edit baseline.
+
 Private media streams must tolerate a browser cancelling a request before storage sends its response.
 
 **Why:** The GCS SDK's late-response pipeline can throw outside the returned stream when an early seek destroys it, terminating the API process even with a stream error handler.

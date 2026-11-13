@@ -142,7 +142,7 @@ export function SessionChat({ sectionOf, renderPrompts, notice }: {
               <ArrowUp className="h-4 w-4" />
             </button>
           </div>
-          <p className="mt-1.5 px-2 text-[11px] text-muted-foreground">Session-only on this device, not saved to any account. {local ? 'Replies are prewritten, not AI. Nothing is shared.' : sharing.active ? 'Full-chat sharing is on: new questions and AI replies are saved for instructors. Shared follow-ups use only earlier shared turns, not your private history.' : 'Private: not shared with instructors. Your session history is sent with each question so the guide can follow up.'}</p>
+          <p className="mt-1.5 px-2 text-[11px] text-muted-foreground">Session-only on this device, not saved to any account. {local ? 'Replies are prewritten, not AI. Nothing is shared.' : sharing.active ? 'New questions and AI replies contribute to AI teaching analysis; instructors cannot browse originals. Follow-ups use only earlier contributed turns.' : 'Private: not used for teaching analysis. Your session history is sent with each question so the guide can follow up.'}</p>
         </form>
         <div ref={endRef} />
       </div>

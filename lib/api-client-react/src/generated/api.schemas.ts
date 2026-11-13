@@ -5,19 +5,67 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-export type CourseFilePlacementLocation = typeof CourseFilePlacementLocation[keyof typeof CourseFilePlacementLocation];
-
-
-export const CourseFilePlacementLocation = {
-  home: 'home',
-  handout: 'handout',
-} as const;
-
-export interface CourseFilePlacement {
-  /** @maxLength 100 */
-  id: string;
-  location: CourseFilePlacementLocation;
+export interface CourseFileAction {
+  /** @minLength 1 */
+  expectedAccountId: string;
+  /** @minimum 1 */
+  expectedRevision: number;
 }
+
+export type CourseFilePageEdit = CourseFileAction & {
+  /**
+     * @minLength 1
+     * @maxLength 60000
+     */
+  markdown: string;
+  /**
+     * @maxItems 30
+     * @items.maxLength 1000
+     */
+  checks?: string[];
+};
+
+export type CourseFilePageEditRequest = CourseFileAction & {
+  /** @maxLength 60000 */
+  markdown: string;
+  /**
+     * @minLength 1
+     * @maxLength 3000
+     */
+  instruction: string;
+};
+
+export interface CourseFilePageEditProposal {
+  /**
+     * @minLength 1
+     * @maxLength 60000
+     */
+  markdown: string;
+  /**
+     * @maxItems 30
+     * @items.maxLength 1000
+     */
+  checks: string[];
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  summary: string;
+}
+
+export type CourseFileVersionStatus = typeof CourseFileVersionStatus[keyof typeof CourseFileVersionStatus];
+
+
+export const CourseFileVersionStatus = {
+  pending_upload: 'pending_upload',
+  uploaded: 'uploaded',
+  indexing: 'indexing',
+  needs_review: 'needs_review',
+  ready: 'ready',
+  published: 'published',
+  archived: 'archived',
+  failed: 'failed',
+} as const;
 
 export interface CourseFileSection {
   /**
@@ -46,12 +94,6 @@ export interface CourseFileProblemInput {
   page: number;
 }
 
-export type CourseFileProblem = CourseFileProblemInput & {
-  id: string;
-  versionId: string;
-  sourceId: string;
-};
-
 export interface CourseFileIndex {
   /** @maxItems 800 */
   sections: CourseFileSection[];
@@ -64,19 +106,11 @@ export interface CourseFileIndex {
   excludedTutorPages: number[];
 }
 
-export type CourseFileVersionStatus = typeof CourseFileVersionStatus[keyof typeof CourseFileVersionStatus];
-
-
-export const CourseFileVersionStatus = {
-  pending_upload: 'pending_upload',
-  uploaded: 'uploaded',
-  indexing: 'indexing',
-  needs_review: 'needs_review',
-  ready: 'ready',
-  published: 'published',
-  archived: 'archived',
-  failed: 'failed',
-} as const;
+export type CourseFileProblem = CourseFileProblemInput & {
+  id: string;
+  versionId: string;
+  sourceId: string;
+};
 
 export interface CourseFileVersion {
   id: string;
@@ -111,6 +145,43 @@ export interface CourseFileVersion {
   sha256?: string | null;
 }
 
+export interface CourseFilePage {
+  id: string;
+  versionId: string;
+  resourceId: string;
+  title: string;
+  page: number;
+  pageCount: number;
+  /**
+     * Version revision when this page was read; bind edits to this snapshot
+     * @minimum 1
+     */
+  versionRevision?: number;
+  markdown: string;
+  checks: string[];
+  ready: boolean;
+  tutorEligible: boolean;
+}
+
+export interface CourseFilePageEditResult {
+  version: CourseFileVersion;
+  page: CourseFilePage;
+}
+
+export type CourseFilePlacementLocation = typeof CourseFilePlacementLocation[keyof typeof CourseFilePlacementLocation];
+
+
+export const CourseFilePlacementLocation = {
+  home: 'home',
+  handout: 'handout',
+} as const;
+
+export interface CourseFilePlacement {
+  /** @maxLength 100 */
+  id: string;
+  location: CourseFilePlacementLocation;
+}
+
 export interface CourseFileResource {
   id: string;
   title: string;
@@ -136,13 +207,6 @@ export interface CourseFileManifest {
 export type InstructorFileConsole = CourseFileManifest & {
   storageConfigured: boolean;
 };
-
-export interface CourseFileAction {
-  /** @minLength 1 */
-  expectedAccountId: string;
-  /** @minimum 1 */
-  expectedRevision: number;
-}
 
 export type CourseFileRename = CourseFileAction & {
   /**
@@ -204,18 +268,90 @@ export type CourseFilePublish = CourseFileAction & {
   expectedManifestRevision: number;
 };
 
-export interface CourseFilePage {
+export type HandoutNodeType = typeof HandoutNodeType[keyof typeof HandoutNodeType];
+
+
+export const HandoutNodeType = {
+  section: 'section',
+  chapter: 'chapter',
+  file: 'file',
+  text: 'text',
+  chatbot: 'chatbot',
+  collection: 'collection',
+} as const;
+
+export type HandoutNodeCollection = typeof HandoutNodeCollection[keyof typeof HandoutNodeCollection];
+
+
+export const HandoutNodeCollection = {
+  notes: 'notes',
+  problems: 'problems',
+  'original-textbook': 'original-textbook',
+} as const;
+
+export interface HandoutNode {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     * @pattern ^[a-zA-Z0-9_-]+$
+     */
   id: string;
-  versionId: string;
-  resourceId: string;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  parentId: string | null;
+  type: HandoutNodeType;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
   title: string;
-  page: number;
-  pageCount: number;
-  markdown: string;
-  checks: string[];
-  ready: boolean;
-  tutorEligible: boolean;
+  /** @maxLength 10000 */
+  body: string;
+  /** @maxLength 128 */
+  resourceId?: string;
+  collection?: HandoutNodeCollection;
 }
+
+export interface HandoutDocument {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /** @maxLength 2000 */
+  description: string;
+  /** @maxItems 300 */
+  nodes: HandoutNode[];
+}
+
+export interface HandoutPublished {
+  document: HandoutDocument;
+  /** @nullable */
+  publishedAt: string | null;
+}
+
+export type HandoutEditor = HandoutPublished & {
+  /** @minimum 1 */
+  revision: number;
+  draft: HandoutDocument;
+  hasUnpublishedChanges: boolean;
+};
+
+export interface HandoutAction {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  expectedAccountId: string;
+  /** @minimum 1 */
+  expectedRevision: number;
+}
+
+export type HandoutEdit = HandoutAction & {
+  document: HandoutDocument;
+};
 
 export type TutorConversationKind = typeof TutorConversationKind[keyof typeof TutorConversationKind];
 
@@ -240,6 +376,8 @@ export interface TutorConversation {
   exchangeCount: number;
   /** @minimum 0 */
   latestSequence: number;
+  /** @nullable */
+  handoutWidgetId?: string | null;
 }
 
 export interface TutorConversationList {
@@ -277,6 +415,11 @@ export interface TutorConversationInput {
      * @maxLength 120
      */
   title?: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  handoutWidgetId?: string;
 }
 
 export interface TutorConversationRename {
@@ -484,6 +627,10 @@ export interface ChatEvidenceGroup {
   summary: string;
   /** @minimum 1 */
   count: number;
+  /**
+     * Always empty. Individual student record identifiers are never released to instructors.
+     * @maxItems 0
+     */
   exchangeIds: string[];
 }
 
@@ -499,6 +646,10 @@ export interface ChatEvidence {
   /** @minimum 0 */
   batchCount: number;
   groups: ChatEvidenceGroup[];
+  /**
+     * Always empty. Source transcripts remain server-side for analysis only.
+     * @maxItems 0
+     */
   sources: ChatEvidenceSource[];
 }
 

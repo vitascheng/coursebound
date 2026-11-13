@@ -39,8 +39,8 @@ export function useFullChatSharing() {
 }
 
 export const CAPTURE_LABEL: Record<ChatCapture['status'], string> = {
-  shared: 'Shared with instructors',
-  partial: 'Partly shared',
-  not_shared: 'Not shared',
-  failed: 'Sharing failed',
+  shared: 'Contributed to AI teaching analysis',
+  partial: 'Partly contributed to analysis',
+  not_shared: 'Not contributed to teaching analysis',
+  failed: 'Analysis contribution failed',
 };

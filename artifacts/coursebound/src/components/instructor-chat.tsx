@@ -17,7 +17,7 @@ const STARTERS = ['Which concepts need attention?', 'How should I respond in cla
 const FOLLOWUPS = ['Explain the top theme and its limits', 'Suggest one in-class question for that theme', 'What evidence is too thin to act on?'];
 const SCOPES: { v: InstructorScope; label: string; hint: string }[] = [
   { v: 'demo', label: 'Simulated sample only', hint: 'Undated demo sample. Not actual weekly student data.' },
-  { v: 'shared', label: 'Shared conversations', hint: 'Full questions and AI replies from students who explicitly opted in. Counts are exchanges, not unique students; absent data does not mean no confusion.' },
+  { v: 'shared', label: 'Learning insights', hint: 'AI analyzes opted-in questions and replies without exposing original chats. Counts are exchanges, not unique students; absent data does not mean no confusion.' },
 ];
 const PERIODS: { v: InstructorPeriod; label: string }[] = [
   { v: 'last_24_hours', label: 'Last 24 hours' },
@@ -96,7 +96,7 @@ export function InstructorChat() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-semibold text-primary md:text-2xl">Analysis conversation</h2>
-            <p className="mt-1 max-w-xl text-xs text-muted-foreground">{scope === 'shared' ? 'Reads full conversations students explicitly chose to share, grouped by the server with links to each source exchange.' : 'Simulated sample themes only.'} Separate from student chat. Kept while you switch tabs; cleared on reload. Online, your prompts and the selected evidence are sent to AI; this app does not save the conversation.</p>
+            <p className="mt-1 max-w-xl text-xs text-muted-foreground">{scope === 'shared' ? 'Ask about learning difficulties, AI guidance and teaching priorities. Original student chats stay private.' : 'Simulated sample themes only.'}</p>
           </div>
           <button type="button" data-testid="button-new-conversation" onClick={reset} disabled={pending || (msgs.length === 0 && !failed)}
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm transition hover:border-primary active:scale-95 disabled:opacity-40">

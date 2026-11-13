@@ -79,7 +79,7 @@ export function SharingWelcome() {
             <Checkbox data-testid="checkbox-welcome-full-sharing" checked={fullChoice} disabled={busy}
               onCheckedChange={(value) => setFullChoice(value === true)} className="mt-0.5" />
             <span className="text-sm"><strong className="block">Share your chat</strong>
-              <span className="mt-1 block text-muted-foreground">Instructors can read your future questions and AI replies and use them in teaching reports. Personal details you type are included; your account name and email are not attached automatically.</span>
+              <span className="mt-1 block text-muted-foreground">Store future questions and AI replies for AI-assisted teaching insights and weekly reports. Instructors cannot browse the originals. The AI processes anything personal you type; avoid including it. Your account name and email are not attached automatically.</span>
             </span>
           </label>
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4">

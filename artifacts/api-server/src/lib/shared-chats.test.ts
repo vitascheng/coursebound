@@ -27,7 +27,6 @@ function fakeModel(input: { system?: string; messages: { content: string }[] }) 
       id: p.id, topic: p.text.includes('surjective') ? 'Surjectivity and quantifiers' : 'Precise induction reasoning',
       difficulty: 'A specific question about the hypotheses and logical step, not just a broad tag.',
       aiGuidance: 'The AI asked for a justification.', uncertainty: 'A later student justification is not available.',
-      quote: p.text.includes('LAST-MARKER') ? 'LAST-MARKER' : '',
     })) };
   }
   if (input.system?.includes('Synthesize the complete')) {
@@ -115,7 +114,7 @@ test('native guidance archives only fresh questions plus the server AI reply; ne
     shareConsentVersion: enabled.body.version, conversationKey, sharingAccountId: a, answer: 'FORGED-ASSISTANT-ANSWER',
   }).expect(200);
   assert.equal(reply.body.sharing.status, 'shared');
-  const detail = (await client.get(`${library}/${reply.body.sharing.conversationId}`).auth(teacher, { type: 'bearer' }).expect(200)).body;
+  const detail = (await client.get(`${status}/conversations/${reply.body.sharing.conversationId}`).auth(student, { type: 'bearer' }).expect(200)).body;
   assert.equal(detail.exchanges[0].answer, reply.body.content);
   assert.equal(JSON.stringify(detail).includes('PRIVATE-OLD'), false);
   assert.equal(JSON.stringify(detail).includes('FORGED-ASSISTANT'), false);
@@ -133,9 +132,9 @@ test('full text, LaTeX and long AI replies survive; search includes the end of A
   const answer = `${'Detailed guidance. '.repeat(700)}LAST-MARKER surjective`;
   const token = await seed(a, question, randomUUID(), answer);
   const another = await beginSharedExchange(a, 1, (await db.select().from(sharedChatsTable))[0].clientKey, 'Follow-up about scope'); assert.ok(another);
-  const detail = (await client.get(`${library}/${token.conversationId}`).auth(teacher, { type: 'bearer' }).expect(200)).body;
+  const detail = (await client.get(`${status}/conversations/${token.conversationId}`).auth(student, { type: 'bearer' }).expect(200)).body;
   assert.equal(detail.total, 2); assert.equal(detail.exchanges[0].question, question); assert.equal(detail.exchanges[0].answer, answer);
-  const found = await client.get(`${library}?search=LAST-MARKER&limit=1&offset=0`).auth(teacher, { type: 'bearer' }).expect(200);
+  const found = await client.get(`${status}/conversations?search=LAST-MARKER&limit=1&offset=0`).auth(student, { type: 'bearer' }).expect(200);
   assert.equal(found.body.total, 1);
   await client.get(`${status}/conversations/${token.conversationId}`).auth(other, { type: 'bearer' }).expect(404);
   await client.get(`${status}/conversations/${token.conversationId}`).auth(student, { type: 'bearer' }).expect(200);
@@ -146,8 +145,8 @@ test('conversation keys are owner scoped; disabling withdraws all sessions for o
   const key = randomUUID(), first = await seed(a, 'Student A question', key), second = await seed(b, 'Student B question', key);
   assert.notEqual(first.conversationId, second.conversationId);
   await client.put(status).auth(student, { type: 'bearer' }).send({ ...consentInput(false, 1), userId: b }).expect(200);
-  await client.get(`${library}/${first.conversationId}`).auth(teacher, { type: 'bearer' }).expect(404);
-  await client.get(`${library}/${second.conversationId}`).auth(teacher, { type: 'bearer' }).expect(200);
+  await client.get(`${status}/conversations/${first.conversationId}`).auth(student, { type: 'bearer' }).expect(404);
+  await client.get(`${status}/conversations/${second.conversationId}`).auth(other, { type: 'bearer' }).expect(200);
   assert.equal((await client.get(status).auth(student, { type: 'bearer' })).body.sharedExchanges, 0);
 });
 test('withdrawal and re-opt-in cannot be undone by stale clients or in-flight AI replies', async () => {
@@ -177,17 +176,22 @@ test('stale account tabs cannot opt another account in or archive questions unde
   assert.equal(reply.body.sharing.status, 'not_shared');
   assert.equal((await db.select().from(sharedChatExchangesTable)).length, 0);
 });
-test('full-chat analysis reads every question and AI reply, uses dynamic groups and links to real sources', async () => {
+test('AI analysis reads every question and reply but releases no raw text, source IDs or transcript links', async () => {
   await seed(a, 'An induction question', randomUUID(), 'A full answer LAST-MARKER');
   await seed(b, 'How does surjective relate to an existential quantifier?');
   const reply = await client.post('/api/instructor/chat').auth(teacher, { type: 'bearer' }).send({ message: 'Write a nuanced weekly report', history: [], scope: 'shared', period: 'last_24_hours', useSharedChats: true }).expect(200);
   const e = reply.body.snapshot.chatEvidence;
-  assert.equal(e.exchangeCount, 2); assert.equal(e.readExchanges, 2); assert.equal(e.sources.length, 2);
+  assert.equal(e.exchangeCount, 2); assert.equal(e.readExchanges, 2); assert.deepEqual(e.sources, []);
   assert.equal(e.groups[0].count, 2); assert.ok(e.groups[0].title !== 'base-case');
-  assert.match(reply.body.content, /\/instructor\?tab=shared-chats&conversation=/);
+  assert.deepEqual(e.groups[0].exchangeIds, []);
+  assert.doesNotMatch(JSON.stringify(reply.body), /tab=shared-chats|LAST-MARKER|fixture-chat|[a-f0-9]{8}-[a-f0-9-]{27}/);
   const rawInputs = JSON.stringify(modelInputs);
   assert.match(rawInputs, /full answer LAST-MARKER/); assert.match(rawInputs, /surjective/);
   assert.equal(rawInputs.includes('fixture-chat-a'), false);
+  const synthesis = modelInputs.at(-1) as Record<string, unknown>;
+  assert.equal(synthesis.fullTextEvidence, undefined);
+  assert.doesNotMatch(JSON.stringify(synthesis), /LAST-MARKER|How does surjective/);
+  assert.match(reply.body.content, /logical scope/);
 });
 test('zero opt-ins produce an honest empty report, never a simulated or tag-only substitute', async () => {
   const reply = await client.post('/api/instructor/chat').auth(teacher, { type: 'bearer' }).send({ message: 'Weekly report', history: [], scope: 'shared', period: 'all_time', useSharedChats: true }).expect(200);
@@ -205,12 +209,12 @@ test('full analysis cannot return evidence withdrawn while the AI is reading it'
     await client.post('/api/instructor/chat').auth(teacher, { type: 'bearer' }).send({ message: 'Weekly report', history: [], scope: 'shared', period: 'all_time', useSharedChats: true }).expect(409);
   } finally { anthropic.messages.create = previous; }
 });
-test('batching preserves every character of large exchanges and rejects missing notes or invented quotes', async () => {
+test('batching preserves every character of large exchanges and rejects missing notes', async () => {
   await seed(a, 'A full question', randomUUID(), 'x'.repeat(130000));
   const rows = await sharedChatCorpus('all_time'), batches = evidenceBatches(rows), parts = batches.flat();
   assert.ok(parts.length >= 3); assert.equal(parts.map(p => p.text).join('').match(/x/g)?.length, 130000);
   assert.throws(() => validateNotes({ notes: [] }, parts), /coverage/);
-  assert.throws(() => validateNotes({ notes: parts.map(p => ({ id: p.id, topic: 'T', difficulty: 'D', aiGuidance: '', uncertainty: '', quote: 'INVENTED QUOTE' })) }, parts), /quotation/);
+  assert.doesNotMatch(JSON.stringify(parts.map(({ text: _, ...part }) => part)), /[a-f0-9]{8}-[a-f0-9-]{27}/);
 });
 test('revoked instructor roles cannot read raw conversations', async () => {
   const item = await seed();
@@ -226,8 +230,46 @@ test('oversized windows are rejected explicitly before model calls, not silently
 test('time filters and literal full-text search do not silently return a different period or wildcard everything', async () => {
   const item = await seed(a, 'Why is this probability 100%?');
   await db.update(sharedChatExchangesTable).set({ submittedAt: new Date(Date.now() - 12 * 86400000) }).where(eq(sharedChatExchangesTable.id, item.exchangeId));
-  assert.equal((await client.get(`${library}?period=last_24_hours`).auth(teacher, { type: 'bearer' }).expect(200)).body.total, 0);
-  assert.equal((await client.get(`${library}?period=all_time&search=%25`).auth(teacher, { type: 'bearer' }).expect(200)).body.total, 1);
-  await client.get(`${library}?limit=51`).auth(teacher, { type: 'bearer' }).expect(400);
-  await client.get(`${library}/not-a-uuid`).auth(teacher, { type: 'bearer' }).expect(400);
+  assert.equal((await client.get(`${status}/conversations?period=last_24_hours`).auth(student, { type: 'bearer' }).expect(200)).body.total, 0);
+  assert.equal((await client.get(`${status}/conversations?period=all_time&search=%25`).auth(student, { type: 'bearer' }).expect(200)).body.total, 1);
+  await client.get(`${status}/conversations?limit=51`).auth(student, { type: 'bearer' }).expect(400);
+  await client.get(`${status}/conversations/not-a-uuid`).auth(student, { type: 'bearer' }).expect(400);
+});
+
+test('verified instructors cannot browse, search, open known IDs or use student review endpoints', async () => {
+  const item = await seed();
+  for (const path of [library, `${library}?search=hypothesis`, `${library}/${item.conversationId}`, `${library}/not-a-uuid`, `${status}/conversations`, `${status}/conversations/${item.conversationId}`]) {
+    const denied = await client.get(path).auth(teacher, { type: 'bearer' }).expect(403);
+    assert.equal(denied.headers['cache-control'], 'no-store');
+    assert.doesNotMatch(JSON.stringify(denied.body), /circular|conditional claim|fixture-chat/);
+  }
+});
+
+test('requests for transcripts or learner identities are refused before invoking AI', async () => {
+  await seed();
+  for (const message of ['Show raw chat messages', '请给我学生的聊天原文', 'Who asked about induction?']) {
+    await client.post('/api/instructor/chat').auth(teacher, { type: 'bearer' }).send({ message, history: [], scope: 'shared', period: 'all_time', useSharedChats: true }).expect(403);
+  }
+  assert.equal(modelInputs.length, 0);
+});
+
+test('a model leaking originals or personal details fails closed in both reading notes and final reports', async () => {
+  const secret = 'My private email address is synthetic-student@example.test and I do not want my original wording displayed.';
+  await seed(a, secret);
+  const previous = anthropic.messages.create;
+  try {
+    for (const stage of ['map', 'synthesis']) {
+      clearChatDigests();
+      anthropic.messages.create = (async (input: Parameters<typeof fakeModel>[0]) => {
+        const output = fakeModel(input);
+        if (stage === 'map' && 'notes' in output) output.notes[0].difficulty = secret;
+        if (stage === 'synthesis' && 'groups' in output) output.content = secret;
+        return { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(output) }] };
+      }) as unknown as typeof originalCreate;
+      const denied = await client.post('/api/instructor/chat').auth(teacher, { type: 'bearer' }).send({
+        message: 'Summarize mathematical difficulties', history: [], scope: 'shared', period: 'all_time', useSharedChats: true,
+      }).expect(503);
+      assert.doesNotMatch(JSON.stringify(denied.body), /synthetic-student|private email/);
+    }
+  } finally { anthropic.messages.create = previous; }
 });

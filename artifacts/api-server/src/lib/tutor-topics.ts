@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { publishedWidgetContext } from './handout';
+import { CourseFileError } from './course-file-data';
 import { and, asc, count, desc, eq, exists, ilike, lt, or } from 'drizzle-orm';
 import { db, usersTable, tutorConversationsTable as topics, tutorExchangesTable as exchanges, type TutorConversationRow, type TutorExchangeRow } from '@workspace/db';
 import type { Guidance, TutorConversation, TutorExchange, TutorContext } from '@workspace/api-zod';
@@ -11,7 +13,7 @@ import { hasCourseProblem } from './course-file-sources';
 export const TUTOR_LEASE_MS = 240000;
 export const emptyTutorContext = (shared = false): TutorContext => ({ scope: shared ? 'shared' : 'private', earlierExchanges: 0, summaryThroughSequence: 0, summaryUsed: false, completeContext: true });
 function dto(row: TutorConversationRow, n: number): TutorConversation {
-  return { id: row.id, title: row.title, kind: row.kind, problemId: row.problemId, solutionRevealed: row.solutionRevealed,
+  return { id: row.id, title: row.title, kind: row.kind, problemId: row.problemId, handoutWidgetId: row.handoutContext?.widgetId ?? null, solutionRevealed: row.solutionRevealed,
     version: row.version, createdAt: row.createdAt, updatedAt: row.updatedAt, exchangeCount: n, latestSequence: row.nextSequence };
 }
 export async function ownedTutorTopic(userId: string, id: string) {
@@ -30,14 +32,20 @@ export async function listTutorTopics(userId: string, input: { offset?: number; 
   ]);
   return { conversations: rows.map(r => dto(r.topic, r.n)), total: totals[0].n, offset, limit };
 }
-export async function createTutorTopic(userId: string, input: { kind: 'workspace' | 'problem'; problemId?: string; title?: string }) {
+export async function createTutorTopic(userId: string, input: { kind: 'workspace' | 'problem'; problemId?: string; title?: string; handoutWidgetId?: string }) {
   if ((input.kind === 'problem') !== !!input.problemId) throw new TutorError(400, 'Choose a source-bound exercise for a problem topic.');
   if (input.problemId && !problemById(input.problemId)) {
     const [actor] = await db.select({ id: usersTable.id, role: usersTable.role }).from(usersTable).where(eq(usersTable.id, userId));
     if (!actor || !await hasCourseProblem(actor, input.problemId)) throw new TutorError(400, 'Choose an available, verified exercise from its original source version.');
   }
   if (input.title !== undefined && !input.title.trim()) throw new TutorError(400, 'Enter a non-empty topic title.');
-  const [row] = await db.insert(topics).values({ id: randomUUID(), userId, kind: input.kind, problemId: input.problemId, title: input.title?.trim() ?? (input.kind === 'problem' ? 'New problem discussion' : 'New topic'), titleEdited: input.title !== undefined }).returning();
+  let handoutContext;
+  if (input.handoutWidgetId) {
+    if (input.kind !== 'workspace') throw new TutorError(400, 'Handout widgets start private workspace topics, not exercise-bound topics.');
+    try { handoutContext = await publishedWidgetContext(input.handoutWidgetId); }
+    catch (e) { if (e instanceof CourseFileError) throw new TutorError(e.status, e.message); throw e; }
+  }
+  const [row] = await db.insert(topics).values({ id: randomUUID(), userId, kind: input.kind, problemId: input.problemId, handoutContext, title: input.title?.trim() ?? handoutContext?.title ?? (input.kind === 'problem' ? 'New problem discussion' : 'New topic'), titleEdited: input.title !== undefined }).returning();
   return dto(row, 0);
 }
 export async function renameTutorTopic(userId: string, id: string, version: number, title: string) {
@@ -63,7 +71,7 @@ export function storedTutorGuidance(row: TutorExchangeRow, sharing?: Guidance['s
   if (row.answer === null) return null;
   return {
     content: row.answer, citations: row.citations, tags: row.tags, mode: row.mode ?? 'fallback', safeFailure: row.safeFailure,
-    sharing: sharing ?? { status: 'not_shared', message: 'This personal record is not currently shared with instructors.' },
+    sharing: sharing ?? { status: 'not_shared', message: 'This personal record is not currently contributed to teaching analysis.' },
     savedChat: { conversationId: row.conversationId, exchangeId: row.id, requestId: row.requestId, status: 'saved', message: 'Saved in your account. You can reopen this topic and continue.', context: row.contextInfo ?? emptyTutorContext() },
   };
 }

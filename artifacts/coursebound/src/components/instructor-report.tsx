@@ -13,13 +13,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
 const DEMO_REQUEST = 'Generate a weekly report of the released question themes for this scope and period, with teaching priorities and the limits of the evidence.';
-const SHARED_REQUEST = 'Write a comprehensive weekly report from the shared student conversations for this period. Identify the actual difficulties and misconceptions students show, grouped by underlying reasoning problem rather than by fixed tags. For each group, quote or paraphrase representative student questions, explain what the misunderstanding is, note where the AI replies helped or fell short, and suggest concrete teaching responses for class or recitation. State coverage honestly: counts are exchanges, not unique students, and missing data does not mean no confusion.';
+const SHARED_REQUEST = 'Write a comprehensive weekly report from the opted-in student conversations for this period. Group learning difficulties by underlying reasoning problem rather than fixed tags. Paraphrase the mathematical sticking points without quoting, reproducing or reconstructing any original message or personal detail. Explain potential misunderstandings cautiously, note where the AI guidance helped or fell short, and suggest teaching responses for class or recitation. State coverage honestly: counts are exchanges, not unique students, and missing data does not mean no confusion.';
 const requestFor = (scope: InstructorScope, focus: string) => {
   const base = scope === 'shared' ? SHARED_REQUEST : DEMO_REQUEST;
   const f = focus.trim();
   return (f ? `${base} Focus especially on: ${f}` : base).slice(0, 3000);
 };
-const SCOPES: { v: InstructorScope; label: string }[] = [{ v: 'demo', label: 'Simulated sample' }, { v: 'shared', label: 'Shared conversations' }];
+const SCOPES: { v: InstructorScope; label: string }[] = [{ v: 'demo', label: 'Simulated sample' }, { v: 'shared', label: 'Learning insights' }];
 const PERIODS: { v: InstructorPeriod; label: string }[] = [{ v: 'last_24_hours', label: 'Last 24 hours' }, { v: 'this_week', label: 'This week (UTC)' }, { v: 'last_7_days', label: 'Last 7 days' }, { v: 'all_time', label: 'All available' }];
 const reportDraft = (r: InstructorReply): TeachingHistoryDraft => {
   const s = r.snapshot; const n = s.themes.filter((t) => t.count >= s.threshold).length; const e = s.chatEvidence;
@@ -135,7 +135,7 @@ export function InstructorReport() {
         <header className="paper-grid flex flex-wrap items-end gap-3 border-b border-border p-4 md:p-5">
           <div className="mr-auto">
             <h2 className="font-display text-xl font-semibold text-primary md:text-2xl">Weekly report</h2>
-            <p className="text-xs text-muted-foreground">Generated only when you press the button. {scope === 'shared' ? 'Reads full conversations students explicitly shared and groups difficulties dynamically.' : 'Simulated sample themes.'}</p>
+            <p className="text-xs text-muted-foreground">Generated only when you press the button. {scope === 'shared' ? 'AI analyzes opted-in conversations and summarizes learning difficulties without exposing the originals.' : 'Simulated sample themes.'}</p>
           </div>
           {seg('Data source', scope, SCOPES, (v) => setScope(v as InstructorScope), 'select-report-source')}
           {seg('Time period', period, PERIODS, (v) => setPeriod(v as InstructorPeriod), 'select-report-period')}

@@ -8,6 +8,7 @@ import classroomRouter from "./classroom";
 import classUpdateRouter from "./class-update";
 import sharedChatsRouter from "./shared-chats";
 import tutorRouter from "./tutor";
+import handoutRouter from './handout';
 import courseFilesRouter from "./course-files";
 import { requireInstructor } from "../lib/classroom-access";
 
@@ -27,4 +28,5 @@ router.use(instructorRouter);
 router.use(["/recitation", "/quiz"], requireInstructor);
 router.use(teachingRouter);
 
+router.use(handoutRouter);
 export default router;

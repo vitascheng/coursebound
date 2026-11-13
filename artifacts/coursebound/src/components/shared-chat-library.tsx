@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
-  useListOwnSharedChats, useListInstructorSharedChats, useGetOwnSharedChat, useGetInstructorSharedChat,
-  getListOwnSharedChatsQueryKey, getListInstructorSharedChatsQueryKey, getGetOwnSharedChatQueryKey, getGetInstructorSharedChatQueryKey,
+  useListOwnSharedChats, useGetOwnSharedChat,
+  getListOwnSharedChatsQueryKey, getGetOwnSharedChatQueryKey,
   type InstructorPeriod, type SharedChatDetail, type SharedChatList,
 } from '@workspace/api-client-react';
 import { AlertTriangle, ChevronLeft, ChevronRight, Inbox, MessagesSquare, Search, ShieldQuestion } from 'lucide-react';
@@ -16,7 +16,6 @@ const PERIODS: { v: InstructorPeriod; label: string }[] = [
 const fmt = (s: string | null) => { if (!s) return ''; const d = new Date(s); return isNaN(d.getTime()) ? s : d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }); };
 
 type Props = {
-  audience: 'student' | 'instructor';
   actorId: string;
   conversationId: string | null;
   exchangeId?: string | null;
@@ -24,8 +23,7 @@ type Props = {
 };
 
 /** Read-only browser of explicitly shared full conversations. Text is unverified student evidence, not a course source. */
-export function SharedChatLibrary({ audience, actorId, conversationId, exchangeId, onSelect }: Props) {
-  const instructor = audience === 'instructor';
+export function SharedChatLibrary({ actorId, conversationId, exchangeId, onSelect }: Props) {
   const [period, setPeriod] = useState<InstructorPeriod>('all_time');
   const [draft, setDraft] = useState('');
   const [search, setSearch] = useState('');
@@ -33,29 +31,23 @@ export function SharedChatLibrary({ audience, actorId, conversationId, exchangeI
   const params = { offset, limit: LIMIT, period, ...(search ? { search } : {}) };
   const listOpts = { enabled: true, staleTime: 0, refetchInterval: 30000, refetchOnWindowFocus: 'always' as const, retry: 1 };
 
-  const ownList = useListOwnSharedChats(params, { query: { ...listOpts, enabled: !instructor, queryKey: [...getListOwnSharedChatsQueryKey(params), actorId] } });
-  const insList = useListInstructorSharedChats(params, { query: { ...listOpts, enabled: instructor, queryKey: [...getListInstructorSharedChatsQueryKey(params), actorId] } });
-  const list = instructor ? insList : ownList;
+  const list = useListOwnSharedChats(params, { query: { ...listOpts, queryKey: [...getListOwnSharedChatsQueryKey(params), actorId] } });
   const listData: SharedChatList | undefined = list.isError ? undefined : list.data;
 
   const cid = conversationId ?? '';
   const detailOpts = { staleTime: 0, refetchInterval: 30000, retry: 1 };
-  const ownDetail = useGetOwnSharedChat(cid, { query: { ...detailOpts, enabled: !instructor && !!cid, queryKey: [...getGetOwnSharedChatQueryKey(cid), actorId] } });
-  const insDetail = useGetInstructorSharedChat(cid, { query: { ...detailOpts, enabled: instructor && !!cid, queryKey: [...getGetInstructorSharedChatQueryKey(cid), actorId] } });
-  const detail = instructor ? insDetail : ownDetail;
+  const detail = useGetOwnSharedChat(cid, { query: { ...detailOpts, enabled: !!cid, queryKey: [...getGetOwnSharedChatQueryKey(cid), actorId] } });
   const detailData: SharedChatDetail | undefined = detail.isError ? undefined : detail.data;
 
   const submit = (e: FormEvent) => { e.preventDefault(); setOffset(0); setSearch(draft.trim().slice(0, 200)); };
   const total = listData?.total ?? 0;
 
   return (
-    <section data-testid={`section-shared-chats-${audience}`} className="overflow-hidden rounded-xl border border-card-border bg-card shadow-md">
+    <section data-testid="section-shared-chats-student" className="overflow-hidden rounded-xl border border-card-border bg-card shadow-md">
       <header className="paper-grid border-b border-border p-4 md:p-5">
-        <h2 className="font-display text-xl font-semibold text-primary md:text-2xl">{instructor ? 'Shared chats' : 'Your shared chats'}</h2>
+        <h2 className="font-display text-xl font-semibold text-primary md:text-2xl">Your analysis contributions</h2>
         <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
-          {instructor
-            ? 'Full questions and AI replies from students who explicitly opted in. No names or emails are supplied, though students may have typed personal details. Student text is unverified evidence of difficulty, not a faculty-approved course source. Withdrawn conversations disappear here.'
-            : 'Exactly what instructors can read from your account. Turning full-chat sharing off withdraws all of it. Copies instructors already saved or downloaded cannot be recalled.'}
+          Only you can review these originals. They are stored for AI-assisted teaching analysis, not instructor browsing. Turning sharing off withdraws them from future analysis; previously downloaded reports cannot be recalled.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <form onSubmit={submit} className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-input bg-card px-2 py-1 focus-within:border-primary">
@@ -83,7 +75,7 @@ export function SharedChatLibrary({ audience, actorId, conversationId, exchangeI
             <div data-testid="empty-shared-chats" className="grid place-items-center p-8 text-center">
               <Inbox className="h-8 w-8 text-muted-foreground/60" />
               <p className="mt-2 font-display text-lg">{search ? 'No matches' : 'Nothing shared here'}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{search ? 'Try different words or a wider period.' : instructor ? 'No student has shared a conversation in this period. Absence of shared chats does not mean absence of confusion.' : 'Questions you send while full-chat sharing is on appear here.'}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{search ? 'Try different words or a wider period.' : 'Questions you contribute to teaching analysis appear here.'}</p>
             </div>
           ) : (
             <>

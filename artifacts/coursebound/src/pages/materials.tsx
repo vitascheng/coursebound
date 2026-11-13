@@ -13,6 +13,7 @@ import { CourseFileReader, CourseFileSourceRedirect, CourseFileProblemView } fro
 import { useCourseManifest, isNewProblemId, isNewSourceId, versionHref } from '@/lib/course-files';
 import { groupHandoutDirectory } from '@/lib/handout-directory';
 import { Archive, Share2, Video } from 'lucide-react';
+import { HandoutPage } from '@/components/handout/handout-page';
 
 type Collection = 'home' | 'notes' | 'textbook' | 'problems' | 'slides';
 const collectionOf = (id: string): 'notes' | 'textbook' | 'slides' => (id.startsWith('tb-') ? 'textbook' : /^s\d/.test(id) ? 'slides' : 'notes');
@@ -235,7 +236,15 @@ export default function MaterialsPage() {
           )}
         </div>
       ) : shared.synced ? (
-        <SharedDirectory />
+        <>
+          <HandoutPage startInEdit={params.get('edit') === '1'} />
+          <details data-testid="disclosure-all-resources" className="group mt-10 rounded-xl border border-dashed border-border bg-card/50 px-4 py-3">
+            <summary data-testid="button-browse-all-resources" className="cursor-pointer list-none text-sm font-semibold text-muted-foreground transition hover:text-primary">
+              <ChevronRight className="mr-1 inline h-4 w-4 transition-transform group-open:rotate-90" />Browse all published resources
+            </summary>
+            <SharedDirectory />
+          </details>
+        </>
       ) : (
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           {([

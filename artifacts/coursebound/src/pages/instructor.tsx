@@ -1,8 +1,7 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
-import { BookOpenText, History, ClipboardList, FileBarChart, FolderOpen, Megaphone, MessagesSquare, NotebookPen } from 'lucide-react';
+import { History, ClipboardList, FileBarChart, FolderOpen, Megaphone, MessagesSquare, NotebookPen } from 'lucide-react';
 import { InstructorChat } from '@/components/instructor-chat';
-import { SharedChatLibrary } from '@/components/shared-chat-library';
 import { InstructorFiles } from '@/components/instructor-files';
 import { InstructorReport } from '@/components/instructor-report';
 import { InstructorRecitations } from '@/components/instructor-recitations';
@@ -17,7 +16,6 @@ const TABS = [
   { id: 'chat', label: 'Chat', icon: MessagesSquare },
   { id: 'updates', label: 'Class update', icon: Megaphone },
   { id: 'files', label: 'Files', icon: FolderOpen },
-  { id: 'shared-chats', label: 'Shared chats', icon: BookOpenText },
   { id: 'report', label: 'Weekly report', icon: FileBarChart },
   { id: 'recitation', label: 'Recitation', icon: ClipboardList },
   { id: 'quiz', label: 'Quiz', icon: NotebookPen },
@@ -43,16 +41,14 @@ export default function InstructorPage() {
       </div>
     );
   }
-  return <InstructorWorkspace actorId={access.userId} />;
+  return <InstructorWorkspace />;
 }
 
-function InstructorWorkspace({ actorId }: { actorId: string }) {
+function InstructorWorkspace() {
   const search = useSearch();
   const [, setLocation] = useLocation();
   const qs = new URLSearchParams(search);
   const raw = qs.get('tab');
-  const conversation = qs.get('conversation');
-  const exchange = qs.get('exchange');
   const tab: TabId = TABS.some((t) => t.id === raw) ? (raw as TabId) : 'chat';
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -75,7 +71,7 @@ function InstructorWorkspace({ actorId }: { actorId: string }) {
           <h1 className="font-display text-2xl font-semibold text-primary md:text-3xl">Course workspace</h1>
         </div>
         <div className="max-w-sm space-y-1.5 text-xs text-muted-foreground">
-          <p>Access is verified by the server for your account. Shared chats contain only conversations students explicitly opted in to share.</p>
+          <p>Student conversations inform AI analysis and weekly reports. Original student chats are not available to instructors.</p>
           <Link href="/?topics=1" data-testid="link-own-tutor-topics" className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><History className="h-3 w-3" />Your own tutor topics (private to your account)</Link>
         </div>
       </div>
@@ -93,8 +89,7 @@ function InstructorWorkspace({ actorId }: { actorId: string }) {
       </div>
       {TABS.map((t) => (
         <div key={t.id} id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={tab !== t.id} tabIndex={0} className="focus-visible:outline-none">
-          {t.id === 'shared-chats' ? (tab === 'shared-chats' && <SharedChatLibrary audience="instructor" actorId={actorId} conversationId={conversation} exchangeId={exchange}
-            onSelect={(id) => setLocation(id ? `/instructor?tab=shared-chats&conversation=${encodeURIComponent(id)}` : '/instructor?tab=shared-chats')} />) : t.id === 'chat' ? <InstructorChat /> : t.id === 'files' ? <InstructorFiles /> : t.id === 'report' ? <InstructorReport /> : t.id === 'recitation' ? <InstructorRecitations active={tab === 'recitation'} /> : t.id === 'quiz' ? <InstructorQuiz /> : <InstructorClassUpdate active={tab === 'updates'} />}
+          {t.id === 'chat' ? <InstructorChat /> : t.id === 'files' ? <InstructorFiles /> : t.id === 'report' ? <InstructorReport /> : t.id === 'recitation' ? <InstructorRecitations active={tab === 'recitation'} /> : t.id === 'quiz' ? <InstructorQuiz /> : <InstructorClassUpdate active={tab === 'updates'} />}
         </div>
       ))}
     </div>

@@ -14,10 +14,11 @@
 - [Static assets and ignored uploads](static-assets-and-uploads.md) — Chat uploads may be globally Git-ignored; keep small build-time UI images with the app.
 - [Authentication layout scope](auth-layout-scope.md) — Half-page portrait placement is approved; lower it only in full-page layouts and preserve its full vertical content.
 - [Class updates](class-updates-scope.md) — Announcements are real instructor-authored shared content, not browser-local layout previews or private AI messages.
-- [Full-chat sharing intent](full-chat-sharing-intent.md) — teacher analysis needs questions plus AI context, not fixed tags; earlier tag permission cannot authorize private text.
+- [Full-chat sharing intent](full-chat-sharing-intent.md) — full context stays in the database for AI analysis; teachers get insights, never direct access to student transcripts.
 - [OpenAPI parameter generation](openapi-codegen-quirks.md) — path-plus-query detail parameters can collide across generated client and Zod exports.
 - [Personal tutor continuity](personal-tutor-history.md) — account-owned saved topics serve the learner; personal saving does not authorize teacher access.
 - [Schema migration safety](schema-migration-safety.md) — nullable uniqueness can trigger unsafe truncation prompts; a successful exit alone does not prove changes applied.
 - [Uploaded-file integrity](uploaded-file-integrity.md) — upload completion does not revoke signed PUTs; seal immutable bytes and separate AI preparation from faculty verification.
+- [Handout authoring](handout-authoring-scope.md) — Canvas-like inline sections, chapters, files and tutor widgets; separate draft/live layouts and preserve source review.
 - [Post-merge setup boundaries](post-merge-runtime-budget.md) — routine setup must not require optional media or activate teachers; budget explicit migrations separately.
 - [Upload concurrency test isolation](upload-concurrency-tests.md) — separate schemas still share advisory locks; accelerated lease clocks must not control pooled-connection eviction.

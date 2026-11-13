@@ -2,6 +2,10 @@ import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, uniqu
 import { usersTable } from './auth';
 
 export type FilePlacement = { id: string; location: 'home' | 'handout' };
+export type HandoutDocumentData = {
+  title: string; description: string;
+  nodes: { id: string; parentId: string | null; type: 'section' | 'chapter' | 'file' | 'text' | 'chatbot' | 'collection'; title: string; body: string; resourceId?: string; collection?: 'notes' | 'problems' | 'original-textbook' }[];
+};
 export type FileDirectory = {
   sections: { title: string; startPage: number; endPage: number }[];
   problems: { label: string; question: string; page: number }[];
@@ -38,6 +42,10 @@ export const courseFilePages = pgTable('course_file_pages', {
 export const courseFileManifests = pgTable('course_file_manifests', {
   id: text('id').primaryKey(), revision: integer('revision').notNull().default(1),
   layout: jsonb('layout').$type<FilePlacement[]>().notNull(),
+  handoutRevision: integer('handout_revision').notNull().default(1),
+  handoutDraft: jsonb('handout_draft').$type<HandoutDocumentData>(),
+  handoutPublished: jsonb('handout_published').$type<HandoutDocumentData>(),
+  handoutPublishedAt: timestamp('handout_published_at', { withTimezone: true }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   updatedBy: text('updated_by').references(() => usersTable.id, { onDelete: 'set null' }),
 });

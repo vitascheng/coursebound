@@ -3,18 +3,16 @@ import { Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   useGetInstructorFiles, getGetInstructorFilesQueryKey, getGetCourseFilesQueryKey,
-  useRequestCourseFileUpload, useCompleteCourseFileUpload, useIndexCourseFile, useReviewCourseFileIndex,
-  usePublishCourseFileVersion, useRenameCourseFile, useDeleteCourseFile, usePublishCourseFileLayout,
-  useGetCourseFileVersion, getGetCourseFileVersionQueryKey, useGetCourseFilePage, getGetCourseFilePageQueryKey,
+  useRequestCourseFileUpload, useCompleteCourseFileUpload, useIndexCourseFile,
+  usePublishCourseFileVersion, useRenameCourseFile, useDeleteCourseFile,
   type InstructorFileConsole, type CourseFileManifest, type CourseFileResource, type CourseFileVersion,
-  type CourseFilePlacement, type CourseFileSection, type CourseFileProblemInput,
 } from '@workspace/api-client-react';
 import {
-  AlertTriangle, ArrowDown, ArrowUp, Archive, CheckCircle2, ChevronLeft, ChevronRight, CloudUpload, Download, ExternalLink,
-  FileUp, History, Loader2, Lock, Pencil, Plus, RefreshCw, RotateCcw, Send, Trash2, X,
+  AlertTriangle, Archive, ArrowRight, LayoutList, CheckCircle2, CloudUpload, Download, ExternalLink,
+  FileUp, History, Loader2, Lock, Pencil, Plus, RefreshCw, RotateCcw, Send, Trash2,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { MathMarkdown } from '@/components/math-markdown';
+import { ReviewDialog } from '@/components/instructor-file-review';
 import { useClassroomAccess } from '@/lib/classroom-access';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -24,7 +22,6 @@ import {
 import { courseFileUploadLimit } from '@workspace/course-content';
 
 type Manifest = InstructorFileConsole;
-const sameLayout = (a: CourseFilePlacement[], b: CourseFilePlacement[]) => JSON.stringify(a) === JSON.stringify(b);
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   pending_upload: { label: 'Upload not finished', cls: 'bg-secondary text-muted-foreground' },
@@ -157,7 +154,7 @@ function FileConsole({ actor }: { actor: string }) {
 
   const remove = (r: CourseFileResource) => setConfirm({
     title: `Remove ${r.title} for the whole class?`, action: 'Remove for everyone', danger: true,
-    body: <>Students lose the shortcut and the Handout entry right away. Historical versions are retained {r.builtin ? 'and the original citation source stays readable from existing links' : 'for your records'}.</>,
+    body: <>Students can no longer open this file, and any Handout link to it stops working until a version is published again. Historical versions are retained {r.builtin ? 'and the original citation source stays readable from existing links' : 'for your records'}.</>,
     run: async () => {
       setRowError((e) => ({ ...e, [r.id]: '' }));
       try { adopt(await deleteM.mutateAsync({ id: r.id, data: { expectedAccountId: actor, expectedRevision: r.revision } })); toast({ title: `${r.title} removed from the class` }); }
@@ -185,11 +182,18 @@ function FileConsole({ actor }: { actor: string }) {
         <p role="status" data-testid="status-storage-missing" className="flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/5 p-3 text-xs text-accent"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />File storage is not configured on the server, so new uploads are unavailable. Publishing, layout and existing versions still work.</p>
       )}
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <LayoutEditor manifest={m} actor={actor} adopt={adopt} refresh={refresh} uploading={uploadsActive > 0} />
+        <section aria-labelledby="handout-link-h" className="paper-grid flex flex-col justify-between gap-4 rounded-xl border border-card-border bg-card p-4 shadow-md md:p-5">
+          <div>
+            <h2 id="handout-link-h" className="flex items-center gap-2 font-display text-xl font-semibold text-primary md:text-2xl"><LayoutList className="h-5 w-5 text-accent" />Arrange the Handout</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Sections, chapters, text, tutor widgets and files are arranged directly on the Handout page. Files you publish here can be placed there; drafts stay hidden from students until both the file and the Handout are published.</p>
+            {uploadsActive > 0 && <p className="mt-2 text-xs text-muted-foreground">An upload is in progress here. Finish it before leaving this tab.</p>}
+          </div>
+          <Link href="/materials?edit=1" data-testid="link-handout-editor" className="inline-flex w-fit items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition hover:gap-2.5">Open Handout editor<ArrowRight className="h-4 w-4" /></Link>
+        </section>
         <aside className="space-y-3">
           <div className="rounded-xl border border-card-border bg-card p-4 shadow-sm">
             <p className="flex items-center gap-2 text-sm font-semibold"><CloudUpload className="h-4 w-4 text-accent" />Add a supplementary file</p>
-            <p className="mt-1 text-xs text-muted-foreground">PDF, MP4/WebM video, PNG/JPEG, plain text or Word. PDFs are typeset page by page and reviewed by you before students see them. New files land in Handout.</p>
+            <p className="mt-1 text-xs text-muted-foreground">PDF, MP4/WebM video, PNG/JPEG, plain text or Word. PDFs are typeset page by page and reviewed by you before students see them. Place them in the Handout editor.</p>
             <button type="button" disabled={!m.storageConfigured} onClick={() => setUploadFor('new')} data-testid="button-upload-new" className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-40"><Plus className="h-4 w-4" />Upload file</button>
           </div>
           <div className="rounded-xl border border-dashed border-border p-4 text-xs text-muted-foreground">
@@ -312,105 +316,10 @@ function ResourceRow({ r, storage, progress, error, onUpload, onRename, onDelete
   );
 }
 
-function LayoutEditor({ manifest, actor, adopt, refresh, uploading }: { manifest: Manifest; actor: string; adopt: (m: CourseFileManifest) => void; refresh: () => void; uploading: boolean }) {
-  const { toast } = useToast();
-  const live = useMemo(() => manifest.resources.filter((r) => !r.deleted && r.activeVersionId), [manifest.resources]);
-  const byId = useMemo(() => new Map(live.map((r) => [r.id, r])), [live]);
-  const server = useMemo(() => {
-    const rows = manifest.layout.filter((p) => byId.has(p.id));
-    const seen = new Set(rows.map((p) => p.id));
-    return [...rows, ...live.filter((r) => !seen.has(r.id)).map((r) => ({ id: r.id, location: 'handout' as const }))];
-  }, [manifest.layout, live, byId]);
-  const [draft, setDraft] = useState<CourseFilePlacement[]>(server);
-  const [base, setBase] = useState(manifest.revision);
-  const [dirty, setDirty] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const pub = usePublishCourseFileLayout();
-
-  // Background refresh never wipes an unpublished draft.
-  useEffect(() => { if (!dirty) { setDraft(server); setBase(manifest.revision); } }, [server, dirty, manifest.revision]);
-  const stale = dirty && base !== manifest.revision;
-
-  const edit = (next: CourseFilePlacement[]) => { setDraft(next); setDirty(!sameLayout(next, server)); setErr(null); };
-  const move = (i: number, d: -1 | 1) => {
-    const j = i + d; if (j < 0 || j >= draft.length) return;
-    const next = draft.slice(); [next[i], next[j]] = [next[j], next[i]]; edit(next);
-    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-move="${next[j].id}-${d}"]`)?.focus());
-  };
-  const visibleDraft = draft.filter((p) => byId.has(p.id));
-  const missing = live.filter((r) => !draft.some((p) => p.id === r.id));
-  const homeCount = visibleDraft.filter((p) => p.location === 'home').length;
-
-  const publish = async () => {
-    setErr(null);
-    const layout = [...visibleDraft, ...missing.map((r) => ({ id: r.id, location: 'handout' as const }))];
-    try {
-      adopt(await pub.mutateAsync({ data: { layout, expectedAccountId: actor, expectedRevision: manifest.revision } }));
-      setDirty(false);
-      toast({ title: 'Layout published to the class', description: `${layout.filter((p) => p.location === 'home').length} home shortcuts · every resource stays in Handout.` });
-    } catch (e) { setErr(conflictText(e)); refresh(); }
-  };
-  const discard = () => { setDraft(server); setBase(manifest.revision); setDirty(false); setErr(null); };
-
-  return (
-    <section aria-labelledby="layout-h" className="rounded-xl border border-card-border bg-card shadow-md">
-      <header className="paper-grid border-b border-border p-4 md:p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id="layout-h" className="font-display text-xl font-semibold text-primary md:text-2xl">Student-side locations</h2>
-          <span data-testid="status-layout-state" className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider', dirty ? 'bg-accent/15 text-accent' : 'bg-secondary text-muted-foreground')}>{dirty ? 'Unpublished changes' : 'Matches the class'}</span>
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">Published for every signed-in student. Home shows {homeCount} shortcut{homeCount === 1 ? '' : 's'} in the upper right, in this order; every published resource stays in the Handout library.</p>
-      </header>
-      {stale && (
-        <p role="alert" data-testid="status-layout-stale" className="m-4 mb-0 flex flex-wrap items-center gap-2 rounded-md bg-accent/10 p-2 text-xs text-accent"><AlertTriangle className="h-3.5 w-3.5" />The class files changed while you were editing. Reload to start from the latest layout, or publish to try anyway.
-          <button type="button" onClick={discard} className="font-semibold underline">Reload latest</button></p>
-      )}
-      {err && <p role="alert" data-testid="error-layout" className="m-4 mb-0 flex items-start gap-2 rounded-md bg-destructive/10 p-2 text-xs text-destructive"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{err}</p>}
-      {visibleDraft.length === 0 ? (
-        <p className="p-6 text-center text-sm text-muted-foreground">No published resources yet. Publish a file and it will appear here.</p>
-      ) : (
-        <ol aria-label="Resource order" className="max-h-[28rem] divide-y divide-dashed divide-border overflow-y-auto">
-          {draft.map((p, i) => {
-            const r = byId.get(p.id); if (!r) return null;
-            return (
-              <li key={p.id} data-testid={`row-material-${p.id}`} className="grid gap-2 px-4 py-3 sm:grid-cols-[auto_1fr_auto] sm:items-center">
-                <div className="flex gap-1">
-                  <button type="button" data-move={`${p.id}--1`} data-testid={`button-up-${p.id}`} aria-label={`Move ${r.title} up`} disabled={i === 0} onClick={() => move(i, -1)} className="grid h-7 w-7 place-items-center rounded border border-border bg-background hover:border-primary disabled:opacity-30"><ArrowUp className="h-3.5 w-3.5" /></button>
-                  <button type="button" data-move={`${p.id}-1`} data-testid={`button-down-${p.id}`} aria-label={`Move ${r.title} down`} disabled={i === draft.length - 1} onClick={() => move(i, 1)} className="grid h-7 w-7 place-items-center rounded border border-border bg-background hover:border-primary disabled:opacity-30"><ArrowDown className="h-3.5 w-3.5" /></button>
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{r.title} <span className="font-mono text-[10px] font-normal uppercase text-muted-foreground">{kindLabel(r.kind)}</span></p>
-                  <p className="truncate text-xs text-muted-foreground">{r.description}</p>
-                </div>
-                <div role="radiogroup" aria-label={`Location for ${r.title}`} className="flex gap-1 rounded-lg border border-border bg-background/70 p-1">
-                  {(['home', 'handout'] as const).map((loc) => (
-                    <button key={loc} type="button" role="radio" aria-checked={p.location === loc} data-testid={`radio-${p.id}-${loc}`} onClick={() => edit(draft.map((x, k) => (k === i ? { ...x, location: loc } : x)))}
-                      className={cn('rounded-md px-2 py-1 text-xs font-semibold transition', p.location === loc ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
-                      {loc === 'home' ? 'Home, upper right' : 'Handout library only'}
-                    </button>
-                  ))}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      <footer className="flex flex-wrap items-center gap-2 border-t border-border p-4">
-        <button type="button" data-testid="button-publish-layout" onClick={() => void publish()} disabled={!dirty || pub.isPending || uploading} className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-40">
-          {pub.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}Publish layout to the class
-        </button>
-        <button type="button" data-testid="button-discard-layout" onClick={discard} disabled={!dirty} className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-sm font-semibold hover:border-primary disabled:opacity-40"><RotateCcw className="h-3.5 w-3.5" />Discard changes</button>
-        <Link href="/materials" data-testid="link-student-view" className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-semibold text-accent hover:underline"><ExternalLink className="h-3.5 w-3.5" />Open Handout</Link>
-        {uploading && <span className="text-xs text-muted-foreground">Finish the upload in progress before publishing the layout.</span>}
-      </footer>
-    </section>
-  );
-}
-
 type Phase = 'idle' | 'requesting' | 'uploading' | 'completing' | 'done' | 'error';
 
-function UploadDialog({ actor, target, aborters, onClose, onActive, onDone }: {
-  actor: string; target: CourseFileResource | null; aborters: Set<AbortController>;
+export function UploadDialog({ actor, target, aborters, onClose, onActive, onDone, doneNote }: {
+  actor: string; target: CourseFileResource | null; aborters: Set<AbortController>; doneNote?: string;
   onClose: () => void; onActive: (d: 1 | -1) => void; onDone: (v: CourseFileVersion) => void;
 }) {
   const textbook = target?.kind === 'textbook';
@@ -478,7 +387,7 @@ function UploadDialog({ actor, target, aborters, onClose, onActive, onDone }: {
         {phase === 'done' ? (
           <div className="animate-in fade-in zoom-in-95 rounded-lg bg-[hsl(var(--sage))]/10 p-4 text-sm duration-300">
             <p className="flex items-center gap-2 font-semibold text-[hsl(var(--sage))]"><CheckCircle2 className="h-4 w-4" />Uploaded</p>
-            <p className="mt-1 text-muted-foreground">{file && isPdf(file.type) ? 'Indexing has started in short batches. You can close this dialog; progress shows on the version row and resumes if you come back later.' : 'Ready to publish from the version row.'}</p>
+            <p className="mt-1 text-muted-foreground">{doneNote ? doneNote : file && isPdf(file.type) ? 'Indexing has started in short batches. You can close this dialog; progress shows on the version row and resumes if you come back later.' : 'Ready to publish from the version row.'}</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -518,160 +427,6 @@ function UploadDialog({ actor, target, aborters, onClose, onActive, onDone }: {
               <button type="button" onClick={() => void start()} disabled={!ok || busy} data-testid="button-start-upload" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CloudUpload className="h-4 w-4" />}Upload</button>
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function validateSections(sections: CourseFileSection[], pageCount: number): string | null {
-  if (!sections.length) return 'Add at least one section.';
-  let expect = 1;
-  for (const [i, s] of sections.entries()) {
-    if (!s.title.trim()) return `Section ${i + 1} needs a title.`;
-    if (s.startPage !== expect) return `Section "${s.title}" must start on page ${expect} so sections cover every page in order without gaps or overlaps.`;
-    if (s.endPage < s.startPage) return `Section "${s.title}" ends before it starts.`;
-    expect = s.endPage + 1;
-  }
-  if (expect - 1 !== pageCount) return `Sections end on page ${expect - 1}, but the PDF has ${pageCount} pages.`;
-  return null;
-}
-
-function ReviewDialog({ actor, versionId, onClose, onDone }: { actor: string; versionId: string; onClose: () => void; onDone: () => void }) {
-  const { toast } = useToast();
-  const vq = useGetCourseFileVersion(versionId, { query: { queryKey: getGetCourseFileVersionQueryKey(versionId) } });
-  const v = vq.data;
-  const [sections, setSections] = useState<CourseFileSection[]>([]);
-  const [problems, setProblems] = useState<CourseFileProblemInput[]>([]);
-  const [excluded, setExcluded] = useState('');
-  const [verified, setVerified] = useState(false);
-  const [noLegacy, setNoLegacy] = useState(false);
-  const [page, setPage] = useState(1);
-  const [err, setErr] = useState<string | null>(null);
-  const init = useRef<string | null>(null);
-  const review = useReviewCourseFileIndex();
-
-  // Initialise once per version; background refetches never overwrite edits.
-  useEffect(() => {
-    if (v && init.current !== v.id) {
-      init.current = v.id;
-      setSections(v.index?.sections.length ? v.index.sections.map((s) => ({ ...s })) : [{ title: v.title, startPage: 1, endPage: Math.max(1, v.pageCount) }]);
-      setProblems((v.index?.problems ?? []).map((p) => ({ ...p })));
-      setExcluded((v.index?.excludedTutorPages ?? []).join(', '));
-    }
-  }, [v]);
-
-  const pageCount = Math.max(1, v?.pageCount ?? 1);
-  const pp = { versionId, page };
-  const pq = useGetCourseFilePage(pp, { query: { queryKey: getGetCourseFilePageQueryKey(pp), enabled: !!v } });
-
-  const excludedPages = excluded.split(/[\s,]+/).filter(Boolean).map(Number);
-  const exclErr = excludedPages.some((n) => !Number.isInteger(n) || n < 1 || n > pageCount) ? `Excluded pages must be whole numbers between 1 and ${pageCount}.` : null;
-  const secErr = v ? validateSections(sections, pageCount) : null;
-  const probErr = problems.find((p) => !p.label.trim() || !p.question.trim() || p.page < 1 || p.page > pageCount) ? 'Every exercise needs a label, a question and a page within the PDF.' : null;
-  const problem = secErr ?? probErr ?? exclErr;
-  const canSubmit = !!v && !problem && verified && noLegacy && !review.isPending;
-
-  const submit = async () => {
-    if (!v || !canSubmit) return;
-    setErr(null);
-    try {
-      await review.mutateAsync({ id: v.id, data: {
-        expectedAccountId: actor, expectedRevision: v.revision, sections,
-        problems: problems.map((p) => ({ label: p.label.trim(), question: p.question.trim(), page: p.page })),
-        excludedTutorPages: [...new Set(excludedPages)].sort((a, b) => a - b), verifiedAgainstOriginal: true, noLegacySolutionReuse: true,
-      } });
-      toast({ title: 'Review saved', description: 'This version is ready to publish.' });
-      onDone(); onClose();
-    } catch (e) { setErr(conflictText(e)); }
-  };
-
-  const setSec = (i: number, patch: Partial<CourseFileSection>) => { setSections((s) => s.map((x, k) => (k === i ? { ...x, ...patch } : x))); setVerified(false); };
-  const setProb = (i: number, patch: Partial<CourseFileProblemInput>) => { setProblems((s) => s.map((x, k) => (k === i ? { ...x, ...patch } : x))); setVerified(false); };
-  const num = (s: string) => Math.max(1, Math.floor(Number(s) || 1));
-
-  return (
-    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="max-h-[92dvh] max-w-5xl overflow-y-auto bg-card">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-primary">Review index{v ? ` · ${v.title} v${v.number}` : ''}</DialogTitle>
-          <DialogDescription>Compare the typeset pages with the original PDF. Students and the tutor only use what you confirm here. New exercises get fresh IDs and carry no solutions.</DialogDescription>
-        </DialogHeader>
-        {vq.isLoading || !v ? (
-          vq.isError ? <p className="text-sm text-destructive">{conflictText(vq.error)} <button type="button" className="underline" onClick={() => void vq.refetch()}>Retry</button></p> : <div className="h-64 animate-pulse rounded-lg bg-secondary" />
-        ) : (
-          <div className="grid gap-5 lg:grid-cols-2">
-            <div className="min-w-0 space-y-5">
-              <fieldset>
-                <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Directory · {pageCount} pages</legend>
-                <ol className="mt-2 space-y-1.5">
-                  {sections.map((s, i) => (
-                    <li key={i} className="grid grid-cols-[1fr_4rem_4rem_auto] items-center gap-1.5">
-                      <input value={s.title} maxLength={200} onChange={(e) => setSec(i, { title: e.target.value })} aria-label={`Section ${i + 1} title`} className="rounded border border-input bg-background px-2 py-1 text-sm" />
-                      <input type="number" min={1} max={pageCount} value={s.startPage} onChange={(e) => setSec(i, { startPage: num(e.target.value) })} aria-label="Start page" className="rounded border border-input bg-background px-2 py-1 text-sm" />
-                      <input type="number" min={1} max={pageCount} value={s.endPage} onChange={(e) => setSec(i, { endPage: num(e.target.value) })} aria-label="End page" className="rounded border border-input bg-background px-2 py-1 text-sm" />
-                      <button type="button" aria-label="Remove section" disabled={sections.length === 1} onClick={() => { setSections((x) => x.filter((_, k) => k !== i)); setVerified(false); }} className="grid h-7 w-7 place-items-center rounded text-muted-foreground hover:text-destructive disabled:opacity-30"><X className="h-3.5 w-3.5" /></button>
-                    </li>
-                  ))}
-                </ol>
-                <button type="button" onClick={() => { const last = sections[sections.length - 1]; const start = last ? Math.min(pageCount, last.endPage + 1) : 1; setSections((x) => [...x, { title: 'New section', startPage: start, endPage: pageCount }]); setVerified(false); }} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary"><Plus className="h-3 w-3" />Add section</button>
-              </fieldset>
-
-              <fieldset>
-                <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Exercises · {problems.length}</legend>
-                <ol className="mt-2 max-h-80 space-y-2 overflow-y-auto pr-1">
-                  {problems.map((p, i) => (
-                    <li key={i} className="rounded-lg border border-border bg-background/60 p-2">
-                      <div className="flex gap-1.5">
-                        <input value={p.label} maxLength={120} onChange={(e) => setProb(i, { label: e.target.value })} aria-label="Exercise label" className="min-w-0 flex-1 rounded border border-input bg-background px-2 py-1 text-sm" />
-                        <input type="number" min={1} max={pageCount} value={p.page} onChange={(e) => setProb(i, { page: num(e.target.value) })} aria-label="Page" className="w-16 rounded border border-input bg-background px-2 py-1 text-sm" />
-                        <button type="button" onClick={() => setPage(p.page)} className="rounded px-1.5 text-xs text-primary underline">Inspect</button>
-                        <button type="button" aria-label="Remove exercise" onClick={() => { setProblems((x) => x.filter((_, k) => k !== i)); setVerified(false); }} className="grid h-7 w-7 place-items-center rounded text-muted-foreground hover:text-destructive"><X className="h-3.5 w-3.5" /></button>
-                      </div>
-                      <textarea value={p.question} maxLength={12000} rows={3} onChange={(e) => setProb(i, { question: e.target.value })} aria-label="Question statement" className="mt-1.5 w-full rounded border border-input bg-background px-2 py-1 font-mono text-xs" />
-                    </li>
-                  ))}
-                </ol>
-                <button type="button" onClick={() => { setProblems((x) => [...x, { label: `Exercise ${x.length + 1}`, question: '', page }]); setVerified(false); }} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary"><Plus className="h-3 w-3" />Add exercise on page {page}</button>
-              </fieldset>
-
-              <label className="block">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Pages excluded from tutor answers</span>
-                <input value={excluded} onChange={(e) => { setExcluded(e.target.value); setVerified(false); }} placeholder="e.g. 1, 2, 148" className="mt-1 w-full rounded border border-input bg-background px-2 py-1 text-sm" />
-                <span className="text-[11px] text-muted-foreground">Answer keys, cover pages or anything the tutor must not quote.</span>
-              </label>
-            </div>
-
-            <div className="min-w-0 rounded-xl border border-border bg-background/60 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <button type="button" onClick={() => setPage((n) => Math.max(1, n - 1))} disabled={page <= 1} className="inline-flex items-center rounded border border-border px-2 py-1 text-xs disabled:opacity-30"><ChevronLeft className="h-3.5 w-3.5" /></button>
-                <span className="font-mono text-xs">Page {page} / {pageCount}{excludedPages.includes(page) ? ' · excluded' : ''}</span>
-                <button type="button" onClick={() => setPage((n) => Math.min(pageCount, n + 1))} disabled={page >= pageCount} className="inline-flex items-center rounded border border-border px-2 py-1 text-xs disabled:opacity-30"><ChevronRight className="h-3.5 w-3.5" /></button>
-              </div>
-              <div className="mt-3 max-h-[28rem] overflow-y-auto rounded-lg bg-card p-3">
-                {pq.isLoading ? <div className="h-40 animate-pulse rounded bg-secondary" /> : pq.data ? (
-                  <>
-                    {!pq.data.ready && <p className="mb-2 rounded bg-accent/10 px-2 py-1 text-[11px] text-accent">Typesetting failed or incomplete for this page.</p>}
-                    <MathMarkdown source={pq.data.markdown} compact />
-                    {pq.data.checks.length > 0 && <ul className="mt-3 list-disc space-y-0.5 border-t border-dashed border-border pl-5 pt-2 text-[11px] text-accent">{pq.data.checks.map((c, i) => <li key={i}>{c}</li>)}</ul>}
-                  </>
-                ) : <p className="text-xs text-destructive">Page could not be loaded. <button type="button" className="underline" onClick={() => void pq.refetch()}>Retry</button></p>}
-              </div>
-              {v.downloadUrl && <a href={v.downloadUrl} target="_blank" rel="noreferrer" data-testid="link-review-original" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary underline"><Download className="h-3 w-3" />Open the original PDF to compare</a>}
-            </div>
-          </div>
-        )}
-        {v && (
-          <div className="space-y-2 border-t border-border pt-3">
-            {problem && <p className="text-xs text-destructive" data-testid="error-review-validation">{problem}</p>}
-            <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} data-testid="checkbox-verified-original" className="mt-1" />I compared the formatted pages, directory and exercises with the original PDF and they match.</label>
-            <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={noLegacy} onChange={(e) => setNoLegacy(e.target.checked)} data-testid="checkbox-no-legacy" className="mt-1" />These exercises are new. No old problem IDs or old reference solutions are reused for them.</label>
-            {err && <p role="alert" className="flex items-start gap-1.5 rounded-md bg-destructive/10 p-2 text-xs text-destructive"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{err}{err.includes('Reload') && <button type="button" onClick={() => { init.current = null; setVerified(false); void vq.refetch(); }} className="ml-1 font-semibold underline">Reload latest</button>}</p>}
-          </div>
-        )}
-        <DialogFooter>
-          <button type="button" onClick={onClose} className="rounded-md border border-border px-3 py-2 text-sm font-semibold">Close</button>
-          <button type="button" onClick={() => void submit()} disabled={!canSubmit} data-testid="button-submit-review" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">{review.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}Confirm review</button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

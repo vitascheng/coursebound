@@ -156,7 +156,7 @@ test('rolling memory condenses older full exchanges; opting in never shares earl
   assert.equal(sharedReply.body.savedChat.context.earlierExchanges, 0);
   assert.equal(JSON.stringify(guidanceInputs.at(-1)).includes('PRIVATE-MEMORY-MARKER'), false);
   assert.equal(JSON.stringify(guidanceInputs.at(-1)).includes('Earlier private question'), false);
-  const archive = (await client.get(`/api/instructor/shared-chats/${sharedReply.body.sharing.conversationId}`).auth(teacher, { type: 'bearer' }).expect(200)).body;
+  const archive = (await client.get(`/api/sharing/chat/conversations/${sharedReply.body.sharing.conversationId}`).auth(student, { type: 'bearer' }).expect(200)).body;
   assert.equal(archive.total, 1); assert.equal(JSON.stringify(archive).includes(topic.id), false);
   const projection = (await db.select().from(shared))[0];
   await db.insert(memories).values({ conversationId: topic.id, scopeKey: `shared:${permission.version}`, summary: 'OLD-SHARED-MEMORY', throughSequence: 17 });

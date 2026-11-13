@@ -74,7 +74,7 @@ function SessionProblemChat({ problemId, solutionRevealed }: { problemId: string
   return (
     <section data-testid="section-problem-chat" className="mt-8 rounded-2xl border border-primary/20 bg-primary/[0.03] p-5">
       <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><MessageSquareText className="h-4 w-4" />Ask about this problem</p>
-      <p className="mt-1 text-xs text-muted-foreground">Live AI tutor, grounded in this exercise. {sharing.active ? 'Full-chat sharing is on: new questions and AI replies are saved for instructors. Follow-ups use earlier shared turns in this problem, not private history.' : 'Your question and recent turns are sent to the AI service. Session-only: not saved to any account or shared with instructors; it is cleared when you move on. Sign in online to keep exercise threads.'}</p>
+      <p className="mt-1 text-xs text-muted-foreground">Live AI tutor, grounded in this exercise. {sharing.active ? 'New questions and AI replies contribute to AI teaching analysis; instructors cannot browse originals. Follow-ups use earlier contributed turns in this problem, not private history.' : 'Your question and recent turns are sent to the AI service. Session-only: not saved to any account or used for teaching analysis; it is cleared when you move on. Sign in online to keep exercise threads.'}</p>
 
       {local ? (
         <div data-testid="status-problem-chat-offline" className="mt-4 flex gap-3 rounded-lg border border-dashed border-border bg-card/70 p-4 text-sm">

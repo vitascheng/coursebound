@@ -13,6 +13,11 @@ export interface CourseFilePage {
   title: string;
   page: number;
   pageCount: number;
+  /**
+     * Version revision when this page was read; bind edits to this snapshot
+     * @minimum 1
+     */
+  versionRevision?: number;
   markdown: string;
   checks: string[];
   ready: boolean;

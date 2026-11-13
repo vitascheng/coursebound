@@ -35,7 +35,7 @@ export function FullChatSharingPanel() {
         if (actorRef.current !== userId) return;
         qc.setQueryData([...getGetChatSharingQueryKey(), userId ?? 'signed-out'], r);
         qc.removeQueries({ predicate: (q) => typeof q.queryKey[0] === 'string' && (q.queryKey[0] as string).startsWith('/api/sharing/chat/conversations') });
-        setMsg(r.enabled ? 'Full-chat sharing is on. Only questions you send from now on are shared.' : 'Full-chat sharing is off. The server withdrew all conversations this account had shared.');
+        setMsg(r.enabled ? 'Teaching analysis is on for future questions and AI replies. Instructors cannot browse your original chats.' : 'Teaching analysis is off. Your contributions were withdrawn from future analysis.');
       },
       onError: (e) => {
         if (actorRef.current !== userId) return;
@@ -53,7 +53,7 @@ export function FullChatSharingPanel() {
         <MessageSquareShare className="h-4 w-4 text-primary" />
         <h2 className="font-display text-lg font-semibold">Share your chat</h2>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">Let your instructors understand where you get stuck by sharing future questions and AI replies. New students review a preselected recommendation before anything is shared. Your existing choice stays unchanged, and earlier private messages are never uploaded.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Let AI help instructors understand learning difficulties. Future questions and AI replies are stored for teaching analysis and weekly reports, not for instructors to browse. Earlier private messages are never added, and your existing choice stays unchanged.</p>
 
       {local || !sharing.eligible ? (
         <p data-testid="text-full-sharing-unavailable" className="mt-3 rounded-lg border border-dashed border-border bg-background/60 p-3 text-xs text-muted-foreground">
@@ -78,15 +78,16 @@ export function FullChatSharingPanel() {
       ) : (
         <>
           <ul className="mt-3 space-y-1 rounded-lg border border-dashed border-border bg-background/60 p-3 text-[11px] leading-relaxed text-muted-foreground">
-            <li>Included: your full question text and the full AI reply, including anything personal you type.</li>
-            <li>Not attached automatically: your account name or email.</li>
+            <li>Stored for AI analysis: your full question and AI reply, including anything personal you type.</li>
+            <li>Instructors receive paraphrased learning insights and teaching suggestions, not original chats or identity details.</li>
+            <li>Your account name or email is not attached automatically. Avoid typing personal information; AI filtering is not a guarantee of anonymity.</li>
             <li>Shared follow-ups do not use earlier private messages. Restate your question if needed.</li>
             <li>Instructors may save or download reports built from these chats; those copies cannot be recalled.</li>
           </ul>
           <label className="mt-4 flex cursor-pointer items-start gap-3">
             <Checkbox ref={boxRef} data-testid="checkbox-full-sharing" checked={d.enabled} disabled={set.isPending}
               onCheckedChange={(v) => { if (typeof v === 'boolean' && v !== d.enabled && sharing.userId) setPending({ enabled: v, userId: sharing.userId, version: d.version }); }} className="mt-0.5" />
-            <span className="text-sm">Share my future full questions and AI replies
+            <span className="text-sm">Use my future questions and AI replies for teaching analysis
               <span className="block text-xs text-muted-foreground">Turning off withdraws every conversation this account shared. Your private on-screen chat is not deleted.</span>
             </span>
           </label>
@@ -100,7 +101,7 @@ export function FullChatSharingPanel() {
           </div>
           {(d.sharedConversations > 0 || d.enabled) && (
             <Link href="/shared-chats" data-testid="link-review-shared-chats" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary underline-offset-2 hover:underline">
-              <BookOpenText className="h-3.5 w-3.5" />Review what you have shared
+              <BookOpenText className="h-3.5 w-3.5" />Review my analysis contributions
             </Link>
           )}
         </>
@@ -110,10 +111,10 @@ export function FullChatSharingPanel() {
         <AlertDialogContent data-testid="dialog-full-sharing-confirmation" className="w-[calc(100%_-_2rem)] rounded-xl border-card-border bg-card"
           onCloseAutoFocus={(e) => { e.preventDefault(); boxRef.current?.focus(); }}>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display text-xl">{enabling ? 'Share full chats with instructors?' : 'Stop sharing full chats?'}</AlertDialogTitle>
+            <AlertDialogTitle className="font-display text-xl">{enabling ? 'Contribute chats to teaching analysis?' : 'Stop contributing chats?'}</AlertDialogTitle>
             <AlertDialogDescription className="leading-relaxed">
               {enabling
-                ? 'From now on, the complete text of each question you send while online and the AI reply will be stored and readable by verified course instructors. Earlier messages are not uploaded. Your account name and email are not attached automatically, but anything personal you type is included. Reports instructors save or download cannot be recalled later.'
+                ? 'From now on, each online question and AI reply will be stored for AI-assisted teaching analysis. Instructors can ask AI about learning difficulties and generate weekly reports, but cannot browse or open your original chats. AI outputs must paraphrase learning issues without personal details or original messages. Earlier private messages are not added. The AI processes anything personal you type, so avoid including it. Previously saved or downloaded reports cannot be recalled.'
                 : 'The server will withdraw every original conversation this account has shared, and future questions stay private. Reports instructors already saved or downloaded cannot be recalled. Your on-screen private chat is not deleted.'}
             </AlertDialogDescription>
           </AlertDialogHeader>

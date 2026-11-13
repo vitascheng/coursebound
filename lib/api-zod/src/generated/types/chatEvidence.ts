@@ -20,5 +20,9 @@ export interface ChatEvidence {
   /** @minimum 0 */
   batchCount: number;
   groups: ChatEvidenceGroup[];
+  /**
+     * Always empty. Source transcripts remain server-side for analysis only.
+     * @maxItems 0
+     */
   sources: ChatEvidenceSource[];
 }

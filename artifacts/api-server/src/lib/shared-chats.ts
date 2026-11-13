@@ -67,11 +67,12 @@ export async function finishSharedExchange(token: CaptureToken, reply: Pick<Guid
     return rows.length === 1;
   });
 }
-export async function listSharedChats(input: { offset?: number; limit?: number; search?: string; period?: InstructorPeriod }, ownerId?: string) {
+export async function listSharedChats(input: { offset?: number; limit?: number; search?: string; period?: InstructorPeriod }, ownerId: string) {
+  if (!ownerId) throw new Error('An owner is required to review chat records');
   const offset = input.offset ?? 0, limit = input.limit ?? 10;
   const window = reportingWindow(input.period ?? 'all_time');
   const term = input.search?.trim().replace(/[\\%_]/g, '\\$&');
-  const where = and(eligible(), ownerId ? eq(chats.userId, ownerId) : undefined,
+  const where = and(eligible(), eq(chats.userId, ownerId),
     window.start ? gte(exchanges.submittedAt, window.start) : undefined, lte(exchanges.submittedAt, window.end),
     term ? or(ilike(exchanges.question, `%${term}%`), ilike(exchanges.answer, `%${term}%`)) : undefined);
   const base = () => db.select({ id: chats.id, title: chats.title, exchanges: count(exchanges.id), updatedAt: sql<Date>`max(${exchanges.submittedAt})` })
@@ -80,8 +81,9 @@ export async function listSharedChats(input: { offset?: number; limit?: number; 
   const [rows, totals] = await Promise.all([base().orderBy(desc(sql`max(${exchanges.submittedAt})`), chats.id).limit(limit).offset(offset), db.select({ n: count() }).from(base().as('matching_chats'))]);
   return { conversations: rows.map(row => ({ ...row, updatedAt: new Date(row.updatedAt).toISOString() })), total: totals[0].n, offset, limit };
 }
-export async function readSharedChat(id: string, ownerId?: string) {
-  const rows = await joined().where(and(eligible(), eq(chats.id, id), ownerId ? eq(chats.userId, ownerId) : undefined)).orderBy(asc(exchanges.submittedAt), asc(exchanges.id));
+export async function readSharedChat(id: string, ownerId: string) {
+  if (!ownerId) throw new Error('An owner is required to review chat records');
+  const rows = await joined().where(and(eligible(), eq(chats.id, id), eq(chats.userId, ownerId))).orderBy(asc(exchanges.submittedAt), asc(exchanges.id));
   if (!rows.length) return null;
   return { id, exchanges: rows.map(({ conversationId: _, ...row }) => ({ ...row, submittedAt: row.submittedAt.toISOString(), repliedAt: row.repliedAt?.toISOString() ?? null })), total: rows.length, offset: 0, limit: rows.length };
 }
@@ -123,6 +125,6 @@ export async function linkedTutorSharing(ids: string[]) {
     .innerJoin(chats, eq(chats.id, exchanges.conversationId)).innerJoin(consent, eq(consent.userId, chats.userId)).innerJoin(users, eq(users.id, chats.userId))
     .where(and(eligible(), inArray(exchanges.tutorExchangeId, ids)));
   for (const row of rows) result.set(row.id!, { status: row.answer === null ? 'partial' : 'shared', conversationId: row.conversationId,
-    message: row.answer === null ? 'Your question is shared; the shared AI reply is not yet available.' : 'This question and AI reply are currently shared with verified instructors.' });
+    message: row.answer === null ? 'Your question is saved for AI teaching analysis; the AI reply is not yet available.' : 'This question and AI reply contribute to AI teaching analysis. Instructors cannot browse the originals.' });
   return result;
 }

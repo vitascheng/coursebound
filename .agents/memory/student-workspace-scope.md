@@ -44,11 +44,11 @@ On Handout → All materials, Textbook should have the same visual treatment as 
 
 **How to apply:** Preserve equal visual emphasis when restyling the collection directory; do not reintroduce a special textbook tint or border.
 
-The Handout landing page should have one Supplementary materials entry, with supplementary PDFs, videos, and notes organized inside it.
+The default Handout landing page should have one Supplementary materials entry, with supplementary PDFs, videos, and notes organized inside it, until an instructor explicitly publishes a custom page structure.
 
 **Why:** The creator explicitly confirmed that the signed-in Handout should use the same single supplementary entry as the guest view, rather than spreading individual files across the homepage.
 
-**How to apply:** Keep this collection-first structure consistent for signed-in and signed-out views. Preserve broad-topic categories and nested note collections inside it, along with instructor publishing, hiding, and version controls.
+**How to apply:** Keep the default collection-first structure consistent for signed-in and signed-out views. Preserve broad-topic categories, nested note collections, publishing, hiding, and version controls. The creator's later Canvas-like authoring request allows explicitly published instructor sections/chapters to replace that default; see `handout-authoring-scope.md`.
 
 Put source, licensing, and page-preparation explanations on Privacy, not in the Handout directory or reading pages. Remove generic browsing instructions, demo disclaimers, repeated AI-preparation notes, and copyright boilerplate from the learning interface.
 

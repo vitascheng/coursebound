@@ -24,4 +24,9 @@ export interface TutorConversationInput {
      * @maxLength 120
      */
   title?: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  handoutWidgetId?: string;
 }

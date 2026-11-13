@@ -3,11 +3,13 @@ import { z } from 'zod';
 import {
   RequestCourseFileUploadBody, CompleteCourseFileUploadBody, RenameCourseFileBody, DeleteCourseFileBody,
   PublishCourseFileLayoutBody, IndexCourseFileBody, ReviewCourseFileIndexBody, PublishCourseFileVersionBody, GetCourseFilePageQueryParams,
+  SaveCourseFilePageBody, SaveCourseFilePageResponse, ProposeCourseFilePageEditBody, ProposeCourseFilePageEditResponse,
 } from '@workspace/api-zod';
 import { requireInstructor, requireLogin } from '../lib/classroom-access';
 import { CourseFileError, courseFileManifest, readableVersion, versionDto, readFilePage, readFileSource, readFileProblem } from '../lib/course-file-data';
 import { requestFileUpload, completeFileUpload, renameFile, deleteFile, publishFileLayout, publishFileVersion } from '../lib/course-file-writes';
 import { indexFileVersion, reviewFileVersion } from '../lib/course-file-index';
+import { saveFilePage, proposeFilePageEdit } from '../lib/course-file-page-edits';
 import { courseStorage } from '../lib/course-storage';
 
 const router = Router();
@@ -22,6 +24,7 @@ const handle = (fn: (req: Request, res: Response) => Promise<unknown>) => (req: 
   });
 };
 const versionId = (req: Request) => z.string().uuid().parse(req.params.id);
+const pageNumber = (req: Request) => z.coerce.number().int().min(1).max(800).parse(req.params.page);
 router.get('/course-files', handle(async (_req, res) => res.json(await courseFileManifest())));
 router.get('/instructor/files', handle(async (_req, res) => res.json(await courseFileManifest(true))));
 router.post('/instructor/files/uploads', handle(async (req, res) => res.status(201).json(await requestFileUpload(req.user!, RequestCourseFileUploadBody.parse(req.body)))));
@@ -31,6 +34,8 @@ router.put('/instructor/files/layout', handle(async (req, res) => res.json(await
 router.post('/instructor/files/versions/:id/complete', handle(async (req, res) => res.json(await completeFileUpload(req.user!, versionId(req), CompleteCourseFileUploadBody.parse(req.body)))));
 router.post('/instructor/files/versions/:id/index', handle(async (req, res) => res.json(await indexFileVersion(req.user!, versionId(req), IndexCourseFileBody.parse(req.body)))));
 router.put('/instructor/files/versions/:id/index', handle(async (req, res) => res.json(await reviewFileVersion(req.user!, versionId(req), ReviewCourseFileIndexBody.parse(req.body)))));
+router.patch('/instructor/files/versions/:id/pages/:page', handle(async (req, res) => res.json(SaveCourseFilePageResponse.parse(await saveFilePage(req.user!, versionId(req), pageNumber(req), SaveCourseFilePageBody.parse(req.body))))));
+router.post('/instructor/files/versions/:id/pages/:page/suggest-edit', handle(async (req, res) => res.json(ProposeCourseFilePageEditResponse.parse(await proposeFilePageEdit(req.user!, versionId(req), pageNumber(req), ProposeCourseFilePageEditBody.parse(req.body))))));
 router.post('/instructor/files/versions/:id/publish', handle(async (req, res) => res.json(await publishFileVersion(req.user!, versionId(req), PublishCourseFileVersionBody.parse(req.body)))));
 router.get('/course-files/versions/:id', handle(async (req, res) => {
   const { version } = await readableVersion(versionId(req), req.user!);

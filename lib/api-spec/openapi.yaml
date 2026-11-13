@@ -11,6 +11,51 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /handout:
+    get:
+      operationId: getHandout
+      responses:
+        "200":
+          description: Published Handout structure
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HandoutPublished" }
+  /instructor/handout:
+    get:
+      operationId: getInstructorHandout
+      responses:
+        "200":
+          description: Shared instructor draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HandoutEditor" }
+    put:
+      operationId: saveHandoutDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HandoutEdit" }
+      responses:
+        "200":
+          description: Saved shared draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HandoutEditor" }
+  /instructor/handout/publish:
+    post:
+      operationId: publishHandout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HandoutAction" }
+      responses:
+        "200":
+          description: Published saved draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HandoutEditor" }
   /course-files:
     get:
       operationId: getCourseFiles
@@ -132,6 +177,46 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CourseFileVersion" }
+  /instructor/files/versions/{id}/pages/{page}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: page, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    patch:
+      operationId: saveCourseFilePage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseFilePageEdit" }
+      responses:
+        "200":
+          description: Saved unpublished study page; original PDF unchanged and faculty review required again
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFilePageEditResult" }
+        "403": { description: Instructor required }
+        "409": { description: "Revision conflict, published version or preparation in progress" }
+        "422": { description: Invalid Markdown or LaTeX }
+  /instructor/files/versions/{id}/pages/{page}/suggest-edit:
+    post:
+      operationId: proposeCourseFilePageEdit
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseFilePageEditRequest" }
+      responses:
+        "200":
+          description: AI proposal only; accepting and saving are separate explicit instructor actions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFilePageEditProposal" }
+        "403": { description: Instructor required }
+        "409": { description: Revision conflict or immutable version }
+        "422": { description: Unsafe or invalid edit proposal }
   /instructor/files/versions/{id}/publish:
     post:
       operationId: publishCourseFileVersion
@@ -842,35 +927,26 @@ paths:
   /instructor/shared-chats:
     get:
       operationId: listInstructorSharedChats
+      deprecated: true
+      description: Direct instructor access to student transcripts is forbidden. Use AI-mediated instructor analysis.
       parameters:
         - $ref: "#/components/parameters/ChatOffset"
         - $ref: "#/components/parameters/ChatLimit"
         - $ref: "#/components/parameters/ChatSearch"
         - $ref: "#/components/parameters/ChatPeriod"
       responses:
-        "200":
-          description: Currently consented student conversations; no account names or emails attached
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/SharedChatList" }
         "401": { description: Login required }
-        "403": { description: Instructor access required }
-        "400": { description: Invalid search or pagination }
+        "403": { description: Student transcripts cannot be browsed by instructors }
   /instructor/shared-chats/{id}:
     get:
       operationId: getInstructorSharedChat
+      deprecated: true
+      description: Direct instructor access to student transcripts is forbidden, including known or previously linked IDs.
       parameters:
         - $ref: "#/components/parameters/ChatId"
       responses:
-        "200":
-          description: Full question and server-generated AI response for every shared exchange
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/SharedChatDetail" }
         "401": { description: Login required }
-        "403": { description: Instructor access required }
-        "404": { description: Missing or withdrawn }
-        "400": { description: Invalid conversation ID }
+        "403": { description: Student transcripts cannot be opened by instructors }
 components:
   parameters:
     ChatOffset:
@@ -895,6 +971,35 @@ components:
       required: true
       schema: { type: string, format: uuid }
   schemas:
+    CourseFilePageEdit:
+      allOf:
+        - { $ref: "#/components/schemas/CourseFileAction" }
+        - type: object
+          required: [markdown]
+          properties:
+            markdown: { type: string, minLength: 1, maxLength: 60000 }
+            checks: { type: array, maxItems: 30, items: { type: string, maxLength: 1000 } }
+    CourseFilePageEditRequest:
+      allOf:
+        - { $ref: "#/components/schemas/CourseFileAction" }
+        - type: object
+          required: [markdown, instruction]
+          properties:
+            markdown: { type: string, maxLength: 60000 }
+            instruction: { type: string, minLength: 1, maxLength: 3000 }
+    CourseFilePageEditProposal:
+      type: object
+      required: [markdown, checks, summary]
+      properties:
+        markdown: { type: string, minLength: 1, maxLength: 60000 }
+        checks: { type: array, maxItems: 30, items: { type: string, maxLength: 1000 } }
+        summary: { type: string, minLength: 1, maxLength: 2000 }
+    CourseFilePageEditResult:
+      type: object
+      required: [version, page]
+      properties:
+        version: { $ref: "#/components/schemas/CourseFileVersion" }
+        page: { $ref: "#/components/schemas/CourseFilePage" }
     CourseFilePlacement:
       type: object
       required: [id, location]
@@ -1054,10 +1159,57 @@ components:
         title: { type: string }
         page: { type: integer }
         pageCount: { type: integer }
+        versionRevision: { type: integer, minimum: 1, description: "Version revision when this page was read; bind edits to this snapshot" }
         markdown: { type: string }
         checks: { type: array, items: { type: string } }
         ready: { type: boolean }
         tutorEligible: { type: boolean }
+    HandoutNode:
+      type: object
+      required: [id, parentId, type, title, body]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 80, pattern: '^[a-zA-Z0-9_-]+$' }
+        parentId: { type: string, nullable: true, maxLength: 80 }
+        type: { type: string, enum: [section, chapter, file, text, chatbot, collection] }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        body: { type: string, maxLength: 10000 }
+        resourceId: { type: string, maxLength: 128 }
+        collection: { type: string, enum: [notes, problems, original-textbook] }
+    HandoutDocument:
+      type: object
+      required: [title, description, nodes]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        nodes: { type: array, maxItems: 300, items: { $ref: "#/components/schemas/HandoutNode" } }
+    HandoutPublished:
+      type: object
+      required: [document, publishedAt]
+      properties:
+        document: { $ref: "#/components/schemas/HandoutDocument" }
+        publishedAt: { type: string, nullable: true }
+    HandoutEditor:
+      allOf:
+        - { $ref: "#/components/schemas/HandoutPublished" }
+        - type: object
+          required: [revision, draft, hasUnpublishedChanges]
+          properties:
+            revision: { type: integer, minimum: 1 }
+            draft: { $ref: "#/components/schemas/HandoutDocument" }
+            hasUnpublishedChanges: { type: boolean }
+    HandoutAction:
+      type: object
+      required: [expectedAccountId, expectedRevision]
+      properties:
+        expectedAccountId: { type: string, minLength: 1, maxLength: 128 }
+        expectedRevision: { type: integer, minimum: 1 }
+    HandoutEdit:
+      allOf:
+        - { $ref: "#/components/schemas/HandoutAction" }
+        - type: object
+          required: [document]
+          properties:
+            document: { $ref: "#/components/schemas/HandoutDocument" }
     TutorConversation:
       type: object
       required: [id, title, kind, problemId, solutionRevealed, version, createdAt, updatedAt, exchangeCount, latestSequence]
@@ -1072,6 +1224,7 @@ components:
         updatedAt: { type: string, format: date-time }
         exchangeCount: { type: integer, minimum: 0 }
         latestSequence: { type: integer, minimum: 0 }
+        handoutWidgetId: { type: string, nullable: true }
     TutorConversationList:
       type: object
       required: [conversations, total, offset, limit]
@@ -1090,6 +1243,7 @@ components:
         kind: { type: string, enum: [workspace, problem] }
         problemId: { type: string, minLength: 1, maxLength: 80 }
         title: { type: string, minLength: 1, maxLength: 120 }
+        handoutWidgetId: { type: string, minLength: 1, maxLength: 80 }
     TutorConversationRename:
       type: object
       required: [expectedAccountId, expectedVersion, title]
@@ -1235,6 +1389,8 @@ components:
         count: { type: integer, minimum: 1 }
         exchangeIds:
           type: array
+          description: Always empty. Individual student record identifiers are never released to instructors.
+          maxItems: 0
           items: { type: string }
     ChatEvidence:
       type: object
@@ -1250,6 +1406,8 @@ components:
           items: { $ref: "#/components/schemas/ChatEvidenceGroup" }
         sources:
           type: array
+          description: Always empty. Source transcripts remain server-side for analysis only.
+          maxItems: 0
           items: { $ref: "#/components/schemas/ChatEvidenceSource" }
     ClassUpdate:
       type: object

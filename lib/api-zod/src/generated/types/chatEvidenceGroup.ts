@@ -11,5 +11,9 @@ export interface ChatEvidenceGroup {
   summary: string;
   /** @minimum 1 */
   count: number;
+  /**
+     * Always empty. Individual student record identifiers are never released to instructors.
+     * @maxItems 0
+     */
   exchangeIds: string[];
 }

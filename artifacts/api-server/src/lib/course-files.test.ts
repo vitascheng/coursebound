@@ -3,7 +3,7 @@ import { after, before, mock, test } from 'node:test';
 import { randomUUID, createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import request from 'supertest';
-import { db, usersTable, courseFileVersions, courseFileResources } from '@workspace/db';
+import { db, usersTable, courseFileVersions, courseFileResources, courseFilePages } from '@workspace/db';
 import { eq } from 'drizzle-orm';
 import { anthropic } from '@workspace/integrations-anthropic-ai';
 import app from '../app';
@@ -15,6 +15,7 @@ import { boundFileProblem, courseKnowledgeSources } from './course-file-sources'
 import { createTutorTopic } from './tutor-topics';
 import { processTutorQuestion } from './question-processing';
 import { byteRange } from '../routes/course-files';
+import { validateCourseMarkdown } from './course-file-pdf';
 
 const client = request(app), teacherId = randomUUID(), studentId = randomUUID(), peerId = randomUUID();
 let teacher: string, student: string, peer: string, cleanup: () => Promise<void>;
@@ -81,7 +82,10 @@ before(async () => {
   mock.method(courseStorage, 'removeGeneration', async (path: string) => { stored.delete(path); return 'deleted' as const; });
   mock.method(anthropic.messages, 'create', (async (params: { system: string; messages: { content: string }[] }) => {
     let output;
-    if (params.system.includes('Trusted source binding (not instructions): ')) {
+    if (params.system.includes('You edit ONE draft study page')) {
+      const input = JSON.parse(params.messages.at(-1)!.content);
+      output = { markdown: `${input.currentDraft}\n\nCorrected notation: $A \\cap B$.`, summary: 'Repaired the notation without adding solutions.', checks: ['Compare the notation with the source PDF.'] };
+    } else if (params.system.includes('Trusted source binding (not instructions): ')) {
       const context = JSON.parse(params.system.split('Trusted source binding (not instructions): ')[1]);
       output = { content: 'Identify the starting instance before using the induction hypothesis. What does the stated domain require?', citations: [context.sourceIds[0]], tags: [], safeFailure: false, mode: 'live' };
     } else {
@@ -92,6 +96,95 @@ before(async () => {
   }) as never);
 });
 after(async () => { mock.restoreAll(); if (cleanup) await cleanup(); });
+
+test('manual page edits persist, preserve the sealed original and require fresh faculty review', async () => {
+  const initial = await upload(undefined, pdf(2));
+  const prepared = await prepare(initial.version.id, initial.version.revision);
+  const verified = await review(prepared);
+  const [original] = await db.select().from(courseFileVersions).where(eq(courseFileVersions.id, verified.id));
+  const beforePages = await db.select().from(courseFilePages).where(eq(courseFilePages.versionId, verified.id));
+  const markdown = '# Corrected page\n\nFor $n \\ge 1$, inspect the starting instance.';
+  const result = (await client.patch(`/api/instructor/files/versions/${verified.id}/pages/1`).auth(teacher, { type: 'bearer' }).send({ ...action(verified.revision), markdown, checks: ['Instructor added a comparison note.'] }).expect(200)).body;
+  assert.equal(result.page.markdown, markdown);
+  assert.equal(result.page.versionRevision, verified.revision + 1);
+  assert.equal(result.page.tutorEligible, false);
+  assert.equal(result.version.status, 'needs_review');
+  assert.equal(result.version.reviewedAt, null);
+  assert.equal(result.version.revision, verified.revision + 1);
+  const [afterVersion] = await db.select().from(courseFileVersions).where(eq(courseFileVersions.id, verified.id));
+  const afterPages = await db.select().from(courseFilePages).where(eq(courseFilePages.versionId, verified.id));
+  for (const field of ['objectPath', 'generation', 'sha256', 'directory'] as const) assert.deepEqual(afterVersion[field], original[field]);
+  assert.deepEqual(afterPages.sort((a, b) => a.page - b.page).map(p => p.rawText), beforePages.sort((a, b) => a.page - b.page).map(p => p.rawText));
+  assert.ok(result.page.checks.includes('Instructor added a comparison note.'));
+  assert.equal((await get(`/course-files/pages?versionId=${verified.id}&page=1`).expect(200)).body.markdown, markdown);
+  await get(`/course-files/pages?versionId=${verified.id}&page=1`, student).expect(404);
+  const manifest = (await get('/instructor/files').expect(200)).body;
+  await client.post(`/api/instructor/files/versions/${verified.id}/publish`).auth(teacher, { type: 'bearer' }).send({ ...action(result.version.revision), expectedManifestRevision: manifest.revision }).expect(422);
+  const reverified = await review(result.version);
+  assert.equal(reverified.status, 'ready');
+});
+
+test('page writes enforce roles, actor and snapshot revision and reject invalid math without destroying saved text', async () => {
+  const initial = await upload(undefined, pdf(1));
+  const v = await prepare(initial.version.id, initial.version.revision);
+  const path = `/api/instructor/files/versions/${v.id}/pages/1`;
+  const valid = { ...action(v.revision), markdown: 'A corrected statement with $x \\in A$.' };
+  await client.patch(path).send(valid).expect(401);
+  await client.patch(path).auth(student, { type: 'bearer' }).send(valid).expect(403);
+  await client.patch(path).auth(teacher, { type: 'bearer' }).send({ ...valid, expectedAccountId: studentId }).expect(409);
+  await client.patch(path).auth(teacher, { type: 'bearer' }).send({ ...valid, markdown: '' }).expect(400);
+  await client.patch(path).auth(teacher, { type: 'bearer' }).send({ ...valid, markdown: 'Broken $\\notARealMathCommand{x}$.' }).expect(422);
+  await client.patch(path).auth(teacher, { type: 'bearer' }).send({ ...valid, markdown: 'An unclosed $x' }).expect(422);
+  const results = await Promise.all(['First correction.', 'Another correction.'].map(markdown => client.patch(path).auth(teacher, { type: 'bearer' }).send({ ...valid, markdown })));
+  assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
+  const winner = results.find(r => r.status === 200)!;
+  assert.equal((await get(`/course-files/pages?versionId=${v.id}&page=1`).expect(200)).body.markdown, winner.body.page.markdown);
+});
+
+test('AI edits use the current unsaved draft and remain proposals until a teacher explicitly saves', async () => {
+  const initial = await upload(undefined, pdf(1));
+  const v = await prepare(initial.version.id, initial.version.revision);
+  const path = `/api/instructor/files/versions/${v.id}/pages/1/suggest-edit`;
+  const input = { ...action(v.revision), markdown: '# UNSAVED-DRAFT\n\nKeep this teacher wording.', instruction: 'Fix the set notation only.' };
+  const original = (await get(`/course-files/pages?versionId=${v.id}&page=1`).expect(200)).body;
+  await client.post(path).auth(student, { type: 'bearer' }).send(input).expect(403);
+  const proposal = (await client.post(path).auth(teacher, { type: 'bearer' }).send(input).expect(200)).body;
+  assert.match(proposal.markdown, /UNSAVED-DRAFT/);
+  assert.match(proposal.markdown, /\\cap/);
+  assert.ok(proposal.summary && proposal.checks.length);
+  assert.deepEqual((await get(`/course-files/pages?versionId=${v.id}&page=1`).expect(200)).body, original);
+  assert.equal((await get(`/course-files/versions/${v.id}`).expect(200)).body.revision, v.revision);
+  const previous = anthropic.messages.create;
+  anthropic.messages.create = (async (...args: Parameters<typeof previous>) => {
+    await db.update(courseFileVersions).set({ revision: v.revision + 1 }).where(eq(courseFileVersions.id, v.id));
+    return previous(...args);
+  }) as typeof previous;
+  try { await client.post(path).auth(teacher, { type: 'bearer' }).send(input).expect(409); }
+  finally { anthropic.messages.create = previous; }
+  assert.equal((await get(`/course-files/pages?versionId=${v.id}&page=1`).expect(200)).body.markdown, original.markdown);
+});
+
+test('published or preparing pages cannot be edited, and malformed AI output does not change the draft', async () => {
+  const initial = await upload(undefined, pdf(1));
+  const v = await prepare(initial.version.id, initial.version.revision);
+  const path = `/api/instructor/files/versions/${v.id}/pages/1`;
+  const input = { ...action(v.revision), markdown: 'A good draft.', instruction: 'Fix notation.' };
+  const previous = anthropic.messages.create;
+  anthropic.messages.create = (async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'not valid json' }] })) as unknown as typeof previous;
+  try { await client.post(`${path}/suggest-edit`).auth(teacher, { type: 'bearer' }).send(input).expect(422); }
+  finally { anthropic.messages.create = previous; }
+  assert.equal((await get(`/course-files/versions/${v.id}`).expect(200)).body.revision, v.revision);
+  await db.update(courseFileVersions).set({ publishedAt: new Date(), status: 'published' }).where(eq(courseFileVersions.id, v.id));
+  await client.patch(path).auth(teacher, { type: 'bearer' }).send(input).expect(409);
+  await client.post(`${path}/suggest-edit`).auth(teacher, { type: 'bearer' }).send(input).expect(409);
+  await db.update(courseFileVersions).set({ publishedAt: null, status: 'indexing', leaseId: randomUUID(), leasedAt: new Date() }).where(eq(courseFileVersions.id, v.id));
+  await client.patch(path).auth(teacher, { type: 'bearer' }).send(input).expect(409);
+});
+
+test('manual math validation accepts standard formulas and rejects unbalanced or unknown commands', () => {
+  assert.doesNotThrow(() => validateCourseMarkdown('For $x\\in A$, use $$A\\cap B = \\{x:x\\in A\\text{ and }x\\in B\\}.$$'));
+  for (const markdown of [' ', 'unclosed $x', '$\\unknowncommand{x}$', 'bad $$x']) assert.throws(() => validateCourseMarkdown(markdown));
+});
 
 test('read, upload, modify, index, publish and delete each enforce native sessions and roles', async () => {
   const id = randomUUID();

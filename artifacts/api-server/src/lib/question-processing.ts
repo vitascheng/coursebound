@@ -41,7 +41,7 @@ export async function processTutorQuestion(input: QuestionInput, actor: Actor, l
         capture = await beginSharedExchange(actor.id, version, claim?.topic.id ?? input.conversationKey!, input.message, problemId,
           claim ? { conversationId: claim.topic.id, exchangeId: claim.row.id } : undefined);
       }
-      if (!capture) sharing = { status: 'not_shared', message: 'Full-chat sharing is off, changed, or was not authorized when this question was first submitted. This reply was not added to the instructor archive.' };
+      if (!capture) sharing = { status: 'not_shared', message: 'Teaching-analysis permission is off, changed, or was not authorized when this question was first submitted. This reply was not contributed to teaching analysis.' };
     } catch {
       log.warn('Could not confirm full-chat question capture');
       sharing = { status: 'failed', message: 'Archiving this question could not be confirmed. Check your shared conversations before retrying.' };
@@ -62,7 +62,7 @@ export async function processTutorQuestion(input: QuestionInput, actor: Actor, l
     if (problemId && !await hasCourseProblem(fileActor, problemId)) {
       result = { ...unavailableProblemGuidance(), content: 'The source exercise is no longer available to this account. Your saved history remains readable. This topic keeps its original source binding and cannot silently switch to another textbook or solution.' };
     } else {
-      result = problemId ? await liveProblemGuidance(input.message, history, problemId, solutionRevealed, fileActor) : await liveGuidance(input.message, history, retrievalHint, fileActor);
+      result = problemId ? await liveProblemGuidance(input.message, history, problemId, solutionRevealed, fileActor) : await liveGuidance(input.message, history, retrievalHint, fileActor, claim?.topic.handoutContext);
     }
   } catch {
     log.warn('Live guidance unavailable; serving labeled reviewed fallback');
@@ -89,7 +89,7 @@ export async function processTutorQuestion(input: QuestionInput, actor: Actor, l
       try {
         const stored = await finishSharedExchange(capture, result);
         sharing = stored
-          ? { status: 'shared', conversationId: capture.conversationId, message: 'This question and AI reply are saved for verified course instructors.' }
+          ? { status: 'shared', conversationId: capture.conversationId, message: 'Saved for AI-assisted teaching analysis. Instructors cannot browse the original chat.' }
           : { status: 'not_shared', message: 'Sharing was withdrawn, or the topic was deleted while the AI was answering. This reply is not shared.' };
       } catch {
         log.warn('Could not confirm instructor-shared reply save');

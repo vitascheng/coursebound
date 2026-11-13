@@ -22,4 +22,6 @@ export interface TutorConversation {
   exchangeCount: number;
   /** @minimum 0 */
   latestSequence: number;
+  /** @nullable */
+  handoutWidgetId?: string | null;
 }
