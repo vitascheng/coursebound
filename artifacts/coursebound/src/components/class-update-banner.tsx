@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { RotateCcw, Triangle } from 'lucide-react';
+import { Megaphone, RotateCcw, Triangle } from 'lucide-react';
 import { ClassUpdateMarkdown } from '@/components/class-update-markdown';
 import { useClassUpdateQuery } from '@/lib/class-update';
 import { seenClassUpdates, shouldAutoExpandClassUpdate } from '@/lib/class-update-visibility';
@@ -52,7 +52,7 @@ function UpdateDisclosure({ actor, body, version, error, retry }: { actor: strin
       {open && (
         <section id={panelId} aria-label="Course update" data-testid="panel-class-update"
           className="absolute right-0 top-full z-30 mt-2 max-h-[min(60dvh,32rem)] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-4 text-[13px] shadow-lg [overflow-wrap:anywhere]">
-          <h2 className="mb-2 font-display text-lg font-semibold text-primary">Course update</h2>
+          <h2 className="mb-2 flex items-center gap-2 font-display text-lg font-semibold text-primary"><Megaphone aria-hidden className="h-4 w-4 shrink-0 text-accent" />Course update</h2>
           {error ? (
             <p role="status" className="text-xs text-muted-foreground">
               Class update unavailable.{' '}
