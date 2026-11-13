@@ -5,7 +5,7 @@ import {
   listTutorExchanges, useListTutorExchanges, useSendQuestion,
   type Guidance, type TutorConversation, type TutorExchange,
 } from '@workspace/api-client-react';
-import { AlertTriangle, ArrowUp, BookMarked, ChevronUp, CloudOff, Loader2, Lock, PencilLine, RotateCcw, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, ArrowUp, BookMarked, ChevronUp, CloudOff, Loader2, PencilLine, RotateCcw, ShieldAlert } from 'lucide-react';
 import { MathMarkdown } from '@/components/math-markdown';
 import { CitationChipLabel } from '@/components/citation-label';
 import { SharingStatus } from '@/components/sharing-status';
@@ -346,14 +346,6 @@ export function SavedTopicChat({
               {inFlight || creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}
             </button>
           </div>
-          <p data-testid="text-saved-privacy" className="mt-1.5 flex items-start gap-1.5 px-2 text-[11px] leading-snug text-muted-foreground">
-            <Lock className="mt-0.5 h-3 w-3 shrink-0 text-[hsl(var(--sage))]" />
-            <span>
-              {topicId ? 'Saved to your account; only you can list and reopen this topic.' : 'Sending starts a topic saved to your account; only you can list and reopen it.'}
-              {' '}{sharing.active ? 'Full-chat sharing is on: new turns here are also shared with instructors, and shared replies use only earlier shared turns.' : 'Sharing is off, so new turns are not shared with teachers. Only explicitly shared turns ever reach teachers.'}
-              {' '}Unsent drafts stay in this tab. Shift+Enter for a new line.
-            </span>
-          </p>
         </form>
         <div ref={endRef} />
       </div>

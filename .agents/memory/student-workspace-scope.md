@@ -20,6 +20,12 @@ The student homepage should not have a right-hand Course materials or sharing-se
 
 **How to apply:** Keep the homepage focused on learning and conversations. Do not restore a files/sharing drawer as a mobile substitute. Preserve the history-topic navigation, resource library, and background concept aggregation without displaying the settings there.
 
+Do not place the long saved-topic, sharing, unsent-draft, and keyboard-shortcut explanation below the question composer.
+
+**Why:** The creator explicitly asked to remove that paragraph as another source of clutter.
+
+**How to apply:** Preserve saving, sharing choices, draft handling, and keyboard behavior without restoring their explanatory paragraph beneath the input. Keep privacy details and controls on Privacy.
+
 Course updates should be unobtrusive: no empty announcement area, and a real update can expand when the learner wants to read it.
 
 **Why:** The creator asked to retain updates without compromising the homepage's simpler appearance.
