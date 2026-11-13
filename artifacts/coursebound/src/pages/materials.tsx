@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight, FileSearch,
 import { useCourse } from '@/hooks/use-course';
 import { MathMarkdown, MathText } from '@/components/math-markdown';
 import { cn } from '@/lib/utils';
-import { TEXTBOOK, SLIDES, textbookPages, formattedFor, lectureGuides, lectureLocationForSource, textbookUnits, textbookProblems, textbookProblemUnits, textbookLocationForSource, textbookReadingForSource, problemById, supplementaryDocuments, supplementaryTopics, supplementaryTopicForNote, supplementaryVideos, supplementaryNoteGroups, supplementaryGroupForNote } from '@workspace/course-content';
+import { formattedFor, lectureGuides, lectureLocationForSource, textbookUnits, textbookProblems, textbookProblemUnits, textbookLocationForSource, textbookReadingForSource, problemById, supplementaryDocuments, supplementaryTopics, supplementaryTopicForNote, supplementaryVideos, supplementaryNoteGroups, supplementaryGroupForNote } from '@workspace/course-content';
 import { LectureLibrary, LectureOverview, StudyPage, LectureNotFound, cardHref, lectureHref, libraryHref } from '@/components/lecture-library';
 import { TextbookContents, TextbookUnitView, TextbookSectionView, ProblemContents, ProblemUnitView, ProblemSectionView, ProblemPage, SolutionTag, Crumbs, textbookHref, problemsHref, sectionLabel, bookPageLabel, problemSectionsFor } from '@/components/textbook-library';
 import { SupplementaryLibrary, supplementaryHref } from '@/components/supplementary-library';
@@ -28,7 +28,7 @@ const clip = (s: string, n = 140) => (s.length > n ? `${s.slice(0, n)}…` : s);
 type Hit = { href: string; where: string; title: string; text?: string; kind: 'unit' | 'section' | 'problem' | 'note' | 'shared'; problemKind?: 'published' | 'ai' | 'unavailable' };
 
 export default function MaterialsPage() {
-  const { course, loading, bundled } = useCourse();
+  const { course, loading } = useCourse();
   const search = useSearch();
   const [, navigate] = useLocation();
   const params = new URLSearchParams(search);
@@ -191,11 +191,6 @@ export default function MaterialsPage() {
   else if (collection === 'notes') body = <SupplementaryLibrary notes={notes} hidden={shared.synced ? hidden : undefined} topicId={topicParam} documentId={documentParam} videoId={videoParam} groupId={groupParam} page={pdfPage} />;
   else body = (
     <div className="animate-in fade-in slide-in-from-bottom-1 duration-300">
-      <div className="mb-3 inline-flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-wider">
-        <span className="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-accent">Textbook-connected demo</span>
-        <span className="rounded-full border border-border bg-card px-2.5 py-1 text-muted-foreground">Not approved by real faculty</span>
-        <span data-testid="text-material-source" className="rounded-full border border-border bg-card px-2.5 py-1 text-muted-foreground">{bundled ? 'Bundled copy' : 'Served by course API'}</span>
-      </div>
       <p className="font-mono text-sm text-muted-foreground">{course.code}</p>
       <h1 data-testid="text-course-title" className="font-display text-4xl font-semibold leading-tight text-primary md:text-5xl">{course.title}</h1>
       <p className="mt-2 text-lg text-muted-foreground">{course.topic}</p>
@@ -249,14 +244,6 @@ export default function MaterialsPage() {
 
       {!shared.synced && <p data-testid="text-materials-bundled-defaults" className="mt-6 text-xs text-muted-foreground">Showing the original bundled sources. Sign in to see files your instructor has shared with the class.</p>}
 
-      <details className="mt-8 rounded-xl border border-card-border bg-card/70 p-4 text-sm">
-        <summary className="cursor-pointer font-semibold">Sources, licensing, and how pages were prepared</summary>
-        <p className="mt-3 leading-relaxed text-foreground/80">{course.description}</p>
-        <p className="mt-3"><span className="font-semibold">{TEXTBOOK.title}</span> by {TEXTBOOK.author}, v{TEXTBOOK.version}. {textbookPages.length} indexed pages. <a href={TEXTBOOK.website} target="_blank" rel="noreferrer" className="text-primary underline">Author's website</a> · <a href={TEXTBOOK.licenseUrl} target="_blank" rel="noreferrer" className="text-primary underline">{TEXTBOOK.license}</a>. Adaptations here (typesetting, section structure, AI reference solutions) are shared under the same licence and are not endorsed by the author or course faculty.</p>
-        <p className="mt-2"><span className="font-semibold">{SLIDES.title}</span> by {SLIDES.instructors}. {SLIDES.course} · {SLIDES.term}. {slideSequence.length} indexed slides; cite as sC-pN. Rights remain with the instructors.</p>
-        <p className="mt-2">Supplementary PDFs have AI-organized, LaTeX-typeset study pages with source-page references and an unchanged original PDF to download. Original rights remain with their authors; the summaries are not author-approved. They are reading resources, not new tutor citation sources or generated answer sets.</p>
-        <p className="mt-2 text-muted-foreground">Readable view: the raw PDF text was re-typeset into Markdown with LaTeX by Claude (claude-fable-5-1) and rendered with KaTeX. Each page keeps an "Original extraction" toggle and lists any reconstruction that should be verified against the PDF.</p>
-      </details>
     </div>
   );
 

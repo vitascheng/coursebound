@@ -6,7 +6,7 @@
 - [Long-lived preview failures](preview-runtime-diagnosis.md) — a clean page capture does not rule out a runtime failure in an existing cached/HMR session.
 - [Preview JSX instrumentation](preview-jsx-instrumentation.md) — explicit generic type arguments on JSX tags can pass tsc yet break the dev preview transform.
 - [Instructor workspace scope](instructor-materials-scope.md) — chat-first; textbook replacement; browser-local document history; isolated read-only instructor preview.
-- [Student workspace scope](student-workspace-scope.md) — compact prompts/input, textbook/slides home shortcuts, non-scrolling navigation, uniform material cards, confirmed sharing toggles.
+- [Student workspace scope](student-workspace-scope.md) — compact prompts/input, no right sidebar, sharing and source notices on Privacy, non-scrolling navigation, uniform material cards.
 - [Classroom discussion](classroom-discussion-scope.md) — public student–professor Q&A stays separate from private AI chat; students control AI rewrites before sending.
 - [Andrew mailbox verification](andrew-mailbox-recovery.md) — six-digit codes for new signup and both roles' recovery; matching passwords; no teacher activation.
 - [Gmail sender changes](gmail-sender-authorization.md) — authorize and verify the intended mailbox; an already-connected integration card does not switch accounts.

@@ -32,6 +32,12 @@ On Handout → All materials, Textbook should have the same visual treatment as 
 
 **How to apply:** Preserve equal visual emphasis when restyling the collection directory; do not reintroduce a special textbook tint or border.
 
+Put source, licensing, and page-preparation explanations on Privacy, not in the Handout directory.
+
+**Why:** The creator asked to move this entire notice out of Handout because explanatory remarks occupy space and detract from the learning interface.
+
+**How to apply:** Preserve the complete author credits, licence links, and preparation caveats in Privacy. Keep Handout focused on finding and reading materials; this does not remove essential file-availability or current-edition status.
+
 Both enabling and disabling the “Share your chat” concept-tag checkbox require explicit confirmation. Cancelling must leave the sharing preference unchanged.
 
 **Why:** The creator requested confirmation for both directions, with differently colored Cancel and Confirm buttons, to avoid accidental changes.
