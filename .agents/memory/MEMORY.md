@@ -20,3 +20,4 @@
 - [Schema migration safety](schema-migration-safety.md) — nullable uniqueness can trigger unsafe truncation prompts; a successful exit alone does not prove changes applied.
 - [Uploaded-file integrity](uploaded-file-integrity.md) — upload completion does not revoke signed PUTs; seal immutable bytes and separate AI preparation from faculty verification.
 - [Post-merge setup boundaries](post-merge-runtime-budget.md) — routine setup must not require optional media or activate teachers; budget explicit migrations separately.
+- [Upload concurrency test isolation](upload-concurrency-tests.md) — separate schemas still share advisory locks; accelerated lease clocks must not control pooled-connection eviction.

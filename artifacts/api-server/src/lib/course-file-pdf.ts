@@ -4,18 +4,20 @@ import katex from 'katex';
 import { anthropic } from '@workspace/integrations-anthropic-ai';
 import { CourseFileError } from './course-file-data';
 
-export async function extractPdf(bytes: Buffer): Promise<string[]> {
+export async function extractPdf(bytes: Buffer, signal?: AbortSignal): Promise<string[]> {
+  signal?.throwIfAborted();
   const text = await new Promise<string>((resolve, reject) => {
-    const child = spawn('pdftotext', ['-layout', '-enc', 'UTF-8', '-', '-'], { stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn('pdftotext', ['-layout', '-enc', 'UTF-8', '-', '-'], { stdio: ['pipe', 'pipe', 'pipe'], signal, killSignal: 'SIGKILL' });
     const chunks: Buffer[] = []; let size = 0, ended = false;
     const timer = setTimeout(() => { child.kill('SIGKILL'); reject(new CourseFileError(422, 'PDF extraction timed out. Upload a smaller, text-based PDF.')); }, 45000);
     child.stdout.on('data', chunk => { size += chunk.length; if (size > 12000000) { child.kill('SIGKILL'); reject(new CourseFileError(422, 'The extracted PDF exceeds the supported text limit.')); } else chunks.push(chunk); });
     child.stderr.resume();
-    child.on('error', () => { clearTimeout(timer); reject(new CourseFileError(503, 'The PDF text-extraction service is unavailable.')); });
+    child.on('error', () => { clearTimeout(timer); reject(signal?.aborted ? signal.reason : new CourseFileError(503, 'The PDF text-extraction service is unavailable.')); });
     child.on('close', code => { clearTimeout(timer); ended = true; if (code !== 0) reject(new CourseFileError(422, 'This PDF cannot be extracted. Check that it is unencrypted and contains selectable text.')); else resolve(Buffer.concat(chunks).toString('utf8')); });
     child.stdin.on('error', () => { if (!ended) child.kill(); });
     child.stdin.end(bytes);
   });
+  signal?.throwIfAborted();
   const result = text.replace(/\r\n/g, '\n').split('\f');
   if (!result.at(-1)?.trim()) result.pop();
   if (!result.length || result.length > 800 || result.reduce((n, s) => n + s.trim().length, 0) < 30) throw new CourseFileError(422, 'Use a text-based PDF with 1–800 pages. Scanned pages need OCR before upload.');

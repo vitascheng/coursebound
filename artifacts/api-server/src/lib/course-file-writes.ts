@@ -6,7 +6,8 @@ import { courseFileUploadLimit } from '@workspace/course-content';
 import { CourseFileError, assertFileActor, assertRevision, ensureCourseFiles, courseFileManifest, resourceDto, versionDto, type FileActor } from './course-file-data';
 import { courseStorage, storageConfigured } from './course-storage';
 import { extractPdf } from './course-file-pdf';
-import { activeFileLease, FILE_LEASE_MS, FILE_UPLOAD_TTL_MS, uploadWindowClosed } from './course-upload-policy';
+import { activeFileLease, ownsFileLease, FILE_UPLOAD_TTL_MS, uploadWindowClosed } from './course-upload-policy';
+import { startUploadLease, uploadLeaseLost } from './course-upload-lease';
 
 export { FILE_LEASE_MS } from './course-upload-policy';
 
@@ -54,20 +55,27 @@ export async function completeFileUpload(actor: FileActor, id: string, input: Co
     if (row.objectPath || !['pending_upload', 'failed'].includes(row.status)) throw new CourseFileError(409, 'This version has already been completed.');
     if (uploadWindowClosed(row, Date.now())) throw new CourseFileError(409, 'This upload ticket has expired. Start a new upload.');
     if (activeFileLease(row, Date.now())) throw new CourseFileError(409, 'This upload is already being verified.');
-    await tx.update(versions).set({ leaseId: lease, leasedAt: new Date(), error: null }).where(eq(versions.id, id));
-    return row;
+    const leasedAt = new Date();
+    await tx.update(versions).set({ leaseId: lease, leasedAt, error: null }).where(eq(versions.id, id));
+    return { ...row, leasedAt };
   });
+  const verification = startUploadLease(id, v.resourceId, lease, v.leasedAt);
   try {
-    const sealed = await courseStorage.seal(id, actor.id, v.size, v.contentType);
+    const sealed = await verification.run(() => courseStorage.seal(id, actor.id, v.size, v.contentType, verification.signal));
     const isPdf = v.contentType === 'application/pdf';
-    const extracted = sealed.pdf ? await extractPdf(sealed.pdf) : sealed.text !== null ? [sealed.text] : [];
+    const extracted = sealed.pdf ? await verification.run(() => extractPdf(sealed.pdf!, verification.signal)) : sealed.text !== null ? [sealed.text] : [];
+    // No heartbeat can race the terminal write. The locked transaction below
+    // still checks the durable deadline, including after any lock wait.
+    verification.stop();
+    verification.assertActive();
     const result = await db.transaction(async tx => {
       await tx.select().from(manifests).where(eq(manifests.id, 'course')).for('update');
       const [r] = await tx.select().from(resources).where(eq(resources.id, v.resourceId)).for('update');
       const [current] = await tx.select().from(versions).where(eq(versions.id, id)).for('update');
       // A paused worker must not publish bytes that maintenance could already
       // have collected, even if maintenance itself crashed before committing.
-      if (!r || r.deletedAt || current.leaseId !== lease || !current.leasedAt || Date.now() >= current.leasedAt.getTime() + FILE_LEASE_MS) throw new CourseFileError(409, 'This upload was superseded, its verification lease expired or its resource was archived.');
+      if (!r || r.deletedAt || !current || current.objectPath ||
+          !['pending_upload', 'failed'].includes(current.status) || !ownsFileLease(current, lease, Date.now())) throw uploadLeaseLost();
       if (extracted.length) {
         await tx.delete(pages).where(eq(pages.versionId, id));
         for (let i = 0; i < extracted.length; i += 40) await tx.insert(pages).values(extracted.slice(i, i + 40).map((rawText, j) => {
@@ -83,10 +91,11 @@ export async function completeFileUpload(actor: FileActor, id: string, input: Co
     });
     return versionDto(result, true);
   } catch (error) {
+    verification.stop();
     const message = error instanceof CourseFileError ? error.message : 'The uploaded file could not be verified. Check the file and try a new upload.';
     await db.update(versions).set({ status: 'failed', error: message, leaseId: null, leasedAt: null, revision: sql`${versions.revision} + 1` }).where(and(eq(versions.id, id), eq(versions.leaseId, lease)));
     throw error instanceof CourseFileError ? error : new CourseFileError(422, message);
-  }
+  } finally { verification.stop(); }
   // Never delete a sealed result based solely on a failed COMMIT response:
   // PostgreSQL may have committed before the connection failed. Maintenance
   // waits out the ticket/lease and rechecks every durable binding instead.

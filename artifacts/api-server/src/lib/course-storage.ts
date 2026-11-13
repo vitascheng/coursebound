@@ -1,5 +1,6 @@
 import { Storage } from '@google-cloud/storage';
 import { createHash, randomUUID } from 'node:crypto';
+import { addAbortSignal } from 'node:stream';
 import { FILE_UPLOAD_TTL_MS } from './course-upload-policy';
 import { Readable } from 'node:stream';
 export type TemporaryObjectKind = 'staging' | 'versions';
@@ -93,19 +94,25 @@ export const courseStorage = {
       throw error;
     }
   },
-  async seal(id: string, owner: string, expectedSize: number, expectedType: string) {
+  async seal(id: string, owner: string, expectedSize: number, expectedType: string, signal?: AbortSignal) {
+    signal?.throwIfAborted();
     const staging = object(privatePath(`staging/${id}`));
     const [metadata] = await staging.getMetadata();
+    signal?.throwIfAborted();
     if (Number(metadata.size) !== expectedSize || metadata.contentType?.split(';')[0] !== expectedType) throw new Error('Uploaded size or content type does not match the requested file.');
     const pinned = object(privatePath(`staging/${id}`), String(metadata.generation));
     const hash = createHash('sha256'), chunks: Buffer[] = [];
     let prefix = Buffer.alloc(0), size = 0;
-    for await (const data of pinned.createReadStream()) {
+    const stream = pinned.createReadStream();
+    if (signal) addAbortSignal(signal, stream);
+    for await (const data of stream) {
+      signal?.throwIfAborted();
       const chunk = Buffer.from(data); hash.update(chunk); size += chunk.length;
       if (size > expectedSize) throw new Error('Uploaded file grew beyond its declared size.');
       if (prefix.length < 4096) prefix = Buffer.concat([prefix, chunk]).subarray(0, 4096);
       if (expectedType === 'application/pdf' || expectedType === 'text/plain') chunks.push(chunk);
     }
+    signal?.throwIfAborted();
     if (size !== expectedSize || !validMagic(prefix, expectedType)) throw new Error('The file bytes do not match the declared format.');
     const text = expectedType === 'text/plain' ? new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)) : null;
     const path = privatePath(`versions/${id}/${randomUUID()}`);
@@ -113,10 +120,14 @@ export const courseStorage = {
     // A copy may succeed before a process/network failure. Leave unknown
     // generations for maintenance, never delete an unpinned destination.
     await pinned.copy(final, { preconditionOpts: { ifGenerationMatch: 0 } });
+    signal?.throwIfAborted();
     await final.setMetadata({ metadata: { 'custom:aclPolicy': JSON.stringify({ owner, visibility: 'private' }) } });
+    signal?.throwIfAborted();
     const [sealed] = await final.getMetadata();
+    signal?.throwIfAborted();
     // Upload URLs only ever address staging. Reusing one cannot mutate a sealed version.
-    await courseStorage.removeGeneration(privatePath(`staging/${id}`), String(metadata.generation)).catch(() => undefined);
+    // Only maintenance removes staging: extraction can still fail, or an old
+    // copy request can finish after a new worker has taken over this upload.
     return { objectPath: path, generation: String(sealed.generation), sha256: hash.digest('hex'), pdf: expectedType === 'application/pdf' ? Buffer.concat(chunks) : null,
       text };
   },
