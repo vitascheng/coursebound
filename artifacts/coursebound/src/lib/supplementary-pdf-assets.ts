@@ -1,13 +1,14 @@
-// Missing unrelated originals must not stop every materials route (including stored video) from loading.
-const originals = import.meta.glob<string>([
-  '@assets/Yeet_Session_9_5_1794084931914.pdf',
-  '@assets/Combinatorial_Game_Theory___Sprague_Grundy_Theorem_1794084931914.pdf',
-], { eager: true, query: '?url', import: 'default' });
-const original = (filename: string) => Object.entries(originals).find(([path]) => path.endsWith(`/${filename}`))?.[1];
+// Only genuine originals restored into this tracked directory may be bundled.
+// Missing originals must not stop any materials route from loading.
+const originals = import.meta.glob<string>('../assets/supplementary/*.pdf', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
 
-// Vite bundles these small, owner-supplied course assets with hashed, base-aware URLs.
+// Vite generates hashed, base-aware URLs; missing files remain explicitly unavailable.
 // This is not a runtime upload or a class-wide file publishing API.
-export const supplementaryPdfAssets: Record<string, string | undefined> = {
-  'supp-yeet-session': original('Yeet_Session_9_5_1794084931914.pdf'),
-  'supp-sprague-grundy': original('Combinatorial_Game_Theory___Sprague_Grundy_Theorem_1794084931914.pdf'),
+export const supplementaryPdfAssets: Partial<Record<string, string>> = {
+  'supp-yeet-session': originals['../assets/supplementary/Yeet_Session_9_5_1794084931914.pdf'],
+  'supp-sprague-grundy': originals['../assets/supplementary/Combinatorial_Game_Theory___Sprague_Grundy_Theorem_1794084931914.pdf'],
 };

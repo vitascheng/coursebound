@@ -16,7 +16,8 @@ test('the two uploaded PDFs have distinct topic-based homes and preserve their s
   assert.equal(new Set(supplementaryDocuments.map(document => document.id)).size, 2);
   for (const document of supplementaryDocuments) {
     assert.ok(supplementaryTopics.some(topic => topic.id === document.topicId));
-    assert.ok(existsSync(new URL(`../../attached_assets/${document.filename}`, import.meta.url)));
+    assert.ok(existsSync(new URL(`../../artifacts/coursebound/src/assets/supplementary/${document.filename}`, import.meta.url)),
+      `Genuine original has not been restored: ${document.filename}`);
     assert.ok(document.authors && document.description);
     for (const entry of document.contents) assert.ok(Number.isInteger(entry.page) && entry.page >= 1 && entry.page <= document.pageCount);
     for (const id of document.relatedTopicIds) assert.ok(supplementaryTopics.some(topic => topic.id === id));
@@ -54,6 +55,14 @@ test('every PDF manifest entry is wired to an original PDF asset', () => {
     assert.ok(assets.includes(document.filename));
     assert.ok(assets.includes(`'${document.id}'`));
   }
+  assert.match(assets, /import\.meta\.glob/);
+  assert.doesNotMatch(assets, /@assets\//);
+  const reader = readFileSync(new URL('../../artifacts/coursebound/src/components/supplementary-reading.tsx', import.meta.url), 'utf8');
+  assert.match(reader, /pdfUrl \?/);
+  assert.match(reader, /status-original-unavailable-/);
+  assert.match(reader, /The original PDF is currently unavailable/);
+  assert.match(reader, /button-open-pdf-/);
+  assert.match(reader, /href=\{pdfUrl\} target="_blank" rel="noopener noreferrer"/);
 });
 
 test('LaTeX proofwriting keeps its supplementary category and original deep link, not a PDF or tutor source', () => {
@@ -103,7 +112,7 @@ test('both documents have complete, source-bound native study pages', () => {
     const set = supplementaryReadingSets[document.id];
     assert.equal(readings.length, document.pageCount);
     assert.equal(set.model, 'claude-fable-5-1');
-    const original = readFileSync(new URL(`../../attached_assets/${document.filename}`, import.meta.url));
+    const original = readFileSync(new URL(`../../artifacts/coursebound/src/assets/supplementary/${document.filename}`, import.meta.url));
     assert.equal(set.sourceSha256, createHash('sha256').update(original).digest('hex'));
     readings.forEach((reading, index) => {
       assert.equal(reading.number, index + 1);

@@ -19,4 +19,4 @@
 - [Personal tutor continuity](personal-tutor-history.md) — account-owned saved topics serve the learner; personal saving does not authorize teacher access.
 - [Schema migration safety](schema-migration-safety.md) — nullable uniqueness can trigger unsafe truncation prompts; a successful exit alone does not prove changes applied.
 - [Uploaded-file integrity](uploaded-file-integrity.md) — upload completion does not revoke signed PUTs; seal immutable bytes and separate AI preparation from faculty verification.
-- [Post-merge runtime budget](post-merge-runtime-budget.md) — setup must allow authorized media migration and verification, not just dependency installation.
+- [Post-merge setup boundaries](post-merge-runtime-budget.md) — routine setup must not require optional media or activate teachers; budget explicit migrations separately.

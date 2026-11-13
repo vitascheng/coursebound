@@ -9,6 +9,8 @@
     "test:material-layout": "tsx --test ./tests/student-material-layout.test.mjs",
     "test:instructor-pdf": "tsx --test ./tests/instructor-pdf.test.mjs",
     "test:supplementary": "tsx --test ./tests/supplementary-materials.test.mjs",
+    "restore:supplementary": "tsx ./src/restore-supplementary-pdfs.ts",
+    "test:post-merge": "node --test ./tests/post-merge-setup.test.mjs",
     "curate-supplementary": "tsx ./src/curate-supplementary-readings.ts",
     "hello": "tsx ./src/hello.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",

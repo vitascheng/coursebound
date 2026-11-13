@@ -59,6 +59,8 @@ Class updates are a separate shared feature: authenticated class members read th
 
 Local account setup uses `scripts/post-merge.sh`: apply the additive account migration before Drizzle schema sync, then reserve the owner-approved teacher Andrew IDs from the API server configuration. Never force a user-table truncation to add a nullable unique ID. Legacy account cleanup retains/anonymizes historical class questions and replies and never deletes local Andrew ID accounts or resets active passwords.
 
+Routine setup does not activate teacher credentials or migrate/publish optional recordings. Run those management utilities separately only for an explicit owner-authorized operation with the required source file or preserved storage object available. An empty media bucket must not block normal setup.
+
 Teacher activation is an explicit owner operation using the API server's `manage-accounts.ts` utility and `COURSEBOUND_TEACHER_INITIAL_PASSWORD` in secure configuration. Do not pass passwords on the command line, store them in source, or invent a default if the secure value is absent. Reserved teachers have no usable credential until activation. Activated teachers must change the temporary password (12+ characters) before accessing course discussions or instructor tools; students choose 8+ character passwords. Passwords use independently salted scrypt hashes. Password changes revoke other sessions.
 
 The browser account provider is `@workspace/auth-web`; all login, registration, logout and password-change UI must use this single context rather than competing generated auth mutation state. Account requests are disabled in Offline Demo. Failed background checks preserve same-account unsent drafts but never retain permission.

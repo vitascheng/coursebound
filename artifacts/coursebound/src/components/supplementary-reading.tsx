@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
-import { ArrowLeft, ChevronLeft, ChevronRight, Download, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, ExternalLink, ShieldAlert } from 'lucide-react';
 import { supplementaryReadingsFor, supplementaryReadingFor, supplementaryTopics, type SupplementaryDocument } from '@workspace/course-content';
 import { MathMarkdown } from '@/components/math-markdown';
 import { Crumbs } from '@/components/textbook-library';
@@ -13,6 +13,7 @@ export function SupplementaryReadingPage({ document, page }: { document: Supplem
   const number = typeof page === 'number' && Number.isInteger(page) && page > 0 ? page : 1;
   const reading = supplementaryReadingFor(document.id, number);
   const topic = supplementaryTopics.find(item => item.id === document.topicId)!;
+  const pdfUrl = supplementaryPdfAssets[document.id];
   const previous = reading && reading.number > 1 ? reading.number - 1 : undefined;
   const next = reading && reading.number < readings.length ? reading.number + 1 : undefined;
   const go = (target: number) => navigate(supplementaryHref(topic.id, document.id, target));
@@ -90,10 +91,20 @@ export function SupplementaryReadingPage({ document, page }: { document: Supplem
       <footer className="mt-6 rounded-xl border border-card-border bg-card/70 p-5">
         <h2 className="font-display text-lg font-semibold text-primary">Original source</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">These AI-organized notes are an adaptation, not a verbatim transcript or an author-approved edition. Original rights remain with {document.authors}. Check the unchanged PDF for the full text and context.</p>
-        {supplementaryPdfAssets[document.id] ? <a href={supplementaryPdfAssets[document.id]} download={document.filename} data-testid={`button-download-pdf-${document.id}`}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">
-          <Download className="h-4 w-4" />Download original PDF
-        </a> : <p role="status" className="mt-4 text-sm text-muted-foreground">The original PDF is unavailable in this build. It must be restored before it can be downloaded.</p>}
+        {pdfUrl ? <div className="mt-4 flex flex-wrap items-center gap-3">
+          <a href={pdfUrl} target="_blank" rel="noopener noreferrer" data-testid={`button-open-pdf-${document.id}`}
+            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary">
+            <ExternalLink className="h-4 w-4" />Open original PDF
+          </a>
+          <a href={pdfUrl} download={document.filename} data-testid={`button-download-pdf-${document.id}`}
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">
+            <Download className="h-4 w-4" />Download original PDF
+          </a>
+        </div> : <p role="status" data-testid={`status-original-unavailable-${document.id}`}
+          className="mt-4 rounded-lg border border-accent/30 bg-accent/5 p-4 text-sm">
+          The original PDF is currently unavailable. The study notes remain readable, but are not a substitute for the original.
+          Please ask the course instructor to restore the source file.
+        </p>}
       </footer>
     </section>
   );

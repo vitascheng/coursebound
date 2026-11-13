@@ -1,9 +1,9 @@
 ---
-name: Post-merge runtime budget
-description: Allow setup time for authorized durable-media migrations, not just dependency installation.
+name: Post-merge setup boundaries and runtime budget
+description: Keep routine setup independent of optional media and account activation; budget explicit migrations separately.
 ---
-Budget post-merge setup for the full authorized initialization, including durable-media transfer and integrity verification. Do not shorten its timeout based only on dependency installation speed.
+Routine post-merge setup must be repeatable without optional original media or teacher-activation credentials. Activating accounts and preserving, migrating or publishing media are separate, explicitly owner-authorized operations.
 
-**Why:** A healthy first-run migration of a large course recording exceeded the short setup timeout after account and schema initialization had already succeeded. The timeout was not evidence that the migration was stuck.
+**Why:** A preserved recording can exist in one environment but be absent in a fresh fork or empty storage bucket. Requiring it during every setup blocks unrelated work, and repeating an earlier activation request does not authorize automatic future account activation.
 
-**How to apply:** Keep enough bounded time for required data migrations, preserve their idempotent behavior, and verify the complete setup and workflow reconciliation before reporting recovery.
+**How to apply:** Keep normal installation, additive schema preparation and credential-free account reservation separate from owner operations. Give an explicit large-media migration enough time for byte transfer and integrity verification rather than sizing it like a dependency install.

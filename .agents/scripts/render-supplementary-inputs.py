@@ -12,7 +12,7 @@ SOURCES = {
     "supp-sprague-grundy": "Combinatorial_Game_Theory___Sprague_Grundy_Theorem_1794084931914.pdf",
 }
 for source_id, filename in SOURCES.items():
-    source = ROOT / "attached_assets" / filename
+    source = ROOT / "artifacts/coursebound/src/assets/supplementary" / filename
     document = pymupdf.open(source)
     pages = []
     for number, page in enumerate(document, 1):
