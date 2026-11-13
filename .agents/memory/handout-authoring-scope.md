@@ -14,6 +14,12 @@ Editing a course page, saving its shared faculty draft, and publishing its stude
 
 **How to apply:** Keep a saved draft separate from the live page; validate referenced files before publication. Preserve local edits on conflict, require explicit discard/reload choices, and move a section/chapter with its descendants. AI widgets reuse private account-owned tutor conversations, not a teacher-readable shared transcript.
 
+Publishing is never a finalization or edit lock. Instructors must be able to return to editing a published Handout repeatedly, and authoring should occupy the full viewport rather than a narrow library column.
+
+**Why:** The creator explicitly requested continued editing after publication and full-screen authoring because the embedded editor was too small.
+
+**How to apply:** Keep an obvious instructor edit entry on the live page, keep edits separate from the student-visible version until republished, and preserve unfinished edits while previewing the live page. Do not let publication status or delayed role verification permanently select a read-only authoring mode.
+
 AI widgets are for instructor-defined educational uses, not a fixed chapter-Q&A template. Each widget needs an editable name and purpose/instructions.
 
 **Why:** When offered chapter-specific Q&A, instructor-defined uses, or a generic chat entry, the creator explicitly chose instructor-defined uses.

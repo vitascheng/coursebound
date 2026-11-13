@@ -84,6 +84,36 @@ test('publishing cannot expose unreviewed files and succeeds only after the file
   assert.deepEqual((await get('/handout', student).expect(200)).body.document, document);
 });
 
+test('a published Handout remains editable through repeated save, reload and republish cycles', async () => {
+  let current = (await get('/instructor/handout').expect(200)).body;
+  let live: HandoutDocument = document;
+  assert.ok(current.publishedAt);
+  assert.deepEqual(current.draft, live);
+  for (const description of ['First edit after publishing.', 'Another edit after republishing.', document.description]) {
+    const edited: HandoutDocument = { ...document, description };
+    const saved = (await save(current.revision, edited).expect(200)).body;
+    assert.equal(saved.revision, current.revision + 1);
+    assert.equal(saved.hasUnpublishedChanges, true);
+    assert.deepEqual(saved.draft, edited);
+    assert.deepEqual(saved.document, live);
+    assert.deepEqual((await get('/handout', student).expect(200)).body.document, live);
+
+    // A fresh editor load still gets an editable draft, not just the student-visible document.
+    const reopened = (await get('/instructor/handout').expect(200)).body;
+    assert.equal(reopened.revision, saved.revision);
+    assert.deepEqual(reopened.draft, edited);
+    assert.deepEqual(reopened.document, live);
+
+    current = (await publish(reopened.revision).expect(200)).body;
+    assert.equal(current.revision, reopened.revision + 1);
+    assert.equal(current.hasUnpublishedChanges, false);
+    assert.deepEqual(current.draft, edited);
+    assert.deepEqual(current.document, edited);
+    assert.deepEqual((await get('/handout', student).expect(200)).body.document, edited);
+    live = edited;
+  }
+});
+
 test('reordering and moving a chapter persist without changing its children or silently publishing', async () => {
   const current = (await get('/instructor/handout').expect(200)).body;
   const reordered: HandoutDocument = { ...document, nodes: [

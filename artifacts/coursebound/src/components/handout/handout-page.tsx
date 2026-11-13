@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useGetHandout, getGetHandoutQueryKey } from '@workspace/api-client-react';
-import { Eye, PencilRuler, RotateCcw } from 'lucide-react';
+import { PencilRuler, RotateCcw } from 'lucide-react';
 import { useClassroomAccess } from '@/lib/classroom-access';
 import { conflictText, POLL_MS } from '@/lib/course-files';
 import { cn } from '@/lib/utils';
@@ -15,23 +16,60 @@ export function HandoutPage({ startInEdit }: { startInEdit: boolean }) {
 }
 
 function HandoutForActor({ actor, instructor, startInEdit }: { actor: string; instructor: boolean; startInEdit: boolean }) {
-  const [mode, setMode] = useState<'edit' | 'student'>(instructor && startInEdit ? 'edit' : 'student');
-  const editing = instructor && mode === 'edit';
+  // The requested mode is kept separately from the role: ?edit=1 survives async role verification,
+  // and only a server-verified instructor ever sees the editor.
+  const [wantEdit, setWantEdit] = useState(startInEdit);
+  const editing = instructor && wantEdit;
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  // Fullscreen editor owns the viewport: lock page scroll while open, restore it afterwards.
+  useEffect(() => {
+    if (!editing) return;
+    const prev = document.body.style.overflow;
+    const y = window.scrollY;
+    document.body.style.overflow = 'hidden';
+    // Keep focus inside the editor: the covered app becomes inert. The overlay and Radix dialogs/menus
+    // portal to <body>, outside #root, so they stay interactive.
+    const entry = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const root = document.getElementById('root');
+    const wasInert = root?.inert ?? false;
+    if (root) root.inert = true;
+    const focusFrame = requestAnimationFrame(() => {
+      const target = document.querySelector<HTMLElement>('[data-testid="button-exit-editor"]') ?? overlayRef.current;
+      target?.focus();
+    });
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      if (root) root.inert = wasInert;
+      document.body.style.overflow = prev;
+      window.scrollTo({ top: y });
+      requestAnimationFrame(() => entry?.isConnected && entry.focus({ preventScroll: true }));
+    };
+  }, [editing]);
+
   return (
     <div className="mt-8">
       {instructor && (
-        <div role="tablist" aria-label="Handout mode" className="mb-4 inline-flex rounded-full border border-border bg-card p-0.5 text-xs font-semibold shadow-sm">
-          {([['edit', 'Edit', PencilRuler], ['student', 'Student view', Eye]] as const).map(([m, label, Icon]) => (
-            <button key={m} role="tab" type="button" aria-selected={mode === m} onClick={() => setMode(m)} data-testid={`button-handout-mode-${m}`}
-              className={cn('inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition', mode === m ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-primary')}>
-              <Icon className="h-3.5 w-3.5" />{label}
-            </button>
-          ))}
+        <div data-testid="bar-handout-instructor" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/[0.04] px-4 py-3">
+          <p className="min-w-0 text-sm text-muted-foreground"><span className="font-semibold text-primary">You are viewing what students see.</span> The Handout stays editable after publishing.</p>
+          <button type="button" onClick={() => setWantEdit(true)} data-testid="button-open-handout-editor"
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground transition active:scale-95">
+            <PencilRuler className="h-4 w-4" />Edit Handout
+          </button>
         </div>
       )}
-      {/* Editor stays mounted in Student view so unsaved text survives the toggle. */}
-      {instructor && <div className={cn(!editing && 'hidden')}><HandoutEditor actor={actor} onStudentView={() => setMode('student')} /></div>}
-      {!editing && <PublishedHandout actor={actor} />}
+      {/* Editor stays mounted (hidden) while previewing, so unsaved text survives. Rendered fullscreen above the course chrome;
+          dialogs and menus portal at z-50, above this layer. */}
+      {instructor && createPortal(
+        <div ref={overlayRef} tabIndex={-1} role="dialog" aria-modal={editing} aria-label="Handout editor" data-testid="overlay-handout-editor"
+          className={cn('fixed inset-0 z-[45] overflow-y-auto overflow-x-hidden overscroll-contain bg-background', !editing && 'hidden')}>
+          <div className="w-full px-3 pb-24 sm:px-6 lg:px-10">
+            <HandoutEditor actor={actor} onStudentView={() => setWantEdit(false)} />
+          </div>
+        </div>,
+        document.body,
+      )}
+      <PublishedHandout actor={actor} />
     </div>
   );
 }
