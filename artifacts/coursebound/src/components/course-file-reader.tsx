@@ -164,8 +164,7 @@ export function CourseFileReader({ versionId, page }: { versionId: string; page?
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-          <p className="text-xs text-muted-foreground">Shared by your instructor. Readable pages were re-typeset from the original; the original file is authoritative.</p>
+        <div className="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
           <DownloadOriginal version={v} />
         </div>
       </div>

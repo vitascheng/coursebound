@@ -140,13 +140,10 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">{children}</main>
       <SharingWelcome />
-      <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-border/70 px-4 pb-10 pt-5 text-xs text-muted-foreground md:px-8">
-        <span>CourseBound only includes materials approved by real faculty.</span>
+      <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 border-t border-border/70 px-4 pb-10 pt-5 text-xs text-muted-foreground md:px-8">
         <span className="flex items-center gap-2">
-              {offlineReady ? (
+              {offlineReady && (
                 <span data-testid="status-offline-ready" className="inline-flex items-center gap-1 text-[hsl(var(--sage))]"><CheckCircle2 className="h-3.5 w-3.5" />Offline ready ({offlineReady.ok} files, {offlineReady.at})</span>
-              ) : (
-                <span data-testid="status-offline-ready">Not yet prepared for reload without network</span>
               )}
               <button data-testid="button-prepare-offline" onClick={prepareOffline} disabled={preparing}
                 className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-0.5 font-medium text-foreground transition hover:border-primary disabled:opacity-60">

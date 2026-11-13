@@ -58,10 +58,6 @@ export function SupplementaryReadingPage({ document, page }: { document: Supplem
       <Link href={supplementaryHref(topic.id)} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="h-4 w-4" />{topic.title}</Link>
       <h1 className="mt-3 font-display text-3xl font-semibold leading-tight text-primary">{document.title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">Source: {document.authors} · {document.date}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
-        <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-accent">AI-organized study notes</span>
-        <span className="text-muted-foreground">Summarized and re-typeset · original PDF below</span>
-      </div>
 
       {readings.length > 0 && <label className="mt-5 block text-xs font-semibold text-muted-foreground">
         Choose a study page
@@ -89,9 +85,7 @@ export function SupplementaryReadingPage({ document, page }: { document: Supplem
       </div>}
       <div className="mt-4">{pagination}</div>
       <footer className="mt-6 rounded-xl border border-card-border bg-card/70 p-5">
-        <h2 className="font-display text-lg font-semibold text-primary">Original source</h2>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">These AI-organized notes are an adaptation, not a verbatim transcript or an author-approved edition. Original rights remain with {document.authors}. Check the unchanged PDF for the full text and context.</p>
-        {pdfUrl ? <div className="mt-4 flex flex-wrap items-center gap-3">
+        {pdfUrl ? <div className="flex flex-wrap items-center gap-3">
           <a href={pdfUrl} target="_blank" rel="noopener noreferrer" data-testid={`button-open-pdf-${document.id}`}
             className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary">
             <ExternalLink className="h-4 w-4" />Open original PDF
@@ -102,8 +96,7 @@ export function SupplementaryReadingPage({ document, page }: { document: Supplem
           </a>
         </div> : <p role="status" data-testid={`status-original-unavailable-${document.id}`}
           className="mt-4 rounded-lg border border-accent/30 bg-accent/5 p-4 text-sm">
-          The original PDF is currently unavailable. The study notes remain readable, but are not a substitute for the original.
-          Please ask the course instructor to restore the source file.
+          The original PDF is currently unavailable. Please ask your instructor to restore it.
         </p>}
       </footer>
     </section>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
-import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight, Eye, EyeOff, FileText, Lightbulb, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight, Eye, EyeOff, Lightbulb, ShieldAlert, Sparkles } from 'lucide-react';
 import { MathMarkdown, MathText } from '@/components/math-markdown';
 import { ProblemChat } from '@/components/problem-chat';
 import { cn } from '@/lib/utils';
@@ -81,10 +81,6 @@ function UnitRow({ number, title, meta, href, testid, chips }: { number: string;
   );
 }
 
-function Licence() {
-  return <p className="mt-3 text-xs text-muted-foreground">Adapted from <span className="font-semibold">{TEXTBOOK.title}</span> by {TEXTBOOK.author}, v{TEXTBOOK.version}, under <a href={TEXTBOOK.licenseUrl} target="_blank" rel="noreferrer" className="underline hover:text-primary">{TEXTBOOK.license}</a>. Adaptations are not endorsed by the author or by course faculty.</p>;
-}
-
 /* ================= Textbook ================= */
 
 export function TextbookContents() {
@@ -93,8 +89,6 @@ export function TextbookContents() {
       <Crumbs items={[{ label: 'Materials', href: '/materials' }, { label: 'Textbook' }]} />
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Textbook</p>
       <h1 data-testid="text-textbook-title" className="mt-1 font-display text-4xl font-semibold leading-tight text-primary md:text-5xl">{TEXTBOOK.title}</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">Read by chapter, then by section. Each section opens as a short run of typeset pages you can step through.</p>
-      <Licence />
       <ol className="mt-8 space-y-3">
         {textbookUnits.map(u => (
           <li key={u.id}><UnitRow number={u.number} title={u.title} href={textbookHref(u.id)} testid={`link-textbook-${u.id}`}
@@ -195,8 +189,6 @@ export function ProblemContents() {
       <Crumbs items={[{ label: 'Materials', href: '/materials' }, { label: 'Additional Problem Set' }]} />
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Exercises from the textbook</p>
       <h1 data-testid="text-problems-title" className="mt-1 font-display text-4xl font-semibold leading-tight text-primary md:text-5xl">Additional Problem Set</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">One exercise at a time, by chapter and section. Solutions stay hidden until you ask for them. Answers printed in the book are marked as such; where the book has none, an AI reference solution is clearly labelled.</p>
-      <Licence />
       {textbookProblemUnits.length === 0 ? (
         <div data-testid="empty-problems" className="mt-8 space-y-3">
           {[0, 1, 2].map(i => <div key={i} className="h-20 animate-pulse rounded-xl border border-card-border bg-card/70" />)}
@@ -358,18 +350,16 @@ export function ProblemPage({ problem, navigate }: { problem: TextbookProblem; n
         )}
 
         {!solutionText ? (
-          <p data-testid="text-solution-unavailable" className="mt-8 rounded-lg border border-dashed border-border bg-secondary/40 p-4 text-sm text-muted-foreground">No solution is available for this problem. The book does not print one, and no reference solution has been prepared. Work it through, then use the tutor below to check your reasoning.</p>
+          <p data-testid="text-solution-unavailable" className="mt-6 text-sm text-muted-foreground">No solution is available for this problem.</p>
         ) : (
           <div className="mt-8">
             <button onClick={() => setShowSolution(v => !v)} aria-expanded={showSolution} aria-controls="problem-solution" data-testid="button-show-problem-solution"
               className={cn('inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition active:scale-[0.98]', showSolution ? 'border border-border bg-background text-foreground hover:border-primary' : 'bg-primary text-primary-foreground shadow-md hover:-translate-y-0.5')}>
               {showSolution ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}{showSolution ? 'Hide solution' : problem.solutionKind === 'unavailable' ? 'Show solution status' : 'Show solution'}
             </button>
-            {!showSolution && <p className="mt-2 text-xs text-muted-foreground">Try it on paper first. {problem.solutionKind === 'ai' ? 'This one is an AI reference solution, not a published answer.' : problem.solutionKind === 'published' ? 'This answer is printed in the book.' : 'This exercise has an unresolved question or a stated limitation.'}</p>}
             {showSolution && (
               <div id="problem-solution" data-testid="text-problem-solution" className={cn('mt-4 animate-in fade-in slide-in-from-top-1 rounded-xl border p-5 duration-300 margin-rule', problem.solutionKind === 'ai' ? 'border-accent/40 bg-accent/[0.05]' : 'border-[hsl(var(--sage)/0.35)] bg-[hsl(var(--sage)/0.06)]')}>
                 <div className="mb-3 flex flex-wrap items-center gap-2"><SolutionTag kind={problem.solutionKind} /></div>
-                {problem.solutionKind === 'ai' && <p className="mb-3 text-xs text-foreground/75">Written by AI in the style of the book and lectures, because the book prints no answer for this exercise. It is not a published answer; check each step.</p>}
                 <MathMarkdown source={solutionText} compact />
                 {problem.checks.length > 0 && (
                   <div className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
@@ -377,7 +367,7 @@ export function ProblemPage({ problem, navigate }: { problem: TextbookProblem; n
                     <ul className="mt-1 list-disc space-y-1 pl-4">{problem.checks.map((c, i) => <li key={i}><MathText source={c} /></li>)}</ul>
                   </div>
                 )}
-                {problem.answerPages.length > 0 && <p className="mt-3 text-xs text-muted-foreground">{problem.solutionKind === 'published' ? meta.label : 'Published hint'}: PDF {problem.answerPages.map(n => `p. ${n}`).join(', ')}{problem.solutionKind === 'ai' && '. The AI reference solution was prepared separately.'}</p>}
+                {problem.answerPages.length > 0 && <p className="mt-3 text-xs text-muted-foreground">{problem.solutionKind === 'published' ? meta.label : 'Published hint'}: PDF {problem.answerPages.map(n => `p. ${n}`).join(', ')}</p>}
               </div>
             )}
           </div>
@@ -388,7 +378,6 @@ export function ProblemPage({ problem, navigate }: { problem: TextbookProblem; n
           <p className="mt-3 whitespace-pre-wrap font-mono text-xs leading-relaxed text-foreground/80">{problem.rawText}</p>
         </details>
 
-        <p className="mt-6 flex flex-wrap items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground"><FileText className="h-3.5 w-3.5" />Exercise from {TEXTBOOK.title}, {TEXTBOOK.author} · {TEXTBOOK.license}. Not endorsed by the author or course faculty.</p>
       </article>
 
       <ProblemChat key={`conversation-${problem.id}`} problemId={problem.id} solutionRevealed={showSolution} />

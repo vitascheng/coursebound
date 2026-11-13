@@ -43,7 +43,7 @@ export function SupplementaryLibrary({ notes: allNotes, topicId, documentId, vid
     <div className="animate-in fade-in slide-in-from-bottom-1 duration-300">
       <Crumbs items={[{ label: 'Materials', href: '/materials' }, { label: 'Supplementary materials', href: topic ? supplementaryHref() : undefined }, ...(topic ? [{ label: topic.title }] : [])]} />
       <h1 className="font-display text-4xl font-semibold text-primary">{topic?.title ?? 'Supplementary materials'}</h1>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{topic?.description ?? 'Browse by mathematical topic. Read AI-organized study pages, watch video sessions, or download the original PDFs.'}</p>
+      {topic && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{topic.description}</p>}
       <p className="mt-2 font-mono text-xs text-muted-foreground">{topic ? 'Topic collection' : `${visibleTopics.length} topics · ${listedDocuments.length} PDFs · ${listedVideos.length} video · ${notes.length} short notes${additionalFiles.length ? ` · ${additionalFiles.length} instructor files` : ''}`}</p>
       <div className="mt-6 space-y-5">
         {topics.length === 0 && additionalFiles.length === 0 && <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">Your instructor has not published any supplementary materials yet.</p>}
@@ -66,7 +66,9 @@ export function SupplementaryLibrary({ notes: allNotes, topicId, documentId, vid
                       <span className="min-w-0 flex-1">
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">Video session · 1 h 50 min · Sign in to watch</span>
                         <span className="mt-1 block font-display text-lg font-semibold group-hover:text-primary">{item.title}</span>
-                        <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">{item.description}</span>
+                        {published.get(item.id)?.description && published.get(item.id)?.description !== item.description && (
+                          <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">{published.get(item.id)?.description}</span>
+                        )}
                       </span>
                       <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" />
                     </Link>
@@ -102,7 +104,7 @@ export function SupplementaryLibrary({ notes: allNotes, topicId, documentId, vid
                 {groupNotes.map(note => (
                   <li key={note.id}><Link href={`/materials?s=${note.id}`} data-testid={`button-open-${note.id}`} className="group flex items-center gap-3 px-5 py-4 transition hover:bg-secondary/50">
                     <FileText className="h-4 w-4 shrink-0 text-accent" />
-                    <span className="flex-1"><span className="block text-[11px] text-muted-foreground">Short demo note · {note.title}</span><span className="font-display text-lg font-semibold group-hover:text-primary">{note.section}</span></span>
+                    <span className="flex-1"><span className="block text-[11px] text-muted-foreground">Note · {note.title}</span><span className="font-display text-lg font-semibold group-hover:text-primary">{note.section}</span></span>
                     <ArrowRight className="h-4 w-4 text-muted-foreground" />
                   </Link></li>
                 ))}

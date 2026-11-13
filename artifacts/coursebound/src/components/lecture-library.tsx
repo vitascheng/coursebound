@@ -62,7 +62,6 @@ function ExamNotice({ exam, standalone = false }: { exam: typeof lectureExams[nu
         <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground"><GraduationCap aria-hidden="true" className="h-3.5 w-3.5" />Lecture {exam.number} · Exam day</p>
         <Heading className="mt-1 font-display text-2xl font-semibold text-primary">{exam.title}</Heading>
         <p className="mt-2 font-display text-lg font-semibold text-accent">{exam.message}</p>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Read carefully, keep your reasoning clear, and take it one step at a time.</p>
       </div>
     </div>
   );
@@ -109,8 +108,6 @@ export function LectureLibrary() {
       <Crumbs items={[{ label: 'Handout', href: '/materials' }, { label: 'Lecture revision library' }]} />
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">{SLIDES.title}</p>
       <h1 data-testid="text-lecture-library-title" className="mt-1 font-display text-4xl font-semibold leading-tight text-primary md:text-5xl">Lecture revision library</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">Each lecture is broken into a few focused sections, and each section into single study pages: one concept, one worked example, or one practice prompt at a time. Rehearse the reasoning; open the original slide only to check.</p>
-      <p className="mt-3 text-xs text-muted-foreground">Rights to the lecture material remain with {SLIDES.instructors}. Study pages are adapted for this demo and are not endorsed by the instructors.</p>
 
       <div className="relative mt-6">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -192,7 +189,6 @@ export function LectureOverview({ lecture }: { lecture: LectureGuide }) {
     const h = window.location.hash.slice(1);
     if (h) document.getElementById(h)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [lecture.id]);
-  const excludedCount = lecture.excluded.reduce((n, e) => n + e.sourceIds.length, 0);
 
   return (
     <div key={lecture.id} className="animate-in fade-in slide-in-from-bottom-1 duration-300">
@@ -243,20 +239,6 @@ export function LectureOverview({ lecture }: { lecture: LectureGuide }) {
           </li>
         ))}
       </ol>
-
-      {excludedCount > 0 && (
-        <details data-testid="details-excluded" className="mt-6 rounded-lg border border-border bg-card/50 p-4 text-sm">
-          <summary className="cursor-pointer text-muted-foreground">{excludedCount} original {excludedCount === 1 ? 'slide was' : 'slides were'} left out of these study pages — why?</summary>
-          <ul className="mt-3 space-y-2">
-            {lecture.excluded.map((e, k) => (
-              <li key={k} className="text-foreground/80">
-                {e.reason}{' '}
-                <span className="text-xs text-muted-foreground">({e.sourceIds.map((id, j) => <span key={id}>{j > 0 && ', '}<Link href={`/materials?s=${id}&original=1`} className="underline hover:text-primary">{sourceLabel(id)}</Link></span>)})</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
 
       <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-4 text-sm">
         {prev ? <Link href={lectureHref(prev)} data-testid="link-prev-lecture" className="inline-flex items-center gap-1 text-primary hover:underline"><ChevronLeft className="h-4 w-4" />Lecture {prev.number}</Link> : <span />}
@@ -328,9 +310,7 @@ export function StudyPage({ lecture, section, card, navigate }: { lecture: Lectu
           )}
           {card.kind === 'example' && !card.solution && <p className="mt-8 rounded-lg border border-dashed border-border bg-secondary/40 p-4 text-sm text-muted-foreground">The original slides do not include a worked solution for this example.</p>}
           {card.kind === 'practice' && !card.solution && (
-            <p data-testid="text-practice-note" className="mt-8 rounded-lg border border-accent/30 bg-accent/5 p-4 text-sm text-foreground/80">
-              <span className="font-semibold text-accent">No solution is provided for this one.</span> The lecture slides leave it as an exercise. Write your own attempt, then check your reasoning with the tutor or in class.
-            </p>
+            <p data-testid="text-practice-note" className="mt-6 text-sm text-muted-foreground">No solution is provided for this exercise.</p>
           )}
 
           {card.kind !== 'example' && !card.solution && card.checks.length > 0 && (
@@ -342,11 +322,10 @@ export function StudyPage({ lecture, section, card, navigate }: { lecture: Lectu
 
           <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
             <BookMarked className="h-3.5 w-3.5" />
-            <span>Adapted from</span>
+            <span>Sources</span>
             {card.sourceIds.map(id => (
               <Link key={id} href={originalHref(id, card.id)} data-testid={`link-original-${id}`} className="font-semibold text-primary underline-offset-2 hover:underline">{sourceLabel(id)}</Link>
             ))}
-            <span className="w-full pt-1">Original source opens the slide as extracted. Rights remain with the instructors; not instructor-endorsed.</span>
           </div>
         </article>
 
@@ -364,7 +343,6 @@ export function StudyPage({ lecture, section, card, navigate }: { lecture: Lectu
             </Link>
           ) : <Link href={lectureHref(lecture)} data-testid="link-study-finish" className="rounded-xl border border-dashed border-border p-3 text-right text-xs text-muted-foreground hover:text-primary">End of Lecture {lecture.number} · back to overview</Link>}
         </div>
-        <p className="mt-3 hidden text-center text-xs text-muted-foreground md:block">Tip: use the arrow keys to move between pages</p>
       </div>
 
       <aside className="hidden 2xl:block">
@@ -395,11 +373,9 @@ function SolutionReveal({ cardId, solution, sourceIds, checks, ai = false }: { c
           shown ? 'border border-border bg-background text-foreground hover:border-primary' : 'bg-primary text-primary-foreground shadow-md hover:-translate-y-0.5')}>
         {shown ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}{shown ? 'Hide solution' : 'Show solution'}
       </button>
-      {!shown && <p className="mt-2 text-xs text-muted-foreground">Try it on paper first. {ai ? 'An AI reference solution is available, following the lecture methods.' : 'The solution comes from the lecture slides.'}</p>}
       {shown && (
         <div id="study-solution" data-testid="text-solution" className={cn('mt-4 animate-in fade-in slide-in-from-top-1 rounded-xl border p-5 duration-300 margin-rule', ai ? 'border-accent/40 bg-accent/[0.05]' : 'border-[hsl(var(--sage)/0.35)] bg-[hsl(var(--sage)/0.06)]')}>
           <p className={cn('mb-2 text-[11px] font-semibold uppercase tracking-[0.2em]', ai ? 'text-accent' : 'text-[hsl(var(--sage))]')}>{ai ? 'AI reference solution' : 'Solution'}</p>
-          {ai && <p className="mb-3 text-xs text-foreground/75">Prepared by AI using the lecture definitions, notation, and proof-writing style. This is not an instructor-written or approved answer; check the reasoning as you study.</p>}
           <MathMarkdown source={solution} compact />
           {checks.length > 0 && (
             <div className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
@@ -408,7 +384,7 @@ function SolutionReveal({ cardId, solution, sourceIds, checks, ai = false }: { c
             </div>
           )}
           {sourceIds.length > 0 && (
-            <p className="mt-3 text-xs text-muted-foreground">{ai ? 'Course context, not a published answer: ' : 'From '}{sourceIds.map((id, j) => <span key={id}>{j > 0 && ', '}<Link href={originalHref(id, cardId)} className="underline hover:text-primary">{sourceLabel(id)}</Link></span>)}</p>
+            <p className="mt-3 text-xs text-muted-foreground">Sources: {sourceIds.map((id, j) => <span key={id}>{j > 0 && ', '}<Link href={originalHref(id, cardId)} className="underline hover:text-primary">{sourceLabel(id)}</Link></span>)}</p>
           )}
         </div>
       )}

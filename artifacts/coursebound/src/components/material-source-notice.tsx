@@ -1,4 +1,5 @@
-import { TEXTBOOK, SLIDES, textbookPages } from '@workspace/course-content';
+import { TEXTBOOK, SLIDES, textbookPages, lectureGuides } from '@workspace/course-content';
+import { Link } from 'wouter';
 import { useCourse } from '@/hooks/use-course';
 
 /** Source credits and preparation details belong with the privacy disclosures. */
@@ -24,10 +25,36 @@ export function MaterialSourceNotice() {
         {' '}Original rights remain with their authors; the summaries are not author-approved.
         {' '}They are reading resources, not new tutor citation sources or generated answer sets.
       </p>
+      <p>
+        Lecture study pages are adapted for this app and are not endorsed by the instructors.
+        {' '}Solutions labelled "AI reference solution" are AI-prepared adaptations, not published or instructor-approved answers.
+        {' '}Original source links and downloads remain available on the reading pages, together with any page-specific mathematical clarifications.
+      </p>
       <p className="text-muted-foreground">
         Readable view: the raw PDF text was re-typeset into Markdown with LaTeX by Claude (claude-fable-5-1) and rendered with KaTeX.
         {' '}Each page keeps an "Original extraction" toggle and lists any reconstruction that should be verified against the PDF.
       </p>
+      <details className="mt-4">
+        <summary className="cursor-pointer font-semibold">Lecture slide preparation details</summary>
+        {lectureGuides.filter(lecture => lecture.excluded.length > 0).map(lecture => (
+          <div key={lecture.number} className="mt-3">
+            <p className="font-semibold">Lecture {lecture.number}</p>
+            <ul>
+              {lecture.excluded.map((entry, index) => (
+                <li key={index}>
+                  {entry.reason}{' '}
+                  {entry.sourceIds.map((id, sourceIndex) => (
+                    <span key={id}>
+                      {sourceIndex > 0 && ', '}
+                      <Link href={`/materials?s=${encodeURIComponent(id)}&original=1`} className="text-primary underline">{id}</Link>
+                    </span>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </details>
     </div>
   );
 }

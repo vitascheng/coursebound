@@ -201,7 +201,6 @@ export default function MaterialsPage() {
     <div className="animate-in fade-in slide-in-from-bottom-1 duration-300">
       <p className="font-mono text-sm text-muted-foreground">{course.code}</p>
       <h1 data-testid="text-course-title" className="font-display text-4xl font-semibold leading-tight text-primary md:text-5xl">{course.title}</h1>
-      <p className="mt-2 text-lg text-muted-foreground">{course.topic}</p>
 
       <div className="relative mt-6">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -249,8 +248,6 @@ export default function MaterialsPage() {
           ))}
         </div>
       )}
-
-      {!shared.synced && <p data-testid="text-materials-bundled-defaults" className="mt-6 text-xs text-muted-foreground">Showing the original bundled sources. Sign in to see files your instructor has shared with the class.</p>}
 
     </div>
   );
@@ -402,17 +399,10 @@ function SourceReader({ source, formatted, view, setView, position, onPrev, onNe
             <ul className="mt-2 list-disc space-y-1 pl-5 text-foreground/80">{formatted.checks.map((c, i) => <li key={i}>{c}</li>)}</ul>
           </div>
         )}
-        <p className="mt-8 border-t border-border pt-3 text-xs text-muted-foreground">
-          {kind === 'textbook' && 'Source text by Clive Newstead, v0.7 · CC BY-SA 4.0 · re-typeset from PDF extraction; not endorsed by the author or faculty. '}
-          {kind === 'slides' && 'Lecture slide excerpt, 21-128/15-151 · rights remain with the instructors · re-typeset from PDF extraction. "Your turn" prompts are exercises, not answers. '}
-          {kind === 'notes' && 'Supplementary demo note, not faculty material. '}
-          A source excerpt is not a completed answer to your assignment.
-        </p>
       </div>
 
       <div className="mt-4 flex items-center justify-between text-sm">
         <button onClick={onPrev} disabled={!onPrev} className="inline-flex items-center gap-1 text-primary underline disabled:opacity-30"><ChevronLeft className="h-4 w-4" />Previous page</button>
-        <span className="hidden text-xs text-muted-foreground md:inline">Tip: use the arrow keys</span>
         {endLabel ? <Link href={endLabel.href} data-testid="link-reader-end-section" className="inline-flex items-center gap-1 text-primary underline">{endLabel.label}<ArrowRight className="h-4 w-4" /></Link>
           : <button onClick={onNext} disabled={!onNext} className="inline-flex items-center gap-1 text-primary underline disabled:opacity-30">Next page<ChevronRight className="h-4 w-4" /></button>}
       </div>

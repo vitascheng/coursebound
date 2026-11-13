@@ -31,7 +31,7 @@ export function SupplementaryVideoPlayer({ video }: { video: SupplementaryVideo 
       <Crumbs items={[{ label: 'Materials', href: '/materials' }, { label: 'Supplementary materials', href: supplementaryHref() }, { label: topic.title, href: supplementaryHref(topic.id) }, { label: title }]} />
       <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-accent"><PlayCircle className="h-4 w-4" />Supplementary video · 1 h 50 min</p>
       <h1 className="mt-2 font-display text-3xl font-semibold leading-tight text-primary">{title}</h1>
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{available && resource ? resource.description : video.description}</p>
+      {available && resource?.description && resource.description !== video.description && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{resource.description}</p>}
       <div data-testid="status-video-publication" className="mt-5 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">{playback}</div>
       <Link href={supplementaryHref(topic.id)} className="mt-6 inline-flex items-center gap-1 text-sm text-primary underline"><ArrowLeft className="h-4 w-4" />Back to topic</Link>
     </section>
@@ -53,7 +53,6 @@ function VideoPlayback({ source, title, retryManifest }: { source: string; title
         <button type="button" onClick={() => { retryManifest(); setFailed(false); player.current?.load(); }} className="mt-2 font-semibold underline">Retry video</button>
       </div>}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">Press play to start. Use the player controls to seek, change volume or enter fullscreen.</p>
         <a href={source} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary underline"><ExternalLink className="h-3.5 w-3.5" />Open video directly</a>
       </div>
     </>

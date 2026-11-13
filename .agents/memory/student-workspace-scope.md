@@ -38,11 +38,11 @@ The Handout landing page should have one Supplementary materials entry, with sup
 
 **How to apply:** Keep this collection-first structure consistent for signed-in and signed-out views. Preserve broad-topic categories and nested note collections inside it, along with instructor publishing, hiding, and version controls.
 
-Put source, licensing, and page-preparation explanations on Privacy, not in the Handout directory.
+Put source, licensing, and page-preparation explanations on Privacy, not in the Handout directory or reading pages. Remove generic browsing instructions, demo disclaimers, repeated AI-preparation notes, and copyright boilerplate from the learning interface.
 
-**Why:** The creator asked to move this entire notice out of Handout because explanatory remarks occupy space and detract from the learning interface.
+**Why:** The creator repeatedly asked to remove all such notes, including the supplementary browsing introduction and the lecture-rights disclaimer, because they clutter the learning interface.
 
-**How to apply:** Preserve the complete author credits, licence links, and preparation caveats in Privacy. Keep Handout focused on finding and reading materials; this does not remove essential file-availability or current-edition status.
+**How to apply:** Preserve author credits, licence links, preparation caveats, and slide-exclusion details in Privacy. Keep titles, mathematical content, citations, downloads, necessary availability/current-edition status, and concise answer-provenance labels. Do not confuse page-specific mathematical corrections or explicit sharing authorization with removable boilerplate.
 
 Both enabling and disabling the “Share your chat” concept-tag checkbox require explicit confirmation. Cancelling must leave the sharing preference unchanged.
 
