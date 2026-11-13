@@ -5,16 +5,20 @@ import { supplementaryHref, supplementaryVideoHref, supplementaryNoteGroupHref }
 import { Crumbs } from '@/components/textbook-library';
 import { SupplementaryVideoPlayer } from '@/components/supplementary-video';
 import { SupplementaryReadingPage } from '@/components/supplementary-reading';
+import type { SharedMaterial } from '@/lib/course-files';
+import { additionalSupplementaryFiles, visibleSupplementaryOriginals } from '@/lib/handout-directory';
 
 export { supplementaryHref } from '@/lib/supplementary-links';
 
 type Note = { id: string; title: string; section: string };
 
-export function SupplementaryLibrary({ notes: allNotes, topicId, documentId, videoId, groupId, page, hidden }: { notes: Note[]; topicId?: string; documentId?: string; videoId?: string; groupId?: string; page?: number; hidden?: ReadonlySet<string> }) {
+export function SupplementaryLibrary({ notes: allNotes, topicId, documentId, videoId, groupId, page, hidden, sharedMaterials }: { notes: Note[]; topicId?: string; documentId?: string; videoId?: string; groupId?: string; page?: number; hidden?: ReadonlySet<string>; sharedMaterials?: SharedMaterial[] }) {
   // Hidden or replaced built-ins leave the catalogue listing only; explicit document/video/note routes still open.
-  const notes = hidden?.size ? allNotes.filter(n => !hidden.has(n.id)) : allNotes;
-  const listedDocuments = hidden?.size ? supplementaryDocuments.filter(d => !hidden.has(d.id)) : supplementaryDocuments;
-  const listedVideos = hidden?.size ? supplementaryVideos.filter(v => !hidden.has(v.id)) : supplementaryVideos;
+  const published = new Map(sharedMaterials?.map(material => [material.id, material]));
+  const notes = visibleSupplementaryOriginals(allNotes, sharedMaterials, hidden).map(note => ({ ...note, section: published.get(note.id)?.title ?? note.section }));
+  const listedDocuments = visibleSupplementaryOriginals(supplementaryDocuments, sharedMaterials, hidden).map(document => ({ ...document, title: published.get(document.id)?.title ?? document.title }));
+  const listedVideos = visibleSupplementaryOriginals(supplementaryVideos, sharedMaterials, hidden).map(video => ({ ...video, title: published.get(video.id)?.title ?? video.title }));
+  const additionalFiles = additionalSupplementaryFiles(sharedMaterials ?? [], hidden ?? new Set());
   const topic = supplementaryTopics.find(item => item.id === topicId);
   const document = documentId ? supplementaryDocumentById(documentId) : undefined;
   const video = videoId ? supplementaryVideoById(videoId) : undefined;
@@ -29,18 +33,24 @@ export function SupplementaryLibrary({ notes: allNotes, topicId, documentId, vid
   if (document) return <SupplementaryReadingPage key={document.id} document={document} page={page} />;
   if (video) return <SupplementaryVideoPlayer key={video.id} video={video} />;
   if (noteGroup) return <NoteGroupContents group={noteGroup} notes={notes} />;
-  const topics = topic ? [topic] : supplementaryTopics;
+  const visibleTopics = supplementaryTopics.filter(group =>
+    listedDocuments.some(item => item.topicId === group.id) ||
+    listedVideos.some(item => item.topicId === group.id) ||
+    notes.some(note => group.noteIds.includes(note.id)),
+  );
+  const topics = topic ? [topic] : visibleTopics;
   return (
     <div className="animate-in fade-in slide-in-from-bottom-1 duration-300">
       <Crumbs items={[{ label: 'Materials', href: '/materials' }, { label: 'Supplementary materials', href: topic ? supplementaryHref() : undefined }, ...(topic ? [{ label: topic.title }] : [])]} />
       <h1 className="font-display text-4xl font-semibold text-primary">{topic?.title ?? 'Supplementary materials'}</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{topic?.description ?? 'Browse by mathematical topic. Read AI-organized study pages, watch video sessions, or download the original PDFs.'}</p>
-      <p className="mt-2 font-mono text-xs text-muted-foreground">{topic ? 'Topic collection' : `${supplementaryTopics.length} topics · ${listedDocuments.length} PDFs · ${listedVideos.length} video · ${notes.length} short notes`}</p>
+      <p className="mt-2 font-mono text-xs text-muted-foreground">{topic ? 'Topic collection' : `${visibleTopics.length} topics · ${listedDocuments.length} PDFs · ${listedVideos.length} video · ${notes.length} short notes${additionalFiles.length ? ` · ${additionalFiles.length} instructor files` : ''}`}</p>
       <div className="mt-6 space-y-5">
+        {topics.length === 0 && additionalFiles.length === 0 && <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">Your instructor has not published any supplementary materials yet.</p>}
         {topics.map(group => {
           const documents = listedDocuments.filter(item => item.topicId === group.id);
           const videos = listedVideos.filter(item => item.topicId === group.id);
-          const noteGroups = supplementaryNoteGroups.filter(item => item.topicId === group.id);
+          const noteGroups = supplementaryNoteGroups.filter(item => item.topicId === group.id && item.noteIds.some(id => notes.some(note => note.id === id)));
           const groupNotes = notes.filter(note => group.noteIds.includes(note.id) && !noteGroups.some(item => item.noteIds.includes(note.id)));
           return (
             <section key={group.id} data-testid={`section-supplementary-topic-${group.id}`} className="overflow-hidden rounded-xl border border-card-border bg-card">
@@ -81,7 +91,7 @@ export function SupplementaryLibrary({ notes: allNotes, topicId, documentId, vid
                     <Link href={supplementaryNoteGroupHref(group.id, item.id)} data-testid={`link-supplementary-group-${item.id}`} className="group flex items-start gap-3 px-5 py-4 transition hover:bg-secondary/50">
                       <BookOpen className="mt-1 h-5 w-5 shrink-0 text-accent" />
                       <span className="min-w-0 flex-1">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">Reading collection · {item.noteIds.length} sections</span>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">Reading collection · {item.noteIds.filter(id => notes.some(note => note.id === id)).length} sections</span>
                         <span className="mt-1 block font-display text-lg font-semibold group-hover:text-primary">{item.title}</span>
                         <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">{item.description}</span>
                       </span>
@@ -101,6 +111,28 @@ export function SupplementaryLibrary({ notes: allNotes, topicId, documentId, vid
             </section>
           );
         })}
+        {!topic && additionalFiles.length > 0 && (
+          <section data-testid="section-supplementary-instructor-files" className="overflow-hidden rounded-xl border border-card-border bg-card">
+            <header className="border-b border-border bg-secondary/35 px-5 py-4">
+              <h2 className="font-display text-xl font-semibold text-primary">Instructor files</h2>
+            </header>
+            <ul className="divide-y divide-border">
+              {additionalFiles.map(material => (
+                <li key={material.id}>
+                  <Link href={material.href} data-testid={`link-supplementary-file-${material.id}`} className="group flex items-start gap-3 px-5 py-4 transition hover:bg-secondary/50">
+                    <FileText className="mt-1 h-5 w-5 shrink-0 text-accent" />
+                    <span className="min-w-0 flex-1">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">{material.kind}{material.versionLabel ? ` · ${material.versionLabel}` : ''}</span>
+                      <span className="mt-1 block font-display text-lg font-semibold group-hover:text-primary">{material.title}</span>
+                      {material.description && <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">{material.description}</span>}
+                    </span>
+                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   );

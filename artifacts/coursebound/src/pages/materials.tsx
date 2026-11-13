@@ -11,6 +11,7 @@ import { SupplementaryLibrary, supplementaryHref } from '@/components/supplement
 import { supplementaryVideoHref, supplementaryNoteGroupHref } from '@/lib/supplementary-links';
 import { CourseFileReader, CourseFileSourceRedirect, CourseFileProblemView } from '@/components/course-file-reader';
 import { useCourseManifest, isNewProblemId, isNewSourceId, versionHref } from '@/lib/course-files';
+import { groupHandoutDirectory } from '@/lib/handout-directory';
 import { Archive, Share2, Video } from 'lucide-react';
 
 type Collection = 'home' | 'notes' | 'textbook' | 'problems' | 'slides';
@@ -136,7 +137,8 @@ export default function MaterialsPage() {
   const hidden = shared.hiddenBuiltins;
   const tbRes = shared.resource('textbook');
   const slidesRes = shared.resource('slides');
-  const listedSupplementary = [...notes, ...supplementaryDocuments, ...supplementaryVideos].filter(x => !hidden.has(x.id)).length;
+  const supplementary = groupHandoutDirectory(shared.materials, replacement?.resource.id).supplementary;
+  const listedSupplementary = supplementary.length;
   // Signed-in: only what the class manifest publishes. Explicit historical routes still open via direct links.
   const showTextbook = !shared.synced || !!tbRes;
   const showProblems = !shared.synced || !!tbRes;
@@ -188,7 +190,13 @@ export default function MaterialsPage() {
       <Link href={problemsHref()} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary underline"><ArrowLeft className="h-4 w-4" />Additional Problem Set</Link>
     </div>
   )) : unitParam && sectionParam ? <ProblemSectionView unitId={unitParam} sectionId={sectionParam} /> : unitParam ? <ProblemUnitView unitId={unitParam} /> : <ProblemContents />;
-  else if (collection === 'notes') body = <SupplementaryLibrary notes={notes} hidden={shared.synced ? hidden : undefined} topicId={topicParam} documentId={documentParam} videoId={videoParam} groupId={groupParam} page={pdfPage} />;
+  else if (collection === 'notes') body = shared.synced && shared.isError ? (
+    <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">
+      Could not load the supplementary materials. <button type="button" onClick={shared.refetch} data-testid="button-retry-supplementary" className="font-semibold underline">Retry</button>
+    </div>
+  ) : shared.synced && shared.isLoading ? (
+    <div aria-label="Loading supplementary materials" className="h-64 animate-pulse rounded-xl border border-card-border bg-card/70" />
+  ) : <SupplementaryLibrary notes={notes} hidden={shared.synced ? hidden : undefined} sharedMaterials={shared.synced ? supplementary : undefined} topicId={topicParam} documentId={documentParam} videoId={videoParam} groupId={groupParam} page={pdfPage} />;
   else body = (
     <div className="animate-in fade-in slide-in-from-bottom-1 duration-300">
       <p className="font-mono text-sm text-muted-foreground">{course.code}</p>
@@ -290,11 +298,12 @@ function DirectoryCard({ href, icon: Icon, title, meta, tag, testId }: { href: s
 
 const iconFor = (id: string, kind: string): IconType => id === 'textbook' || kind === 'Textbook' ? BookOpen : id === 'slides' || kind === 'Lecture slides' ? Presentation : /video/i.test(kind) ? Video : FileText;
 
-/** Signed-in Handout root: exactly the class manifest, in its authoritative order, one card per published resource. */
+/** Signed-in directory preserves the manifest, with supplementary files behind one collection entry. */
 function SharedDirectory() {
   const shared = useCourseManifest();
   const replacement = shared.replacementTextbook;
   const tbRes = shared.resource('textbook');
+  const { entries } = groupHandoutDirectory(shared.materials, replacement?.resource.id);
   if (shared.isLoading) return <div className="mt-8 grid gap-3 sm:grid-cols-2">{[0, 1, 2, 3].map(i => <div key={i} className="h-36 animate-pulse rounded-xl border border-card-border bg-card/70" />)}</div>;
   if (shared.isError) return (
     <div className="mt-8 rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">
@@ -307,9 +316,14 @@ function SharedDirectory() {
         <p className="mt-8 rounded-xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground">Your instructor has not published any materials yet.</p>
       ) : (
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          {shared.materials.map(m => (
-            <DirectoryCard key={m.id} testId={`link-directory-${m.id}`} href={m.href} icon={iconFor(m.id, m.kind)} title={m.title}
-              meta={m.description || m.kind} tag={`${m.kind}${m.versionLabel ? ` · ${m.versionLabel}` : ''}`} />
+          {entries.map(entry => entry.type === 'supplementary' ? (
+            <DirectoryCard key="supplementary-collection" testId="link-directory-notes" href={supplementaryHref()} icon={FileText}
+              title="Supplementary materials" meta={`${entry.resources.length} items · PDFs, videos and notes by topic`} />
+          ) : (
+            <DirectoryCard key={entry.resource.id} testId={`link-directory-${entry.resource.id}`} href={entry.resource.href}
+              icon={iconFor(entry.resource.id, entry.resource.kind)} title={entry.resource.title}
+              meta={entry.resource.description || entry.resource.kind}
+              tag={`${entry.resource.kind}${entry.resource.versionLabel ? ` · ${entry.resource.versionLabel}` : ''}`} />
           ))}
           {tbRes && !replacement && (
             <DirectoryCard testId="link-directory-problems" href={problemsHref()} icon={ListChecks} title="Additional Problem Set"
