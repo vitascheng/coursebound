@@ -91,7 +91,6 @@ export default function WorkspacePage() {
           </aside>
           <section className="min-w-0">
             <Header courseLabel={`${course.code} ${course.title}`} title="Reasoning workspace" />
-            <ClassUpdateBanner />
             {verifying ? <div className="mt-4"><TranscriptSkeleton /></div> : (
               <SessionChat sectionOf={sectionOf} notice={notice}
                 renderPrompts={({ messages: ms, draft, ask }) => renderPrompts({ messages: ms, draft, ask })} />
@@ -128,6 +127,7 @@ function Header({ courseLabel, title, titleEditor, onTopics, children }: { cours
           {children}
         </div>
       </div>
+      <ClassUpdateBanner />
     </div>
   );
 }
@@ -237,7 +237,6 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
             </div>
           )}
         </Header>
-        <ClassUpdateBanner />
 
         {badLink || missing ? (
           <Unavailable title={badLink ? 'That link is not a topic' : 'This topic is not available'}
