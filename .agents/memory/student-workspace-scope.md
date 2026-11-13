@@ -8,6 +8,12 @@ Keep two full-sentence question suggestions on separate rows, with the student's
 
 **How to apply:** Preserve this compact grouping when changing the student workspace. New conversations may offer varied course starting points; ongoing conversations should offer relevant follow-ups without generating assignment answers.
 
+Topic names must be editable directly in the main workspace heading, including before the first question.
+
+**Why:** The creator explicitly requested naming a new topic on the homepage without switching to the sidebar.
+
+**How to apply:** Keep naming available on the main page at desktop and phone sizes. Do not make sidebar controls the only way to rename a topic, and do not discard an unsent question when a new topic is named.
+
 The student homepage should not have a right-hand Course materials or sharing-settings sidebar. Course resources remain accessible through Handout; full-chat and concept-tag controls belong on Privacy.
 
 **Why:** After previously limiting the shortcuts to textbook and slides, the creator requested removing Course materials entirely from the sidebar and moving both sharing panels to Privacy to reduce clutter.

@@ -115,7 +115,7 @@ export function TopicRail({ actor, activeId, onSelect, onNew, onDeleted }: {
 }
 
 /** Inline rename bound to the version it started from; a conflict reloads and asks again. */
-export function RenameRow({ topic, actor, onDone }: { topic: TutorConversation; actor: string; onDone: () => void }) {
+export function RenameRow({ topic, actor, onDone, heading = false }: { topic: TutorConversation; actor: string; onDone: () => void; heading?: boolean }) {
   const qc = useQueryClient();
   const { toast } = useToast();
   const rename = useRenameTutorConversation();
@@ -125,6 +125,7 @@ export function RenameRow({ topic, actor, onDone }: { topic: TutorConversation; 
   useEffect(() => { inputRef.current?.select(); }, []);
 
   const save = () => {
+    if (rename.isPending) return;
     const next = title.trim().slice(0, 120);
     if (!next || next === topic.title) { onDone(); return; }
     const b = bound.current;
@@ -151,12 +152,12 @@ export function RenameRow({ topic, actor, onDone }: { topic: TutorConversation; 
   };
 
   return (
-    <li className="flex items-center gap-1 rounded-lg bg-card px-1.5 py-1.5 shadow-sm">
-      <input ref={inputRef} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} aria-label="Topic title" data-testid={`input-rename-topic-${topic.id}`}
-        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') onDone(); }}
-        className="min-w-0 flex-1 rounded border border-primary bg-background px-2 py-1 text-sm outline-none" />
+    <li className={cn('flex items-center gap-1 rounded-lg', heading ? 'max-w-2xl py-1' : 'bg-card px-1.5 py-1.5 shadow-sm')}>
+      <input ref={inputRef} value={title} maxLength={120} disabled={rename.isPending} onChange={(e) => setTitle(e.target.value)} aria-label="Topic title" data-testid={`input-rename-topic-${topic.id}`}
+        onKeyDown={(e) => { if (e.nativeEvent.isComposing) return; if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') onDone(); }}
+        className={cn('min-w-0 flex-1 rounded border border-primary bg-background px-2 py-1 outline-none disabled:opacity-60', heading ? 'font-display text-2xl font-semibold leading-tight md:text-[2rem]' : 'text-sm')} />
       <button type="button" onClick={save} disabled={rename.isPending} aria-label="Save title" data-testid={`button-save-rename-${topic.id}`} className="grid h-7 w-7 place-items-center rounded bg-primary text-primary-foreground disabled:opacity-50"><Check className="h-3.5 w-3.5" /></button>
-      <button type="button" onClick={onDone} aria-label="Cancel rename" data-testid={`button-cancel-rename-${topic.id}`} className="grid h-7 w-7 place-items-center rounded text-muted-foreground hover:bg-secondary"><X className="h-3.5 w-3.5" /></button>
+      <button type="button" onClick={onDone} disabled={rename.isPending} aria-label="Cancel rename" data-testid={`button-cancel-rename-${topic.id}`} className="grid h-7 w-7 place-items-center rounded text-muted-foreground hover:bg-secondary disabled:opacity-50"><X className="h-3.5 w-3.5" /></button>
     </li>
   );
 }

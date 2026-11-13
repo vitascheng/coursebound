@@ -10,13 +10,15 @@ import { ClassUpdateBanner } from '@/components/class-update-banner';
 import { SessionChat } from '@/components/session-chat';
 import { SavedTopicChat, TranscriptSkeleton, type PromptMessage } from '@/components/saved-topic-chat';
 import { TopicRail, RenameRow, ago } from '@/components/topic-rail';
+import { NewTopicNameEditor } from '@/components/new-topic-name-editor';
 import { DeleteTopicDialog } from '@/components/delete-topic-dialog';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useAppState } from '@/lib/app-state';
 import { STARTERS } from '@/lib/offline-data';
 import { workspacePrompts } from '@/lib/workspace-prompts';
 import { useCourse } from '@/hooks/use-course';
-import { isUuid, lastTopic, statusOf, titleFrom, topicKeys, useTutorAccess } from '@/lib/tutor-topics';
+import { isUuid, lastTopic, statusOf, titleFrom, topicDrafts, topicKeys, useTutorAccess } from '@/lib/tutor-topics';
+import { workspaceConversation } from '@/lib/conversation-identity';
 import { problemsHref } from '@/components/textbook-library';
 import { NewProblemTopicLink } from '@/components/new-problem-topic-link';
 import { isNewProblemId } from '@/lib/course-files';
@@ -110,15 +112,19 @@ function Notice({ icon, text, action, tone }: { icon: ReactNode; text: string; a
   );
 }
 
-function Header({ courseLabel, title, onTopics, children }: { courseLabel: string; title: ReactNode; onTopics?: () => void; children?: ReactNode }) {
+function Header({ courseLabel, title, titleEditor, onTopics, children }: { courseLabel: string; title: ReactNode; titleEditor?: ReactNode; onTopics?: () => void; children?: ReactNode }) {
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
-      <div className="flex min-w-0 items-start gap-2">
+      <div className="flex min-w-0 flex-1 items-start gap-2">
         {onTopics && <button type="button" onClick={onTopics} aria-label="Show your topics" data-testid="button-open-topics"
           className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-md border border-border bg-card lg:hidden"><PanelLeft className="h-4 w-4" /></button>}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="truncate font-mono text-[11px] text-muted-foreground">{courseLabel}</p>
-          <h1 className="font-display text-2xl font-semibold leading-tight text-foreground md:text-[2rem]" data-testid="text-topic-title">{title}</h1>
+          {titleEditor ? (
+            <><h1 className="sr-only">Edit topic name</h1>{titleEditor}</>
+          ) : (
+            <h1 className="font-display text-2xl font-semibold leading-tight text-foreground md:text-[2rem]" data-testid="text-topic-title">{title}</h1>
+          )}
           {children}
         </div>
       </div>
@@ -140,6 +146,9 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
   // Where the user is now; a late topic creation must not drag them back.
   const viewRef = useRef<string | null>(chatParam);
   viewRef.current = chatParam;
+  const viewVersion = useRef(0);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const [railOpen, setRailOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -161,21 +170,34 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
   useEffect(() => { if (topic) lastTopic.set(actor, 'workspace', topic.id); }, [topic, actor]);
   const remembered = !chatId ? lastTopic.get(actor, 'workspace') : null;
 
-  const open = (id: string | null) => { setRailOpen(false); setRenaming(false); setLocation(id ? `/?chat=${id}` : '/'); };
+  useEffect(() => { setRenaming(false); }, [chatParam]);
+  const open = (id: string | null) => { viewVersion.current += 1; setRailOpen(false); setRenaming(false); setLocation(id ? `/?chat=${id}` : '/'); };
   const onDeleted = (id: string) => { if (lastTopic.get(actor, 'workspace') === id) lastTopic.set(actor, 'workspace', null); if (id === chatId) open(null); };
 
-  const createTopic = async (q: string): Promise<TutorConversation> => {
-    const t = await create.mutateAsync({ data: { expectedAccountId: actor, kind: 'workspace', title: titleFrom(q) } });
+  const createWithTitle = async (name: string): Promise<TutorConversation> => {
+    const version = viewVersion.current;
+    const epoch = workspaceConversation.epoch();
+    const t = await create.mutateAsync({ data: { expectedAccountId: actor, kind: 'workspace', title: name } });
+    if (epoch !== workspaceConversation.epoch()) return t;
     qc.setQueryData(topicKeys.topic(actor, t.id), t);
     void qc.invalidateQueries({ predicate: (x) => x.queryKey[0] === topicKeys.listPrefix() });
-    // Navigate only if the user is still on the new-topic view; otherwise the turn is saved to the new topic quietly.
-    if (viewRef.current === null) setLocation(`/?chat=${t.id}`);
+    // Naming an empty topic must not discard a question already drafted on the homepage.
+    // A late response must not pull the user away from a newer topic or another account.
+    if (mounted.current && viewRef.current === null && version === viewVersion.current) {
+      topicDrafts.set(actor, t.id, topicDrafts.get(actor, 'new:workspace:'));
+      topicDrafts.set(actor, 'new:workspace:', '');
+      setLocation(`/?chat=${t.id}`);
+    }
     return t;
   };
+  const createTopic = (question: string) => createWithTitle(titleFrom(question));
 
   const rail = <TopicRail actor={actor} activeId={chatId} onSelect={(id) => open(id)} onNew={() => open(null)} onDeleted={onDeleted} />;
 
   const title = topic ? topic.title : chatId ? (meta.isLoading ? <span className="inline-block h-7 w-56 animate-pulse rounded bg-secondary align-middle" /> : 'Topic unavailable') : 'New topic';
+  const canEditTitle = !!topic || !chatParam;
+  const editingVersion = viewVersion.current;
+  const finishEditing = () => { if (editingVersion === viewVersion.current) setRenaming(false); };
 
   return (
     <>
@@ -188,10 +210,19 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
       </Sheet>
 
       <section className="min-w-0">
-        <Header courseLabel={courseLabel} title={title} onTopics={() => setRailOpen(true)}>
-          {topic && (renaming ? (
-            <ul className="mt-1 max-w-md"><RenameRow topic={topic} actor={actor} onDone={() => setRenaming(false)} /></ul>
-          ) : (
+        <Header courseLabel={courseLabel} onTopics={() => setRailOpen(true)}
+          title={canEditTitle ? (
+            <button type="button" onClick={() => setRenaming(true)} disabled={create.isPending} aria-label="Edit topic name" title="Edit topic name" data-testid="button-edit-topic-title"
+              className="group inline-flex max-w-full items-center gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-60">
+              <span className="min-w-0 break-words [overflow-wrap:anywhere]">{title}</span>
+              <Pencil className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition group-hover:text-primary" />
+            </button>
+          ) : title}
+          titleEditor={renaming && canEditTitle ? (
+            topic ? <ul><RenameRow key={topic.id} topic={topic} actor={actor} heading onDone={finishEditing} /></ul>
+              : <NewTopicNameEditor onSave={createWithTitle} onCancel={finishEditing} />
+          ) : null}>
+          {topic && (
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
               <span data-testid="status-topic-saved" className="inline-flex items-center gap-1 font-medium text-[hsl(var(--sage))]"><Lock className="h-3 w-3" />Saved to your account</span>
               <span data-testid="text-topic-sharing-scope">{sharingActive ? 'Full-chat sharing is on: turns sent while it is on also reach teachers.' : 'Only turns you explicitly share reach teachers.'}</span>
@@ -202,10 +233,9 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
                   <BookOpenCheck className="h-3 w-3" />Exercise {topic.problemId}{topic.solutionRevealed ? ' · solution opened' : ''}
                 </Link>)
               )}
-              <button type="button" onClick={() => setRenaming(true)} data-testid="button-rename-current" className="inline-flex items-center gap-1 hover:text-primary"><Pencil className="h-3 w-3" />Rename</button>
               <button type="button" onClick={() => setDeleting(true)} data-testid="button-delete-current" className="inline-flex items-center gap-1 hover:text-destructive"><Trash2 className="h-3 w-3" />Delete</button>
             </div>
-          ))}
+          )}
         </Header>
         <ClassUpdateBanner />
 
@@ -221,7 +251,7 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
         ) : chatId && !topic ? (
           <div className="mt-4"><TranscriptSkeleton /></div>
         ) : (
-          <div className="mt-2">
+          <fieldset disabled={!topic && create.isPending} className="mt-2 min-w-0">
             <SavedTopicChat actor={actor} topic={topic} createTopic={createTopic} variant="workspace" sectionOf={sectionOf}
               placeholder={topic ? 'Continue this topic...' : 'Describe where your reasoning stalls...'}
               renderPrompts={renderPrompts}
@@ -235,7 +265,7 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
                   {remembered && <button type="button" onClick={() => open(remembered)} data-testid="button-resume-last" className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium transition hover:border-primary hover:text-primary"><History className="h-3 w-3" />Resume your last topic</button>}
                 </div>
               )} />
-          </div>
+          </fieldset>
         )}
       </section>
       <DeleteTopicDialog topic={topic} actor={actor} open={deleting && !!topic} onOpenChange={setDeleting} onDeleted={onDeleted} />
