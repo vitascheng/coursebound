@@ -54,7 +54,7 @@ export function SupplementaryLibrary({ notes: allNotes, topicId, documentId, vid
                     <Link href={supplementaryVideoHref(group.id, item.id)} data-testid={`link-supplementary-video-${item.id}`} className="group flex items-start gap-3 px-5 py-4 transition hover:bg-secondary/50">
                       <PlayCircle className="mt-1 h-5 w-5 shrink-0 text-accent" />
                       <span className="min-w-0 flex-1">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">Video session · 1 h 50 min · Preview only</span>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">Video session · 1 h 50 min · Sign in to watch</span>
                         <span className="mt-1 block font-display text-lg font-semibold group-hover:text-primary">{item.title}</span>
                         <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">{item.description}</span>
                       </span>

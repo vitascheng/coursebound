@@ -65,7 +65,18 @@ async function streamFile(req: Request, res: Response, download: boolean) {
     'Content-Length': String(range ? range.end - range.start + 1 : v.size), 'Content-Security-Policy': "default-src 'none'; sandbox" });
   if (range) res.status(206).set('Content-Range', `bytes ${range.start}-${range.end}/${v.size}`);
   if (req.method === 'HEAD') { res.end(); return; }
-  const stream = courseStorage.file(v.objectPath, v.generation).createReadStream(range ?? {});
+  const controller = new AbortController();
+  res.on('close', () => controller.abort());
+  let stream;
+  try {
+    stream = await courseStorage.openReadStream(v.objectPath, v.generation, range, controller.signal);
+  } catch {
+    if (controller.signal.aborted) return;
+    res.removeHeader('Content-Length'); res.removeHeader('Content-Range'); res.removeHeader('Content-Disposition');
+    res.type('application/json').status(503).json({ error: 'The original file could not be read. Please try again.' });
+    return;
+  }
+  if (controller.signal.aborted) { stream.destroy(); return; }
   stream.on('error', () => {
     if (res.headersSent) res.destroy();
     else { res.removeHeader('Content-Length'); res.removeHeader('Content-Range'); res.removeHeader('Content-Disposition'); res.type('application/json').status(503).json({ error: 'The original file could not be read. Please try again.' }); }

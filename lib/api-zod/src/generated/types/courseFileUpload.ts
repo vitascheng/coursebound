@@ -17,8 +17,9 @@ export interface CourseFileUpload {
   /** @maxLength 120 */
   contentType: string;
   /**
+     * The existing LaTeX recording supports MP4 up to 2 GiB. Other uploads retain their format-specific server limits.
      * @minimum 1
-     * @maximum 524288000
+     * @maximum 2147483648
      */
   size: number;
   /**

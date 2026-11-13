@@ -3,8 +3,9 @@ import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { supplementaryDocuments, supplementaryTopics, supplementaryTopicForNote, supplementaryDocumentById, supplementaryVideos, supplementaryVideoById, supplementaryNoteGroups, supplementaryNoteGroupById, supplementaryGroupForNote } from '../../lib/course-content/src/supplementary-materials.ts';
-import { supplementaryNoteGroupHref } from '../../artifacts/coursebound/src/lib/supplementary-links.ts';
+import { supplementaryDocuments, supplementaryTopics, supplementaryTopicForNote, supplementaryDocumentById, supplementaryVideos, supplementaryVideoById, supplementaryVideoForVersion, supplementaryNoteGroups, supplementaryNoteGroupById, supplementaryGroupForNote } from '../../lib/course-content/src/supplementary-materials.ts';
+import { courseFileUploadLimit } from '../../lib/course-content/src/course-file-upload-policy.ts';
+import { supplementaryNoteGroupHref, supplementaryVideoHref } from '../../artifacts/coursebound/src/lib/supplementary-links.ts';
 import { supplementaryNotes, supplementaryReadingsFor, supplementaryReadingFor, supplementaryReadingSets } from '@workspace/course-content';
 
 // Validate against the exact KaTeX version used by the course frontend.
@@ -55,24 +56,44 @@ test('every PDF manifest entry is wired to an original PDF asset', () => {
   }
 });
 
-test('LaTeX proofwriting is a separate, preview-only video, not a PDF or tutor source', () => {
+test('LaTeX proofwriting keeps its supplementary category and original deep link, not a PDF or tutor source', () => {
   assert.equal(supplementaryVideos.length, 1);
   const video = supplementaryVideoById('supp-latex-proofwriting');
   assert.equal(video.title, 'LaTeX Proofwriting Session');
-  assert.equal(video.previewOnly, true);
+  assert.equal(video.previewOnly, undefined);
   assert.ok(video.durationSeconds > 6600 && video.durationSeconds < 6700);
   assert.ok(supplementaryTopics.some(topic => topic.id === video.topicId));
   assert.ok(!supplementaryDocuments.some(document => document.id === video.id));
-  assert.ok(existsSync(new URL(`../../attached_assets/${video.filename}`, import.meta.url)));
+  assert.equal(video.topicId, 'induction-proofs');
+  assert.equal(supplementaryVideoHref(video.topicId, video.id), '/materials?collection=notes&topic=induction-proofs&video=supp-latex-proofwriting');
+  assert.equal(supplementaryVideoForVersion(video.id, 'video/mp4'), video);
+  assert.equal(supplementaryVideoForVersion(video.id, 'video/webm'), video);
+  assert.equal(supplementaryVideoForVersion(video.id, 'application/pdf'), undefined);
   assert.equal(supplementaryVideoById('missing'), undefined);
 });
 
 test('the large video is not imported into the frontend bundle or included in deployment files', () => {
   const player = readFileSync(new URL('../../artifacts/coursebound/src/components/supplementary-video.tsx', import.meta.url), 'utf8');
-  assert.match(player, /import\.meta\.env\.DEV/);
+  assert.doesNotMatch(player, /import\.meta\.env\.DEV|__preview-media/);
+  assert.match(player, /version\.publishedAt/);
+  assert.match(player, /version\.contentUrl/);
+  assert.match(player, /Sign in to watch/);
+  assert.match(player, /not included in offline preparation/);
   assert.doesNotMatch(player, /\.mp4\?url/);
   const exclusions = readFileSync(new URL('../../.replitignore', import.meta.url), 'utf8');
   assert.ok(exclusions.includes(supplementaryVideos[0].filename));
+  const config = readFileSync(new URL('../../artifacts/coursebound/vite.config.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(config, /previewVideoPlugin/);
+  assert.equal(existsSync(new URL('../../artifacts/coursebound/dev-video-preview.ts', import.meta.url)), false);
+});
+
+test('only the accepted long MP4 gets a larger upload limit, without expanding other uploads', () => {
+  assert.equal(courseFileUploadLimit('video/mp4', 'supp-latex-proofwriting'), 2147483648);
+  for (const resourceId of [undefined, 'textbook', 'another-video']) assert.equal(courseFileUploadLimit('video/mp4', resourceId), 524288000);
+  assert.equal(courseFileUploadLimit('video/webm', 'supp-latex-proofwriting'), 524288000);
+  assert.equal(courseFileUploadLimit('application/pdf', 'supp-latex-proofwriting'), 52428800);
+  assert.equal(courseFileUploadLimit('text/plain'), 2097152);
+  assert.equal(courseFileUploadLimit('text/html'), 0);
 });
 
 test('both documents have complete, source-bound native study pages', () => {

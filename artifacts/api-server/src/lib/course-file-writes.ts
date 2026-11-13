@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
 import { db, courseFileManifests as manifests, courseFileResources as resources, courseFileVersions as versions, courseFilePages as pages, type FilePlacement } from '@workspace/db';
 import type { CourseFileAction, CourseFileUpload, CourseFileRename, CourseFilePublish } from '@workspace/api-zod';
+import { courseFileUploadLimit } from '@workspace/course-content';
 import { CourseFileError, assertFileActor, assertRevision, ensureCourseFiles, courseFileManifest, resourceDto, versionDto, type FileActor } from './course-file-data';
 import { courseStorage, storageConfigured } from './course-storage';
 import { extractPdf } from './course-file-pdf';
@@ -9,15 +10,11 @@ import { activeFileLease, FILE_LEASE_MS, FILE_UPLOAD_TTL_MS, uploadWindowClosed 
 
 export { FILE_LEASE_MS } from './course-upload-policy';
 
-const MIME_LIMITS: Record<string, number> = {
-  'application/pdf': 52428800, 'video/mp4': 524288000, 'video/webm': 524288000,
-  'image/png': 20971520, 'image/jpeg': 20971520, 'text/plain': 2097152,
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 26214400,
-};
 export async function requestFileUpload(actor: FileActor, input: CourseFileUpload) {
   assertFileActor(actor, input.expectedAccountId); await ensureCourseFiles();
   if (!storageConfigured()) throw new CourseFileError(503, 'App Storage is not configured.');
-  if (!MIME_LIMITS[input.contentType] || input.size > MIME_LIMITS[input.contentType]) throw new CourseFileError(422, 'Unsupported file format or file size. PDFs: 50 MB; videos: 500 MB; images: 20 MB; Word: 25 MB; text: 2 MB.');
+  const limit = courseFileUploadLimit(input.contentType, input.resourceId);
+  if (!limit || input.size > limit) throw new CourseFileError(422, 'Unsupported file format or file size. PDFs: 50 MB; videos: 500 MB; images: 20 MB; Word: 25 MB; text: 2 MB. The existing LaTeX recording accepts MP4 up to 2 GiB.');
   if (!input.title.trim() || !input.name.trim()) throw new CourseFileError(422, 'Enter a title and select a file.');
   if (input.resourceId === 'textbook' && (input.contentType !== 'application/pdf' || input.description.trim().length < 10)) throw new CourseFileError(422, 'A textbook replacement must be a PDF. Include its author, edition and original source in the description.');
   const id = randomUUID(), resourceId = input.resourceId || `file-${randomUUID()}`;

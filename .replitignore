@@ -7,5 +7,6 @@
 __pycache__
 /generated-artifacts/
 
-# Preview-only recording is not part of an application build or deployment.
+# The original recording is migrated to private App Storage, not bundled or deployed.
 attached_assets/Latex_Proofwriting_Session_1794084969676.mp4
+attached_assets/*.mp4

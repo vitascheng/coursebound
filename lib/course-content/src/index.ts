@@ -6,6 +6,7 @@ export * from "./lecture-study";
 export * from "./textbook-study";
 export * from "./textbook-reading";
 export * from "./supplementary-materials";
+export * from "./course-file-upload-policy";
 export * from "./supplementary-readings";
 export * from "./markdown-math";
 

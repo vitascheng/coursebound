@@ -105,7 +105,6 @@ export type SupplementaryVideo = {
   description: string;
   keywords: string[];
   durationSeconds: number;
-  previewOnly: boolean;
 };
 
 export const supplementaryVideos: SupplementaryVideo[] = [
@@ -117,8 +116,12 @@ export const supplementaryVideos: SupplementaryVideo[] = [
     description: 'A recorded session on LaTeX and proof writing. Watch the original recording in the embedded player.',
     keywords: ['LaTeX', 'proofwriting', 'proof writing', 'mathematical writing', 'video', 'recording'],
     durationSeconds: 6628.736,
-    previewOnly: true,
   },
 ];
 
 export const supplementaryVideoById = (id: string) => supplementaryVideos.find(video => video.id === id);
+
+/** A stored version of an existing video keeps its topic and stable catalogue route. */
+export function supplementaryVideoForVersion(resourceId: string, contentType: string) {
+  return contentType === 'video/mp4' || contentType === 'video/webm' ? supplementaryVideoById(resourceId) : undefined;
+}

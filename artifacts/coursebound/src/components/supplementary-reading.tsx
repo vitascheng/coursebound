@@ -90,10 +90,10 @@ export function SupplementaryReadingPage({ document, page }: { document: Supplem
       <footer className="mt-6 rounded-xl border border-card-border bg-card/70 p-5">
         <h2 className="font-display text-lg font-semibold text-primary">Original source</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">These AI-organized notes are an adaptation, not a verbatim transcript or an author-approved edition. Original rights remain with {document.authors}. Check the unchanged PDF for the full text and context.</p>
-        <a href={supplementaryPdfAssets[document.id]} download={document.filename} data-testid={`button-download-pdf-${document.id}`}
+        {supplementaryPdfAssets[document.id] ? <a href={supplementaryPdfAssets[document.id]} download={document.filename} data-testid={`button-download-pdf-${document.id}`}
           className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">
           <Download className="h-4 w-4" />Download original PDF
-        </a>
+        </a> : <p role="status" className="mt-4 text-sm text-muted-foreground">The original PDF is unavailable in this build. It must be restored before it can be downloaded.</p>}
       </footer>
     </section>
   );

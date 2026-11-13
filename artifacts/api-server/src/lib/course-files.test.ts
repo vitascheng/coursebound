@@ -40,7 +40,7 @@ async function upload(resourceId?: string, bytes = pdf(), mime = 'application/pd
   const resource = console.resources.find((r: { id: string }) => r.id === resourceId);
   const ticket = (await client.post('/api/instructor/files/uploads').auth(teacher, { type: 'bearer' }).send({
     expectedAccountId: teacherId, title: resourceId ? 'Verified replacement edition' : 'Shared test notes', description: 'Synthetic author and edition; isolated source fixture.',
-    name: mime === 'text/plain' ? 'notes.txt' : 'textbook.pdf', contentType: mime, size: bytes.length,
+    name: mime === 'text/plain' ? 'notes.txt' : mime === 'video/mp4' ? 'recording.mp4' : 'textbook.pdf', contentType: mime, size: bytes.length,
     ...(resourceId ? { resourceId, expectedResourceRevision: resource.revision } : {}),
   }).expect(201)).body;
   staged.set(ticket.version.id, bytes);
@@ -76,7 +76,8 @@ before(async () => {
     const objectPath = `/isolated-file-fixture/${id}`; stored.set(objectPath, Buffer.from(bytes)); staged.delete(id);
     return { objectPath, generation: '1', sha256: createHash('sha256').update(bytes).digest('hex'), pdf: mime === 'application/pdf' ? bytes : null, text: mime === 'text/plain' ? bytes.toString() : null };
   });
-  mock.method(courseStorage, 'file', ((path: string) => ({ createReadStream: (range: { start?: number; end?: number } = {}) => Readable.from([stored.get(path)!.subarray(range.start ?? 0, range.end === undefined ? undefined : range.end + 1)]) })) as never);
+  mock.method(courseStorage, 'openReadStream', async (path: string, _generation: string, range: { start: number; end: number } | null) =>
+    Readable.from([stored.get(path)!.subarray(range?.start ?? 0, range ? range.end + 1 : undefined)]));
   mock.method(courseStorage, 'removeGeneration', async (path: string) => { stored.delete(path); return 'deleted' as const; });
   mock.method(anthropic.messages, 'create', (async (params: { system: string; messages: { content: string }[] }) => {
     let output;
@@ -130,6 +131,72 @@ test('published native text, downloads and shared layout survive independent ses
   await get(`/course-files/versions/${version.id}/download`, student).expect(404);
   await get(`/course-files/versions/${version.id}`, teacher).expect(200);
   assert.equal((await db.select().from(courseFileVersions).where(eq(courseFileVersions.id, version.id))).length, 1);
+});
+test('the existing LaTeX recording publishes through the instructor flow and preserves topic links with private ranged playback', async () => {
+  const resourceId = 'supp-latex-proofwriting';
+  // Synthetic bytes test the access/stream contract, not the availability or playback of the original recording.
+  const bytes = Buffer.concat([Buffer.from('000000186674797069736f6d', 'hex'), Buffer.from('isolated video range fixture')]);
+  const initial = (await get('/course-files', student).expect(200)).body;
+  const original = initial.resources.find((r: { id: string }) => r.id === resourceId);
+  const { version } = await upload(resourceId, bytes, 'video/mp4');
+  const draft = (await get('/course-files', student).expect(200)).body.resources.find((r: { id: string }) => r.id === resourceId);
+  assert.equal(draft.activeVersionId, original.activeVersionId);
+  assert.ok(!draft.versions.some((v: { id: string }) => v.id === version.id));
+  await get(`/course-files/versions/${version.id}/content`, student).expect(404);
+  const published = await publish(version);
+  assert.deepEqual(published.layout, initial.layout);
+  for (const token of [student, peer]) {
+    const r = (await get('/course-files', token).expect(200)).body.resources.find((r: { id: string }) => r.id === resourceId);
+    assert.equal(r.activeVersionId, version.id);
+    assert.equal(r.kind, 'Supplementary video');
+    assert.equal(r.viewHref, '/materials?collection=notes&topic=induction-proofs&video=supp-latex-proofwriting');
+    const active = r.versions.find((v: { id: string }) => v.id === version.id);
+    assert.equal(active.viewHref, `/materials?file=${version.id}&page=1`);
+    assert.equal(active.contentUrl, `/api/course-files/versions/${version.id}/content`);
+  }
+  const path = `/api/course-files/versions/${version.id}/content`;
+  await client.get(path).set('Range', 'bytes=0-7').expect(401);
+  // Embedded <video> uses same-origin cookies, not a bearer token.
+  const range = await client.get(path).set('Cookie', `sid=${student}`).set('Range', 'bytes=0-7').expect(206);
+  assert.equal(range.headers['content-type'], 'video/mp4');
+  assert.equal(range.headers['content-range'], `bytes 0-7/${bytes.length}`);
+  assert.equal(range.headers['content-length'], '8');
+  assert.equal(range.headers['accept-ranges'], 'bytes');
+  assert.equal(range.headers['cache-control'], 'private, no-store');
+  assert.match(range.headers['content-disposition'], /^inline/);
+  assert.deepEqual(range.body, bytes.subarray(0, 8));
+  for (const [header, start, end] of [['bytes=8-', 8, bytes.length - 1], ['bytes=-4', bytes.length - 4, bytes.length - 1]] as const) {
+    const result = await client.get(path).set('Cookie', `sid=${peer}`).set('Range', header).expect(206);
+    assert.deepEqual(result.body, bytes.subarray(start, end + 1));
+  }
+  const invalid = await client.get(path).set('Cookie', `sid=${student}`).set('Range', `bytes=${bytes.length}-`).expect(416);
+  assert.equal(invalid.headers['content-range'], `bytes */${bytes.length}`);
+  const head = await client.head(path).set('Cookie', `sid=${student}`).expect(200);
+  assert.equal(head.headers['content-length'], String(bytes.length));
+  const r = published.resources.find((r: { id: string }) => r.id === resourceId);
+  await client.delete(`/api/instructor/files/resources/${resourceId}`).auth(teacher, { type: 'bearer' }).send(action(r.revision)).expect(200);
+  await client.get(path).set('Cookie', `sid=${student}`).expect(404);
+  await get(`/course-files/versions/${version.id}`, teacher).expect(200);
+  // Restore the existing bundled version so other isolated tests can continue.
+  await publish((await get(`/course-files/versions/${original.activeVersionId}`).expect(200)).body);
+});
+test('the long-recording upload exception remains instructor-only and leaves publication explicit', async () => {
+  const m = (await get('/instructor/files').expect(200)).body;
+  const r = m.resources.find((r: { id: string }) => r.id === 'supp-latex-proofwriting');
+  const input = { expectedAccountId: teacherId, title: 'LaTeX Proofwriting Session', description: 'The existing original recording.',
+    name: 'Latex_Proofwriting_Session_1794084969676.mp4', contentType: 'video/mp4', size: 1180000000,
+    resourceId: r.id, expectedResourceRevision: r.revision };
+  await client.post('/api/instructor/files/uploads').auth(student, { type: 'bearer' }).send(input).expect(403);
+  await client.post('/api/instructor/files/uploads').auth(teacher, { type: 'bearer' }).send({ ...input, resourceId: undefined }).expect(422);
+  await client.post('/api/instructor/files/uploads').auth(teacher, { type: 'bearer' }).send({ ...input, size: 2147483649 }).expect(400);
+  const ticket = (await client.post('/api/instructor/files/uploads').auth(teacher, { type: 'bearer' }).send(input).expect(201)).body;
+  const current = (await get('/course-files', student).expect(200)).body;
+  assert.equal(current.resources.find((r: { id: string }) => r.id === input.resourceId).activeVersionId, r.activeVersionId);
+  assert.deepEqual(current.layout, m.layout);
+  await get(`/course-files/versions/${ticket.version.id}`, student).expect(404);
+  await client.post(`/api/instructor/files/versions/${ticket.version.id}/publish`).auth(teacher, { type: 'bearer' }).send({
+    ...action(ticket.version.revision), expectedManifestRevision: current.revision,
+  }).expect(422);
 });
 test('replacement textbook preparation resumes, requires verification, retains editions and never inherits solutions', async () => {
   const { version } = await upload('textbook');

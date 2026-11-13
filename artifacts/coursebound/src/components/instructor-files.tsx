@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 import {
   ACCEPTED, ACCEPTED_TYPES, activeVersion, conflictText, formatBytes, isPdf, kindLabel, versionHref, POLL_MS,
 } from '@/lib/course-files';
+import { courseFileUploadLimit } from '@workspace/course-content';
 
 type Manifest = InstructorFileConsole;
 const sameLayout = (a: CourseFilePlacement[], b: CourseFilePlacement[]) => JSON.stringify(a) === JSON.stringify(b);
@@ -427,7 +428,8 @@ function UploadDialog({ actor, target, aborters, onClose, onActive, onDone }: {
   const type = file?.type ?? '';
   const typeOk = !!file && (textbook ? type === 'application/pdf' : ACCEPTED_TYPES.has(type));
   const descOk = !textbook || description.trim().length >= 12;
-  const ok = typeOk && title.trim().length > 0 && descOk && !!file && file.size > 0 && file.size <= 524288000;
+  const maxSize = courseFileUploadLimit(type, target?.id);
+  const ok = typeOk && title.trim().length > 0 && descOk && !!file && file.size > 0 && file.size <= maxSize;
 
   const put = (url: string, f: File, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -486,7 +488,8 @@ function UploadDialog({ actor, target, aborters, onClose, onActive, onDone }: {
                 onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); if (f && !title.trim()) setTitle(f.name.replace(/\.[^.]+$/, '').slice(0, 200)); }}
                 className="mt-1 block w-full rounded-md border border-input bg-background p-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-secondary file:px-2 file:py-1 file:text-xs file:font-semibold" />
               {file && !typeOk && <span className="mt-1 block text-xs text-destructive">{textbook ? 'The textbook must be a PDF.' : 'Unsupported type. Use PDF, MP4, WebM, PNG, JPEG, plain text or Word (.docx).'}</span>}
-              {file && file.size > 524288000 && <span className="mt-1 block text-xs text-destructive">Files are limited to 500 MB.</span>}
+              {file && typeOk && file.size > maxSize && <span className="mt-1 block text-xs text-destructive">This file is limited to {formatBytes(maxSize)}.</span>}
+              {target?.id === 'supp-latex-proofwriting' && <span className="mt-1 block text-xs text-muted-foreground">The existing long recording supports MP4 up to 2 GiB. Uploading does not publish it; confirm publication separately.</span>}
             </label>
             <label className="block">
               <span className="text-xs font-semibold">Title students see</span>

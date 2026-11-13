@@ -202,7 +202,7 @@ export const requestCourseFileUploadBodyNameMax = 240;
 
 export const requestCourseFileUploadBodyContentTypeMax = 120;
 
-export const requestCourseFileUploadBodySizeMax = 524288000;
+export const requestCourseFileUploadBodySizeMax = 2147483648;
 
 export const requestCourseFileUploadBodyTitleMax = 200;
 
@@ -217,7 +217,7 @@ export const RequestCourseFileUploadBody = zod.object({
   "expectedAccountId": zod.string().min(1),
   "name": zod.string().min(1).max(requestCourseFileUploadBodyNameMax),
   "contentType": zod.string().max(requestCourseFileUploadBodyContentTypeMax),
-  "size": zod.number().int().min(1).max(requestCourseFileUploadBodySizeMax),
+  "size": zod.number().int().min(1).max(requestCourseFileUploadBodySizeMax).describe('The existing LaTeX recording supports MP4 up to 2 GiB. Other uploads retain their format-specific server limits.'),
   "title": zod.string().min(1).max(requestCourseFileUploadBodyTitleMax),
   "description": zod.string().max(requestCourseFileUploadBodyDescriptionMax),
   "resourceId": zod.string().max(requestCourseFileUploadBodyResourceIdMax).optional(),

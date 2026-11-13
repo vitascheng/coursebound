@@ -103,7 +103,7 @@ export default function MaterialsPage() {
       title: document.title, text: document.description, kind: 'note',
     });
     for (const video of supplementaryVideos) if (!hide.has(video.id) && match(`${video.title} ${video.description} ${video.keywords.join(' ')}`)) out.push({
-      href: supplementaryVideoHref(video.topicId, video.id), where: 'Supplementary video · Preview only',
+      href: supplementaryVideoHref(video.topicId, video.id), where: 'Supplementary video · Sign in to watch',
       title: video.title, text: video.description, kind: 'note',
     });
     for (const n of notes) if (!hide.has(n.id) && match(`${n.title} ${n.section}`)) out.push({ href: `/materials?s=${n.id}`, where: `Supplementary note · ${supplementaryTopicForNote(n.id)?.title ?? 'Supplementary materials'}`, title: `${n.title}: ${n.section}`, kind: 'note' });

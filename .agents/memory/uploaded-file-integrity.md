@@ -19,3 +19,9 @@ Formatter warnings and tutor exclusions are suggestions until faculty review. Th
 **Why:** Human review must be able to resolve uncertain transcription without treating AI confidence as source approval.
 
 **How to apply:** Default uncertain/answer/exam pages to excluded, require deliberate faculty verification, preserve visible verification notes, and never import solutions from another edition.
+
+Private media streams must tolerate a browser cancelling a request before storage sends its response.
+
+**Why:** The GCS SDK's late-response pipeline can throw outside the returned stream when an early seek destroys it, terminating the API process even with a stream error handler.
+
+**How to apply:** Use abort-safe native HTTP streaming with existing sidecar authentication and pinned generations for serving media. Test real playback and seeking; small successful range requests alone do not exercise the cancellation race.

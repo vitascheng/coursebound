@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import { db, courseFileResources as resources, courseFileVersions as versions, courseFilePages as pages, courseFileManifests as manifests, type CourseFileVersionRow, type CourseFileResourceRow, type FileDirectory } from '@workspace/db';
-import { builtInMaterialCatalogue } from '@workspace/course-content';
+import { builtInMaterialCatalogue, supplementaryVideoForVersion } from '@workspace/course-content';
 import type { CourseFileManifest, CourseFileResource, CourseFileVersion, CourseFilePage, CourseFileProblem } from '@workspace/api-zod';
 import { storageConfigured } from './course-storage';
 
@@ -75,8 +75,10 @@ export async function proposeDirectory(v: CourseFileVersionRow): Promise<FileDir
 export async function resourceDto(r: CourseFileResourceRow, rows: CourseFileVersionRow[], instructor = false): Promise<CourseFileResource> {
   const visible = rows.filter(v => v.resourceId === r.id && (instructor || v.publishedAt !== null)).sort((a, b) => b.number - a.number);
   const active = visible.find(v => v.id === r.activeVersionId);
+  const video = active && !active.builtin && supplementaryVideoForVersion(r.id, active.contentType);
+  const viewHref = video ? `/materials?collection=notes&topic=${video.topicId}&video=${video.id}` : active ? versionHref(active) : '/materials';
   return { id: r.id, title: r.title, description: r.description, kind: r.kind, builtin: r.builtin, revision: r.revision, deleted: r.deletedAt !== null,
-    activeVersionId: r.activeVersionId, viewHref: active ? versionHref(active) : '/materials', versions: await Promise.all(visible.map(v => versionDto(v))) };
+    activeVersionId: r.activeVersionId, viewHref, versions: await Promise.all(visible.map(v => versionDto(v))) };
 }
 export async function courseFileManifest(instructor = false): Promise<CourseFileManifest & { storageConfigured: boolean }> {
   await ensureCourseFiles();

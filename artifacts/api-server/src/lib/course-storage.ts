@@ -1,7 +1,7 @@
 import { Storage } from '@google-cloud/storage';
 import { createHash, randomUUID } from 'node:crypto';
 import { FILE_UPLOAD_TTL_MS } from './course-upload-policy';
-
+import { Readable } from 'node:stream';
 export type TemporaryObjectKind = 'staging' | 'versions';
 export type TemporaryObject = { objectPath: string; generation: string; createdAt: number; updatedAt: number };
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
@@ -50,6 +50,22 @@ async function sign(path: string, method: 'PUT' | 'GET' | 'DELETE', expiresAt: D
   return data.signed_url;
 }
 export const courseStorage = {
+  async openReadStream(path: string, generation: string, range: { start: number; end: number } | null, signal: AbortSignal) {
+    const p = location(path);
+    const url = `https://storage.googleapis.com/download/storage/v1/b/${encodeURIComponent(p.bucket)}/o/${encodeURIComponent(p.name)}?alt=media&generation=${encodeURIComponent(generation)}`;
+    // Keep sidecar authentication and generation pinning; use native fetch for abort-safe streaming.
+    // The storage SDK can throw outside its stream on a late response after a seek cancels it.
+    const auth = await storageClient.authClient.getRequestHeaders(url);
+    const headers: Record<string, string> = {};
+    auth.forEach((value, key) => { headers[key] = value; });
+    if (range) headers.Range = `bytes=${range.start}-${range.end}`;
+    const response = await fetch(url, { headers, signal });
+    if (response.status !== (range ? 206 : 200) || !response.body) {
+      await response.body?.cancel();
+      throw new Error('Private storage could not read the sealed file generation.');
+    }
+    return Readable.fromWeb(response.body as import('node:stream/web').ReadableStream);
+  },
   uploadURL: (id: string, expiresAt = new Date(Date.now() + FILE_UPLOAD_TTL_MS)) => sign(privatePath(`staging/${id}`), 'PUT', expiresAt),
   async listTemporary(kind: TemporaryObjectKind, cursor: string | null, limit: number) {
     const prefix = location(privatePath(`${kind}/`));

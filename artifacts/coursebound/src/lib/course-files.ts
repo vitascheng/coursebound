@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { builtInMaterialCatalogue } from '@workspace/course-content';
+import { builtInMaterialCatalogue, supplementaryVideoForVersion } from '@workspace/course-content';
 import {
   useGetCourseFiles, getGetCourseFilesQueryKey,
   type CourseFileManifest, type CourseFileResource, type CourseFileVersion, type CourseFilePlacementLocation,
@@ -78,7 +78,7 @@ export function useCourseManifest() {
     for (const m of builtInMaterialCatalogue()) {
       const r = byId.get(m.id);
       const v = r ? activeVersion(r) : undefined;
-      if (!r || r.deleted || !v || !v.builtin) hidden.add(m.id);
+      if (!r || r.deleted || !v || (!v.builtin && !supplementaryVideoForVersion(r.id, v.contentType))) hidden.add(m.id);
     }
     return hidden;
   }, [manifest]);
