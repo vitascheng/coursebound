@@ -31,7 +31,7 @@ export default function PrivacyPage() {
   const sessionTags = useMemo(() => [...new Set(messages.flatMap((m) => (m.guidance && !m.guidance.safeFailure ? m.guidance.tags : [])))], [messages]);
   return (
     <div className="fade-up mx-auto max-w-5xl">
-      <h1 className="font-display text-4xl font-semibold md:text-5xl">Privacy and sharing</h1>
+      <h1 className="font-display text-4xl font-semibold leading-tight text-primary md:text-5xl">Privacy and sharing</h1>
 
       <section aria-labelledby="h-controls" className="mt-10">
         <h2 id="h-controls" className="font-display text-2xl font-semibold">Your sharing settings</h2>
