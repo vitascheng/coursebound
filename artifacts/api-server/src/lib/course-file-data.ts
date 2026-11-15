@@ -77,7 +77,7 @@ export async function resourceDto(r: CourseFileResourceRow, rows: CourseFileVers
   const active = visible.find(v => v.id === r.activeVersionId);
   const video = active && !active.builtin && supplementaryVideoForVersion(r.id, active.contentType);
   const viewHref = video ? `/materials?collection=notes&topic=${video.topicId}&video=${video.id}` : active ? versionHref(active) : '/materials';
-  return { id: r.id, title: r.title, description: r.description, kind: r.kind, builtin: r.builtin, revision: r.revision, deleted: r.deletedAt !== null,
+  return { id: r.id, title: r.title, description: r.description, kind: r.kind, category: r.category, builtin: r.builtin, revision: r.revision, deleted: r.deletedAt !== null,
     activeVersionId: r.activeVersionId, viewHref, versions: await Promise.all(visible.map(v => versionDto(v))) };
 }
 export async function courseFileManifest(instructor = false): Promise<CourseFileManifest & { storageConfigured: boolean }> {

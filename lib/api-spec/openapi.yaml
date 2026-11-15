@@ -1072,6 +1072,7 @@ components:
         title: { type: string }
         description: { type: string }
         kind: { type: string }
+        category: { type: [string, "null"], description: "Instructor-defined display category, independent of file format and built-in resource behavior." }
         builtin: { type: boolean }
         revision: { type: integer }
         viewHref: { type: string }
@@ -1107,6 +1108,7 @@ components:
           properties:
             title: { type: string, minLength: 1, maxLength: 200 }
             description: { type: string, maxLength: 1000 }
+            category: { type: string, minLength: 1, maxLength: 80 }
     CourseFileUpload:
       type: object
       required: [expectedAccountId, name, contentType, size, title, description]
@@ -1117,6 +1119,7 @@ components:
         size: { type: integer, minimum: 1, maximum: 2147483648, description: "The existing LaTeX recording supports MP4 up to 2 GiB. Other uploads retain their format-specific server limits." }
         title: { type: string, minLength: 1, maxLength: 200 }
         description: { type: string, maxLength: 1000 }
+        category: { type: string, minLength: 1, maxLength: 80, description: "Required for a new resource. Replacements retain the resource's current category." }
         resourceId: { type: string, maxLength: 100 }
         expectedResourceRevision: { type: integer, minimum: 1 }
     CourseFileUploadTicket:

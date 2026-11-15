@@ -11,12 +11,19 @@ import { startUploadLease, uploadLeaseLost } from './course-upload-lease';
 
 export { FILE_LEASE_MS } from './course-upload-policy';
 
+function normalizeCategory(value: string) {
+  const category = value.replace(/\s+/g, ' ').trim();
+  if (!category || category.length > 80) throw new CourseFileError(422, 'Choose a category or enter a category name of up to 80 characters.');
+  return category;
+}
+
 export async function requestFileUpload(actor: FileActor, input: CourseFileUpload) {
   assertFileActor(actor, input.expectedAccountId); await ensureCourseFiles();
   if (!storageConfigured()) throw new CourseFileError(503, 'App Storage is not configured.');
   const limit = courseFileUploadLimit(input.contentType, input.resourceId);
   if (!limit || input.size > limit) throw new CourseFileError(422, 'Unsupported file format or file size. PDFs: 50 MB; videos: 500 MB; images: 20 MB; Word: 25 MB; text: 2 MB. The existing LaTeX recording accepts MP4 up to 2 GiB.');
   if (!input.title.trim() || !input.name.trim()) throw new CourseFileError(422, 'Enter a title and select a file.');
+  const category = input.resourceId ? undefined : normalizeCategory(input.category ?? '');
   if (input.resourceId === 'textbook' && (input.contentType !== 'application/pdf' || input.description.trim().length < 10)) throw new CourseFileError(422, 'A textbook replacement must be a PDF. Include its author, edition and original source in the description.');
   const id = randomUUID(), resourceId = input.resourceId || `file-${randomUUID()}`;
   // Persist the exact signing deadline before asking storage for a ticket.
@@ -29,7 +36,7 @@ export async function requestFileUpload(actor: FileActor, input: CourseFileUploa
       assertRevision(r.revision, input.expectedResourceRevision);
     } else {
       [r] = await tx.insert(resources).values({ id: resourceId, title: input.title.trim(), description: input.description.trim(),
-        kind: input.contentType === 'application/pdf' ? 'Supplementary PDF' : input.contentType.startsWith('video/') ? 'Supplementary video' : 'Attachment', createdBy: actor.id }).returning();
+        kind: 'attachment', category, createdBy: actor.id }).returning();
     }
     const [count] = await tx.select({ n: sql<number>`coalesce(max(${versions.number}), 0)::integer` }).from(versions).where(eq(versions.resourceId, resourceId));
     const [v] = await tx.insert(versions).values({ id, resourceId, number: count.n + 1, title: input.title.trim(), description: input.description.trim(), name: input.name.replace(/[\x00-\x1f\\/]/g, '_'),
@@ -103,12 +110,13 @@ export async function completeFileUpload(actor: FileActor, id: string, input: Co
 export async function renameFile(actor: FileActor, id: string, input: CourseFileRename) {
   assertFileActor(actor, input.expectedAccountId); await ensureCourseFiles();
   if (!input.title.trim()) throw new CourseFileError(422, 'A file title cannot be empty.');
+  const category = input.category === undefined ? undefined : normalizeCategory(input.category);
   await db.transaction(async tx => {
     await tx.select().from(manifests).where(eq(manifests.id, 'course')).for('update');
     const [r] = await tx.select().from(resources).where(eq(resources.id, id)).for('update');
     if (!r) throw new CourseFileError(404, 'This resource does not exist.');
     assertRevision(r.revision, input.expectedRevision);
-    await tx.update(resources).set({ title: input.title.trim(), description: input.description.trim(), revision: r.revision + 1, updatedAt: new Date() }).where(eq(resources.id, id));
+    await tx.update(resources).set({ title: input.title.trim(), description: input.description.trim(), ...(category === undefined ? {} : { category }), revision: r.revision + 1, updatedAt: new Date() }).where(eq(resources.id, id));
     await tx.update(manifests).set({ revision: sql`${manifests.revision} + 1`, updatedBy: actor.id, updatedAt: new Date() }).where(eq(manifests.id, 'course'));
   });
   const [r] = await db.select().from(resources).where(eq(resources.id, id));

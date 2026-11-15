@@ -15,4 +15,9 @@ export type CourseFileRename = CourseFileAction & {
   title: string;
   /** @maxLength 1000 */
   description: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  category?: string;
 };

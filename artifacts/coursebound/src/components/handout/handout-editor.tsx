@@ -18,7 +18,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { UploadDialog } from '@/components/instructor-files';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { activeVersion, conflictText, kindLabel, POLL_MS } from '@/lib/course-files';
+import { activeVersion, conflictText, resourceCategory, POLL_MS } from '@/lib/course-files';
 import { statusOf } from '@/lib/tutor-topics';
 import {
   canParent, childrenOf, COLLECTION_LINKS, isContainer, moveNode, newId, removeNode, sameDoc, shiftNode, subtreeIds, TYPE_LABEL, validateDoc,
@@ -344,7 +344,7 @@ function NodeItem({ node, ctx }: { node: HandoutNode; ctx: NodeCtx }) {
             <span className={cn('block truncate', node.type === 'section' ? 'font-display text-xl font-semibold text-primary' : node.type === 'chapter' ? 'font-display text-lg font-semibold' : 'text-sm font-semibold')}>{node.title || <em className="text-destructive">Untitled</em>}</span>
             <span className="block truncate text-[11px] uppercase tracking-wider text-muted-foreground">
               {TYPE_LABEL[node.type]}{container ? ` · ${kids.length} inside` : ''}
-              {node.type === 'file' && (file ? ` · ${kindLabel(file.kind)}` : ' · choose a file')}
+              {node.type === 'file' && (file ? ` · ${resourceCategory(file)}` : ' · choose a file')}
             </span>
           </button>
           {node.type === 'file' && file && !fileLive && <Link href="/instructor?tab=files" data-testid={`link-pending-${node.id}`} className="hidden rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent hover:underline sm:inline">Pending in Files</Link>}
@@ -473,16 +473,16 @@ function FilePicker({ actor, resources, loading, storage, onPick, onClose, refet
   const [uploading, setUploading] = useState(false);
   const aborters = useRef(new Set<AbortController>());
   useEffect(() => { const s = aborters.current; return () => { s.forEach((a) => a.abort()); }; }, []);
-  const list = resources.filter((r) => `${r.title} ${r.description} ${r.kind}`.toLowerCase().includes(filter.toLowerCase()));
+  const list = resources.filter((r) => `${r.title} ${r.description} ${resourceCategory(r)}`.toLowerCase().includes(filter.toLowerCase()));
   if (uploading) return (
-    <UploadDialog actor={actor} target={null} aborters={aborters.current} onActive={() => undefined}
+    <UploadDialog actor={actor} target={null} resources={resources} aborters={aborters.current} onActive={() => undefined}
       doneNote="Added to this Handout as a draft link. PDFs still need indexing, your review and publishing in Files before students can open them."
       onClose={() => setUploading(false)}
-      onDone={async (v) => {
+      onDone={async (v, category) => {
         const fresh = await refetchFiles().catch(() => [] as CourseFileResource[]);
         const real = fresh.find((r) => r.id === v.resourceId && !r.deleted);
         if (real) { onPick(real); return; }
-        onPick({ id: v.resourceId, title: v.title, description: v.description, kind: 'supplementary', builtin: false, revision: 1, viewHref: v.viewHref, deleted: false, activeVersionId: null, versions: [v] });
+        onPick({ id: v.resourceId, title: v.title, description: v.description, kind: 'attachment', category, builtin: false, revision: 1, viewHref: v.viewHref, deleted: false, activeVersionId: null, versions: [v] });
       }} />
   );
   return (
@@ -502,7 +502,7 @@ function FilePicker({ actor, resources, loading, storage, onPick, onClose, refet
               <li key={r.id}>
                 <button type="button" onClick={() => onPick(r)} data-testid={`button-pick-${r.id}`} className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-secondary/60">
                   <FileText className="h-4 w-4 shrink-0 text-accent" />
-                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{r.title}</span><span className="block truncate text-xs text-muted-foreground">{kindLabel(r.kind)}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{r.title}</span><span className="block truncate text-xs text-muted-foreground">{resourceCategory(r)}</span></span>
                   <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider', live ? 'bg-[hsl(var(--sage))]/15 text-[hsl(var(--sage))]' : 'bg-accent/15 text-accent')}>{live ? 'Live' : 'Pending'}</span>
                 </button>
               </li>

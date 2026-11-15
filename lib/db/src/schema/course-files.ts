@@ -13,7 +13,7 @@ export type FileDirectory = {
 };
 export const courseFileResources = pgTable('course_file_resources', {
   id: text('id').primaryKey(), title: text('title').notNull(), description: text('description').notNull().default(''),
-  kind: text('kind').notNull(), builtin: boolean('builtin').notNull().default(false),
+  kind: text('kind').notNull(), category: text('category'), builtin: boolean('builtin').notNull().default(false),
   revision: integer('revision').notNull().default(1), activeVersionId: uuid('active_version_id'),
   createdBy: text('created_by').references(() => usersTable.id, { onDelete: 'set null' }),
   deletedAt: timestamp('deleted_at', { withTimezone: true }), updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

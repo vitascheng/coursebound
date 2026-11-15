@@ -187,6 +187,11 @@ export interface CourseFileResource {
   title: string;
   description: string;
   kind: string;
+  /**
+     * Instructor-defined display category, independent of file format and built-in resource behavior.
+     * @nullable
+     */
+  category?: string | null;
   builtin: boolean;
   revision: number;
   viewHref: string;
@@ -216,6 +221,11 @@ export type CourseFileRename = CourseFileAction & {
   title: string;
   /** @maxLength 1000 */
   description: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  category?: string;
 };
 
 export interface CourseFileUpload {
@@ -241,6 +251,12 @@ export interface CourseFileUpload {
   title: string;
   /** @maxLength 1000 */
   description: string;
+  /**
+     * Required for a new resource. Replacements retain the resource's current category.
+     * @minLength 1
+     * @maxLength 80
+     */
+  category?: string;
   /** @maxLength 100 */
   resourceId?: string;
   /** @minimum 1 */

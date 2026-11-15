@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, FileText, Library } from 'lucide-react';
 import { MathMarkdown } from '@/components/math-markdown';
 import { HandoutChatWidget } from '@/components/handout/handout-widget';
 import { childrenOf, COLLECTION_LINKS } from '@/lib/handout-tree';
-import { activeVersion, kindLabel, useCourseManifest } from '@/lib/course-files';
+import { activeVersion, resourceCategory, useCourseManifest } from '@/lib/course-files';
 
 /** Published, read-only Handout. Files resolve only through the class manifest's active version. */
 export function HandoutView({ doc, publishedAt }: { doc: HandoutDocument; publishedAt: string | null }) {
@@ -64,7 +64,7 @@ function FileLeaf({ node }: { node: HandoutNode }) {
   const r = manifest?.resources.find((x) => x.id === node.resourceId && !x.deleted);
   const v = r ? activeVersion(r) : undefined;
   if (!r || !v) return <p className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">{node.title} · not available yet</p>;
-  return <RowLink href={r.viewHref || v.viewHref} icon={FileText} title={node.title} meta={node.body || `${kindLabel(r.kind)}${v.builtin ? '' : ` · Version ${v.number}`}`} testId={`link-handout-file-${node.id}`} />;
+  return <RowLink href={r.viewHref || v.viewHref} icon={FileText} title={node.title} meta={node.body || `${resourceCategory(r)}${v.builtin ? '' : ` · Version ${v.number}`}`} testId={`link-handout-file-${node.id}`} />;
 }
 
 function RowLink({ href, icon: Icon, title, meta, testId }: { href: string; icon: typeof FileText; title: string; meta: string; testId: string }) {

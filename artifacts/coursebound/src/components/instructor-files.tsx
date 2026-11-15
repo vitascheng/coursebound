@@ -13,11 +13,12 @@ import {
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ReviewDialog } from '@/components/instructor-file-review';
+import { CourseFileCategoryField } from '@/components/course-file-category-field';
 import { useClassroomAccess } from '@/lib/classroom-access';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import {
-  ACCEPTED, ACCEPTED_TYPES, activeVersion, conflictText, formatBytes, isPdf, kindLabel, versionHref, POLL_MS,
+  ACCEPTED, ACCEPTED_TYPES, activeVersion, conflictText, formatBytes, isPdf, resourceCategory, versionHref, POLL_MS,
 } from '@/lib/course-files';
 import { courseFileUploadLimit } from '@workspace/course-content';
 
@@ -192,7 +193,7 @@ function FileConsole({ actor }: { actor: string }) {
         </section>
         <aside className="space-y-3">
           <div className="rounded-xl border border-card-border bg-card p-4 shadow-sm">
-            <p className="flex items-center gap-2 text-sm font-semibold"><CloudUpload className="h-4 w-4 text-accent" />Add a supplementary file</p>
+            <p className="flex items-center gap-2 text-sm font-semibold"><CloudUpload className="h-4 w-4 text-accent" />Add a course file</p>
             <p className="mt-1 text-xs text-muted-foreground">PDF, MP4/WebM video, PNG/JPEG, plain text or Word. PDFs are typeset page by page and reviewed by you before students see them. Place them in the Handout editor.</p>
             <button type="button" disabled={!m.storageConfigured} onClick={() => setUploadFor('new')} data-testid="button-upload-new" className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-40"><Plus className="h-4 w-4" />Upload file</button>
           </div>
@@ -233,12 +234,12 @@ function FileConsole({ actor }: { actor: string }) {
       </section>
 
       {uploadFor && (
-        <UploadDialog actor={actor} target={uploadFor === 'new' ? null : uploadFor} aborters={aborters.current}
+        <UploadDialog actor={actor} target={uploadFor === 'new' ? null : uploadFor} resources={m.resources} aborters={aborters.current}
           onClose={() => setUploadFor(null)} onActive={(d) => setUploadsActive((n) => Math.max(0, n + d))}
           onDone={(v) => { refresh(); if (isPdf(v.contentType)) void runIndex(v); }} />
       )}
       {reviewing && <ReviewDialog actor={actor} versionId={reviewing} onClose={() => setReviewing(null)} onDone={refresh} />}
-      {renaming && <RenameDialog actor={actor} r={renaming} onClose={() => setRenaming(null)} onDone={refresh} />}
+      {renaming && <RenameDialog actor={actor} r={renaming} resources={m.resources} onClose={() => setRenaming(null)} onDone={refresh} />}
       <ConfirmDialog state={confirm} onClose={() => setConfirm(null)} />
     </div>
   );
@@ -257,7 +258,7 @@ function ResourceRow({ r, storage, progress, error, onUpload, onRename, onDelete
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 font-semibold">
             {r.title}
-            <span className="font-mono text-[10px] font-normal uppercase text-muted-foreground">{kindLabel(r.kind)}</span>
+            <span className="font-mono text-[10px] font-normal uppercase text-muted-foreground">{resourceCategory(r)}</span>
             {r.builtin && <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Built-in</span>}
             {!active && <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Not published</span>}
           </p>
@@ -266,7 +267,7 @@ function ResourceRow({ r, storage, progress, error, onUpload, onRename, onDelete
         <div className="flex flex-wrap gap-1.5">
           {active && <Link href={r.viewHref || active.viewHref} data-testid={`link-view-${r.id}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-semibold hover:border-primary"><ExternalLink className="h-3 w-3" />View</Link>}
           <button type="button" onClick={onUpload} disabled={!storage} data-testid={`button-replace-${r.id}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-semibold hover:border-primary disabled:opacity-40"><FileUp className="h-3 w-3" />{r.kind === 'textbook' ? 'Replace textbook' : 'New version'}</button>
-          <button type="button" onClick={onRename} data-testid={`button-rename-${r.id}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-semibold hover:border-primary"><Pencil className="h-3 w-3" />Rename</button>
+          <button type="button" onClick={onRename} data-testid={`button-rename-${r.id}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-semibold hover:border-primary"><Pencil className="h-3 w-3" />Edit details</button>
           <button type="button" onClick={onDelete} data-testid={`button-delete-${r.id}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-semibold text-destructive hover:border-destructive"><Trash2 className="h-3 w-3" />{r.builtin ? 'Hide' : 'Remove'}</button>
         </div>
       </div>
@@ -318,14 +319,16 @@ function ResourceRow({ r, storage, progress, error, onUpload, onRename, onDelete
 
 type Phase = 'idle' | 'requesting' | 'uploading' | 'completing' | 'done' | 'error';
 
-export function UploadDialog({ actor, target, aborters, onClose, onActive, onDone, doneNote }: {
+export function UploadDialog({ actor, target, resources, aborters, onClose, onActive, onDone, doneNote }: {
   actor: string; target: CourseFileResource | null; aborters: Set<AbortController>; doneNote?: string;
-  onClose: () => void; onActive: (d: 1 | -1) => void; onDone: (v: CourseFileVersion) => void;
+  resources: CourseFileResource[];
+  onClose: () => void; onActive: (d: 1 | -1) => void; onDone: (v: CourseFileVersion, category: string) => void;
 }) {
   const textbook = target?.kind === 'textbook';
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState(target?.title ?? '');
   const [description, setDescription] = useState(textbook ? '' : target?.description ?? '');
+  const [category, setCategory] = useState('');
   const [phase, setPhase] = useState<Phase>('idle');
   const [pct, setPct] = useState(0);
   const [err, setErr] = useState<string | null>(null);
@@ -338,7 +341,7 @@ export function UploadDialog({ actor, target, aborters, onClose, onActive, onDon
   const typeOk = !!file && (textbook ? type === 'application/pdf' : ACCEPTED_TYPES.has(type));
   const descOk = !textbook || description.trim().length >= 12;
   const maxSize = courseFileUploadLimit(type, target?.id);
-  const ok = typeOk && title.trim().length > 0 && descOk && !!file && file.size > 0 && file.size <= maxSize;
+  const ok = typeOk && title.trim().length > 0 && descOk && (!!target || !!category.trim()) && !!file && file.size > 0 && file.size <= maxSize;
 
   const put = (url: string, f: File, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -360,7 +363,7 @@ export function UploadDialog({ actor, target, aborters, onClose, onActive, onDon
       setPhase('requesting');
       const ticket = await request.mutateAsync({ data: {
         expectedAccountId: actor, name: file.name, contentType: file.type, size: file.size, title: title.trim(), description: description.trim(),
-        ...(target ? { resourceId: target.id, expectedResourceRevision: target.revision } : {}),
+        ...(target ? { resourceId: target.id, expectedResourceRevision: target.revision } : { category: category.trim() }),
       } });
       if (c.signal.aborted) return;
       setPhase('uploading');
@@ -368,7 +371,7 @@ export function UploadDialog({ actor, target, aborters, onClose, onActive, onDon
       setPhase('completing');
       const v = await complete.mutateAsync({ id: ticket.version.id, data: { expectedAccountId: actor, expectedRevision: ticket.version.revision } });
       setPhase('done');
-      onDone(v);
+      onDone(v, target ? resourceCategory(target) : category.trim());
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') { setPhase('idle'); return; }
       setErr(conflictText(e)); setPhase('error');
@@ -379,9 +382,9 @@ export function UploadDialog({ actor, target, aborters, onClose, onActive, onDon
 
   return (
     <Dialog open onOpenChange={(o) => { if (!o) close(); }}>
-      <DialogContent className="max-w-lg bg-card">
+      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto bg-card">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-primary">{textbook ? 'Replace the class textbook' : target ? `New version of ${target.title}` : 'Upload a supplementary file'}</DialogTitle>
+          <DialogTitle className="font-display text-2xl text-primary">{textbook ? 'Replace the class textbook' : target ? `New version of ${target.title}` : 'Upload a course file'}</DialogTitle>
           <DialogDescription>{textbook ? 'PDF only. It becomes a draft version: it is indexed, reviewed by you and only then can be activated. Original Newstead citations stay valid as an archive.' : target ? 'Becomes a draft version. Students keep the current version until you publish.' : 'Lands in the Handout library once published.'}</DialogDescription>
         </DialogHeader>
         {phase === 'done' ? (
@@ -404,6 +407,9 @@ export function UploadDialog({ actor, target, aborters, onClose, onActive, onDon
               <span className="text-xs font-semibold">Title students see</span>
               <input value={title} maxLength={200} disabled={busy} onChange={(e) => setTitle(e.target.value)} data-testid="input-upload-title" className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
             </label>
+            {target
+              ? <p className="text-xs text-muted-foreground">Category: <span className="font-semibold text-foreground">{resourceCategory(target)}</span>. New versions keep this category; use Edit details to change it.</p>
+              : <CourseFileCategoryField resources={resources} value={category} onChange={setCategory} disabled={busy} />}
             <label className="block">
               <span className="text-xs font-semibold">{textbook ? 'Author, edition and source' : 'Description'}</span>
               <textarea value={description} maxLength={1000} rows={3} disabled={busy} onChange={(e) => setDescription(e.target.value)} data-testid="input-upload-description"
@@ -433,30 +439,32 @@ export function UploadDialog({ actor, target, aborters, onClose, onActive, onDon
   );
 }
 
-function RenameDialog({ actor, r, onClose, onDone }: { actor: string; r: CourseFileResource; onClose: () => void; onDone: () => void }) {
+function RenameDialog({ actor, r, resources, onClose, onDone }: { actor: string; r: CourseFileResource; resources: CourseFileResource[]; onClose: () => void; onDone: () => void }) {
   const { toast } = useToast();
   const [title, setTitle] = useState(r.title);
   const [description, setDescription] = useState(r.description);
+  const [category, setCategory] = useState(resourceCategory(r));
   const [err, setErr] = useState<string | null>(null);
   const rename = useRenameCourseFile();
   const save = async () => {
     setErr(null);
-    try { await rename.mutateAsync({ id: r.id, data: { expectedAccountId: actor, expectedRevision: r.revision, title: title.trim(), description: description.trim() } }); toast({ title: 'Details updated' }); onDone(); onClose(); }
+    try { await rename.mutateAsync({ id: r.id, data: { expectedAccountId: actor, expectedRevision: r.revision, title: title.trim(), description: description.trim(), category: category.trim() } }); toast({ title: 'Details updated' }); onDone(); onClose(); }
     catch (e) { setErr(conflictText(e)); }
   };
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="max-w-md bg-card">
+      <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto bg-card">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-primary">Rename resource</DialogTitle>
-          <DialogDescription>Changes the name and description students see. File versions are untouched.</DialogDescription>
+          <DialogTitle className="font-display text-2xl text-primary">Edit file details</DialogTitle>
+          <DialogDescription>Updates the title, description and category immediately, including for published files. File versions and Handout placement are untouched; a category never changes which book is the active textbook.</DialogDescription>
         </DialogHeader>
         <input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} data-testid="input-rename-title" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
         <textarea value={description} maxLength={1000} rows={3} onChange={(e) => setDescription(e.target.value)} data-testid="input-rename-description" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
+        <CourseFileCategoryField resources={resources} value={category} onChange={setCategory} disabled={rename.isPending} />
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
         <DialogFooter>
           <button type="button" onClick={onClose} className="rounded-md border border-border px-3 py-2 text-sm font-semibold">Cancel</button>
-          <button type="button" onClick={() => void save()} disabled={!title.trim() || rename.isPending} data-testid="button-save-rename" className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">Save</button>
+          <button type="button" onClick={() => void save()} disabled={!title.trim() || !category.trim() || rename.isPending} data-testid="button-save-rename" className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">Save</button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -32,6 +32,7 @@ export const KIND_LABEL: Record<string, string> = {
   image: 'Image', text: 'Text', document: 'Document', supplementary: 'Supplementary file',
 };
 export const kindLabel = (k: string) => KIND_LABEL[k] ?? k.replace(/[-_]/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+export const resourceCategory = (r: Pick<CourseFileResource, 'kind' | 'category'>) => r.category?.trim() || kindLabel(r.kind);
 
 export function materialsFromManifest(m: CourseFileManifest): SharedMaterial[] {
   const byId = new Map(m.resources.map((r) => [r.id, r]));
@@ -41,7 +42,7 @@ export function materialsFromManifest(m: CourseFileManifest): SharedMaterial[] {
     if (!r || r.deleted || !r.activeVersionId) continue;
     const v = activeVersion(r);
     out.push({
-      id: r.id, title: r.title, description: r.description, href: r.viewHref || v?.viewHref || '/materials', kind: kindLabel(r.kind),
+      id: r.id, title: r.title, description: r.description, href: r.viewHref || v?.viewHref || '/materials', kind: resourceCategory(r),
       location: p.location, builtin: r.builtin, versionLabel: v && !v.builtin ? `Version ${v.number}` : undefined,
     });
   }

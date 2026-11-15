@@ -356,6 +356,7 @@ export const GetCourseFilesResponse = zod.object({
   "title": zod.string(),
   "description": zod.string(),
   "kind": zod.string(),
+  "category": zod.string().nullish().describe('Instructor-defined display category, independent of file format and built-in resource behavior.'),
   "builtin": zod.boolean(),
   "revision": zod.number().int(),
   "viewHref": zod.string(),
@@ -448,6 +449,7 @@ export const GetInstructorFilesResponse = zod.object({
   "title": zod.string(),
   "description": zod.string(),
   "kind": zod.string(),
+  "category": zod.string().nullish().describe('Instructor-defined display category, independent of file format and built-in resource behavior.'),
   "builtin": zod.boolean(),
   "revision": zod.number().int(),
   "viewHref": zod.string(),
@@ -517,6 +519,8 @@ export const requestCourseFileUploadBodyTitleMax = 200;
 
 export const requestCourseFileUploadBodyDescriptionMax = 1000;
 
+export const requestCourseFileUploadBodyCategoryMax = 80;
+
 export const requestCourseFileUploadBodyResourceIdMax = 100;
 
 
@@ -529,6 +533,7 @@ export const RequestCourseFileUploadBody = zod.object({
   "size": zod.number().int().min(1).max(requestCourseFileUploadBodySizeMax).describe('The existing LaTeX recording supports MP4 up to 2 GiB. Other uploads retain their format-specific server limits.'),
   "title": zod.string().min(1).max(requestCourseFileUploadBodyTitleMax),
   "description": zod.string().max(requestCourseFileUploadBodyDescriptionMax),
+  "category": zod.string().min(1).max(requestCourseFileUploadBodyCategoryMax).optional().describe('Required for a new resource. Replacements retain the resource\'s current category.'),
   "resourceId": zod.string().max(requestCourseFileUploadBodyResourceIdMax).optional(),
   "expectedResourceRevision": zod.number().int().min(1).optional()
 })
@@ -622,6 +627,8 @@ export const renameCourseFileBodyTwoTitleMax = 200;
 
 export const renameCourseFileBodyTwoDescriptionMax = 1000;
 
+export const renameCourseFileBodyTwoCategoryMax = 80;
+
 
 
 export const RenameCourseFileBody = zod.object({
@@ -629,7 +636,8 @@ export const RenameCourseFileBody = zod.object({
   "expectedRevision": zod.number().int().min(1)
 }).and(zod.object({
   "title": zod.string().min(1).max(renameCourseFileBodyTwoTitleMax),
-  "description": zod.string().max(renameCourseFileBodyTwoDescriptionMax)
+  "description": zod.string().max(renameCourseFileBodyTwoDescriptionMax),
+  "category": zod.string().min(1).max(renameCourseFileBodyTwoCategoryMax).optional()
 }))
 
 export const renameCourseFileResponseVersionsItemIndexSectionsItemTitleMax = 200;
@@ -660,6 +668,7 @@ export const RenameCourseFileResponse = zod.object({
   "title": zod.string(),
   "description": zod.string(),
   "kind": zod.string(),
+  "category": zod.string().nullish().describe('Instructor-defined display category, independent of file format and built-in resource behavior.'),
   "builtin": zod.boolean(),
   "revision": zod.number().int(),
   "viewHref": zod.string(),
@@ -767,6 +776,7 @@ export const DeleteCourseFileResponse = zod.object({
   "title": zod.string(),
   "description": zod.string(),
   "kind": zod.string(),
+  "category": zod.string().nullish().describe('Instructor-defined display category, independent of file format and built-in resource behavior.'),
   "builtin": zod.boolean(),
   "revision": zod.number().int(),
   "viewHref": zod.string(),
@@ -877,6 +887,7 @@ export const PublishCourseFileLayoutResponse = zod.object({
   "title": zod.string(),
   "description": zod.string(),
   "kind": zod.string(),
+  "category": zod.string().nullish().describe('Instructor-defined display category, independent of file format and built-in resource behavior.'),
   "builtin": zod.boolean(),
   "revision": zod.number().int(),
   "viewHref": zod.string(),
@@ -1422,6 +1433,7 @@ export const PublishCourseFileVersionResponse = zod.object({
   "title": zod.string(),
   "description": zod.string(),
   "kind": zod.string(),
+  "category": zod.string().nullish().describe('Instructor-defined display category, independent of file format and built-in resource behavior.'),
   "builtin": zod.boolean(),
   "revision": zod.number().int(),
   "viewHref": zod.string(),

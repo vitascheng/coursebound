@@ -44,6 +44,8 @@ esac
     assert.deepEqual(readFileSync(log, 'utf8').trim().split('\n'), [
       'install --frozen-lockfile',
       '--filter @workspace/scripts exec tsx src/upgrade-local-accounts.ts',
+      '--filter @workspace/scripts exec tsx migrate-handout.ts',
+      '--filter @workspace/scripts exec tsx migrate-file-categories.ts',
       '--filter @workspace/db run push',
       '--filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/manage-accounts.ts --configured-instructors --reserve-only --remove-legacy-accounts',
     ]);

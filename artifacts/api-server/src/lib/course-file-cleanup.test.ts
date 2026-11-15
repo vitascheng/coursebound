@@ -283,7 +283,7 @@ test('signing receives the exact deadline persisted before ticket issuance', asy
     return 'https://fixture.invalid/write-only';
   });
   await requestFileUpload(actor, { expectedAccountId: actor.id, name: 'note.txt', title: 'Synthetic fixture',
-    description: '', size: 4, contentType: 'text/plain' });
+    description: '', category: 'Lecture notes', size: 4, contentType: 'text/plain' });
   assert.equal(checked, true);
 });
 

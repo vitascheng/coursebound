@@ -36,12 +36,13 @@ function pdf(count = 5) {
 }
 const get = (path: string, token = teacher) => client.get(`/api${path}`).auth(token, { type: 'bearer' });
 const action = (revision: number, account = teacherId) => ({ expectedAccountId: account, expectedRevision: revision });
-async function upload(resourceId?: string, bytes = pdf(), mime = 'application/pdf') {
+async function upload(resourceId?: string, bytes = pdf(), mime = 'application/pdf', category = 'Lecture notes') {
   const console = (await get('/instructor/files').expect(200)).body;
   const resource = console.resources.find((r: { id: string }) => r.id === resourceId);
   const ticket = (await client.post('/api/instructor/files/uploads').auth(teacher, { type: 'bearer' }).send({
     expectedAccountId: teacherId, title: resourceId ? 'Verified replacement edition' : 'Shared test notes', description: 'Synthetic author and edition; isolated source fixture.',
     name: mime === 'text/plain' ? 'notes.txt' : mime === 'video/mp4' ? 'recording.mp4' : 'textbook.pdf', contentType: mime, size: bytes.length,
+    category,
     ...(resourceId ? { resourceId, expectedResourceRevision: resource.revision } : {}),
   }).expect(201)).body;
   staged.set(ticket.version.id, bytes);
@@ -96,6 +97,56 @@ before(async () => {
   }) as never);
 });
 after(async () => { mock.restoreAll(); if (cleanup) await cleanup(); });
+
+test('new uploads require an instructor category, independent of file format', async () => {
+  const input = { expectedAccountId: teacherId, title: 'Category fixture', description: '', name: 'note.pdf', contentType: 'application/pdf', size: pdf(1).length };
+  for (const category of [undefined, '', '   ', 'x'.repeat(81)]) {
+    const response = await client.post('/api/instructor/files/uploads').auth(teacher, { type: 'bearer' }).send({ ...input, category });
+    assert.ok([400, 422].includes(response.status), `Invalid category returned ${response.status}`);
+  }
+  const custom = 'Weekly  worksheets';
+  const first = await upload(undefined, pdf(1), 'application/pdf', custom);
+  const second = await upload(undefined, Buffer.from('Synthetic worksheet'), 'text/plain', 'Weekly worksheets');
+  const manifest = (await get('/instructor/files').expect(200)).body;
+  for (const id of [first.resourceId, second.resourceId]) {
+    const r = manifest.resources.find((r: { id: string }) => r.id === id);
+    assert.equal(r.category, 'Weekly worksheets');
+    assert.equal(r.kind, 'attachment');
+    assert.equal(r.activeVersionId, null);
+    assert.ok(!(await get('/course-files', student).expect(200)).body.resources.some((r: { id: string }) => r.id === id));
+  }
+});
+
+test('categories can be changed after publication and survive reload and replacement without changing file behavior', async () => {
+  const original = await upload(undefined, Buffer.from('Synthetic source'), 'text/plain', 'Assignments');
+  await publish(original.version);
+  const manifest = (await get('/instructor/files').expect(200)).body;
+  const r = manifest.resources.find((r: { id: string }) => r.id === original.resourceId);
+  const path = `/api/instructor/files/resources/${r.id}`;
+  const input = { ...action(r.revision), title: r.title, description: r.description, category: 'Tutorial worksheets' };
+  await client.patch(path).auth(student, { type: 'bearer' }).send(input).expect(403);
+  await client.patch(path).auth(teacher, { type: 'bearer' }).send({ ...input, expectedAccountId: studentId }).expect(409);
+  await client.patch(path).auth(teacher, { type: 'bearer' }).send({ ...input, category: ' \n ' }).expect(422);
+  const changed = (await client.patch(path).auth(teacher, { type: 'bearer' }).send(input).expect(200)).body;
+  assert.equal(changed.category, 'Tutorial worksheets');
+  assert.equal(changed.activeVersionId, original.version.id);
+  assert.equal(changed.kind, r.kind);
+  assert.deepEqual(changed.versions, r.versions);
+  await client.patch(path).auth(teacher, { type: 'bearer' }).send({ ...input, category: 'Stale overwrite' }).expect(409);
+  const reloaded = (await get('/course-files', peer).expect(200)).body;
+  assert.equal(reloaded.resources.find((x: { id: string }) => x.id === r.id).category, 'Tutorial worksheets');
+  assert.deepEqual(reloaded.layout, manifest.layout);
+  // A replacement retains the category even if an old/malicious client sends another.
+  const replacement = await upload(r.id, Buffer.from('New source'), 'text/plain', 'Do not change category');
+  await publish(replacement.version);
+  assert.equal((await get('/course-files', student).expect(200)).body.resources.find((x: { id: string }) => x.id === r.id).category, 'Tutorial worksheets');
+  const [textbook] = await db.select().from(courseFileResources).where(eq(courseFileResources.id, 'textbook'));
+  const book = (await client.patch('/api/instructor/files/resources/textbook').auth(teacher, { type: 'bearer' }).send({
+    ...action(textbook.revision), title: textbook.title, description: textbook.description, category: 'Core reading',
+  }).expect(200)).body;
+  assert.equal(book.kind, 'textbook');
+  assert.equal(book.activeVersionId, textbook.activeVersionId);
+});
 
 test('manual page edits persist, preserve the sealed original and require fresh faculty review', async () => {
   const initial = await upload(undefined, pdf(2));

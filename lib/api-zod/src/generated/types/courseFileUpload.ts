@@ -29,6 +29,12 @@ export interface CourseFileUpload {
   title: string;
   /** @maxLength 1000 */
   description: string;
+  /**
+     * Required for a new resource. Replacements retain the resource's current category.
+     * @minLength 1
+     * @maxLength 80
+     */
+  category?: string;
   /** @maxLength 100 */
   resourceId?: string;
   /** @minimum 1 */

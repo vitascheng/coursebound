@@ -12,6 +12,11 @@ export interface CourseFileResource {
   title: string;
   description: string;
   kind: string;
+  /**
+     * Instructor-defined display category, independent of file format and built-in resource behavior.
+     * @nullable
+     */
+  category?: string | null;
   builtin: boolean;
   revision: number;
   viewHref: string;

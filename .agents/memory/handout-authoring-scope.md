@@ -25,3 +25,9 @@ AI widgets are for instructor-defined educational uses, not a fixed chapter-Q&A 
 **Why:** When offered chapter-specific Q&A, instructor-defined uses, or a generic chat entry, the creator explicitly chose instructor-defined uses.
 
 **How to apply:** Let faculty configure different instructional behaviors, such as concept checks or reasoning feedback. A surrounding chapter provides context, not a restriction to one interaction format. Preserve verified-source grounding, academic-integrity rules and private account-owned history.
+
+File categories are selected or defined by the instructor, not inferred from PDF/video format. Existing files must remain recategorizable.
+
+**Why:** The creator rejected automatic “Supplementary PDF” categorization: file format does not determine teaching purpose.
+
+**How to apply:** Offer existing categories and custom names in both upload entry points, and keep category changes separate from Handout placement, source review and active-textbook identity.
