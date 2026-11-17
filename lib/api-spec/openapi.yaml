@@ -177,6 +177,25 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CourseFileVersion" }
+  /instructor/files/versions/{id}/edit-draft:
+    post:
+      operationId: createCourseFileEditDraft
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseFileEditDraft" }
+      responses:
+        "200":
+          description: New or resumed editable copy; the published pages and original PDF are unchanged
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseFileEditDraftResult" }
+        "403": { description: Instructor required }
+        "404": { description: Uploaded PDF not found }
+        "409": { description: "Resource or version changed, removed or no longer live" }
   /instructor/files/versions/{id}/pages/{page}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1064,6 +1083,7 @@ components:
         index: { $ref: "#/components/schemas/CourseFileIndex" }
         problems: { type: array, items: { $ref: "#/components/schemas/CourseFileProblem" } }
         sha256: { type: [string, "null"] }
+        editSourceVersionId: { type: [string, "null"], format: uuid, description: "Published version from which this editing draft was copied; original PDF bytes remain unchanged." }
     CourseFileResource:
       type: object
       required: [id, title, description, kind, builtin, revision, viewHref, deleted, activeVersionId, versions]
@@ -1100,6 +1120,19 @@ components:
       properties:
         expectedAccountId: { type: string, minLength: 1 }
         expectedRevision: { type: integer, minimum: 1 }
+    CourseFileEditDraft:
+      allOf:
+        - { $ref: "#/components/schemas/CourseFileAction" }
+        - type: object
+          required: [expectedResourceRevision]
+          properties:
+            expectedResourceRevision: { type: integer, minimum: 1 }
+    CourseFileEditDraftResult:
+      type: object
+      required: [version, reused]
+      properties:
+        version: { $ref: "#/components/schemas/CourseFileVersion" }
+        reused: { type: boolean }
     CourseFileRename:
       allOf:
         - { $ref: "#/components/schemas/CourseFileAction" }

@@ -47,6 +47,7 @@ export async function versionDto(v: CourseFileVersionRow, detail = false): Promi
   const counts = v.builtin || frozen ? [] : await db.select({ status: pages.status }).from(pages).where(eq(pages.versionId, v.id));
   const result: CourseFileVersion = {
     id: v.id, resourceId: v.resourceId, number: v.number, title: v.title, description: v.description,
+    editSourceVersionId: v.editSourceVersionId ?? null,
     name: v.name, contentType: v.contentType, size: v.size, builtin: v.builtin, status: v.status as CourseFileVersion['status'],
     revision: v.revision, pageCount: v.pageCount, formattedPages: frozen ? v.pageCount : counts.filter(p => p.status === 'ready').length,
     failedPages: counts.filter(p => p.status === 'failed').length, publishedAt: v.publishedAt?.toISOString() ?? null,

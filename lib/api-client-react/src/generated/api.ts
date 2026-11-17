@@ -44,6 +44,8 @@ import type {
   ContributionInput,
   Course,
   CourseFileAction,
+  CourseFileEditDraft,
+  CourseFileEditDraftResult,
   CourseFileIndexReview,
   CourseFileLayoutInput,
   CourseFileManifest,
@@ -1259,6 +1261,89 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getReviewCourseFileIndexMutationOptions(options), queryClient);
+    }
+
+export const getCreateCourseFileEditDraftUrl = (id: string,) => {
+
+
+
+
+  return `/api/instructor/files/versions/${id}/edit-draft`
+}
+
+export const createCourseFileEditDraft = async (id: string,
+    courseFileEditDraft: CourseFileEditDraft, options?: Parameters<typeof customFetch>[1]): Promise<CourseFileEditDraftResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CourseFileEditDraftResult>(getCreateCourseFileEditDraftUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(courseFileEditDraft)
+  }
+);}
+
+
+
+
+
+export const getCreateCourseFileEditDraftMutationKey = () => ['createCourseFileEditDraft'] as const;
+
+export const getCreateCourseFileEditDraftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCourseFileEditDraft>>, TError,CreateCourseFileEditDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCourseFileEditDraft>>, TError,CreateCourseFileEditDraftMutationVariables, TContext> => {
+
+const mutationKey = getCreateCourseFileEditDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCourseFileEditDraft>>, CreateCourseFileEditDraftMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createCourseFileEditDraft(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCourseFileEditDraftMutationResult = NonNullable<Awaited<ReturnType<typeof createCourseFileEditDraft>>>
+    export type CreateCourseFileEditDraftMutationBody = BodyType<CourseFileEditDraft>
+    export type CreateCourseFileEditDraftMutationError = ErrorType<void>
+    export type CreateCourseFileEditDraftMutationVariables = {id: string;data: BodyType<CourseFileEditDraft>}
+
+    export const useCreateCourseFileEditDraft = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCourseFileEditDraft>>, TError,CreateCourseFileEditDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createCourseFileEditDraft>>,
+        TError,
+        CreateCourseFileEditDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCourseFileEditDraftMutationOptions(options), queryClient);
     }
 
 export const getSaveCourseFilePageUrl = (id: string,

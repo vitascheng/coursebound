@@ -37,3 +37,9 @@ File management belongs in the instructor's main navigation alongside Workspace 
 **Why:** The creator explicitly separated managing source files from the instructor workspace and asked to remove that card.
 
 **How to apply:** Keep file preparation and publication available independently; Handout authoring remains on Handout, with no new Files entry in student navigation.
+
+The instructor's Files library should be searchable and grouped by teaching category. Upload is a compact action, while format requirements and publishing instructions stay collapsed behind a triangle until requested.
+
+**Why:** The creator found the expanded “Resources and versions” list and large upload/instruction blocks too cluttered, especially as the number of files grows.
+
+**How to apply:** Keep finding files and scanning categories primary without changing stored categories, Handout order, or source-version safeguards; keep guidance accessible without expanding it by default.

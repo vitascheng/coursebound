@@ -88,7 +88,7 @@ export function ReviewDialog({ actor, versionId, onClose, onDone }: { actor: str
   const pageBlock = editor.busy ? 'Wait for the page save or AI request to finish.'
     : editor.proposalPending ? `Apply or discard the AI suggestion on page ${page}.`
     : editor.dirty ? `Save or revert your edits on page ${page} before confirming.` : null;
-  const canSubmit = !!v && !problem && !pageBlock && verified && noLegacy && !review.isPending;
+  const canSubmit = !!v && !v.publishedAt && ['needs_review', 'ready'].includes(v.status) && !problem && !pageBlock && verified && noLegacy && !review.isPending;
 
   const resetChecks = useCallback(() => { setVerified(false); setNoLegacy(false); }, []);
 
@@ -154,8 +154,9 @@ export function ReviewDialog({ actor, versionId, onClose, onDone }: { actor: str
     <Dialog open onOpenChange={(o) => { if (!o) requestClose(); }}>
       <DialogContent className="max-h-[94dvh] max-w-[min(96vw,84rem)] overflow-y-auto bg-card">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-primary">Review index{v ? ` · ${v.title} v${v.number}` : ''}</DialogTitle>
+          <DialogTitle className="font-display text-2xl text-primary">{v?.editSourceVersionId ? 'Edit content' : 'Review index'}{v ? ` · ${v.title} v${v.number}` : ''}</DialogTitle>
           <DialogDescription>Compare the typeset pages with the original PDF and correct them here. Students and the tutor only use what you confirm. New exercises get fresh IDs and carry no solutions.</DialogDescription>
+          {v?.editSourceVersionId && <p role="status" data-testid="status-editing-draft" className="rounded-md border border-accent/30 bg-accent/5 px-3 py-2 text-xs text-muted-foreground">Editing draft v{v.number}. Save each changed page, confirm the review, then Publish from Files. Students keep the current published version until then. The original PDF is unchanged.</p>}
         </DialogHeader>
         {vq.isLoading || !v ? (
           vq.isError ? <p className="text-sm text-destructive">{conflictText(vq.error)} <button type="button" data-testid="button-review-retry" className="underline" onClick={() => void vq.refetch()}>Retry</button></p> : <div className="h-64 animate-pulse rounded-lg bg-secondary" />

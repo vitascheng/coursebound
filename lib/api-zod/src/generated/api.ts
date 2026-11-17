@@ -406,7 +406,8 @@ export const GetCourseFilesResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
 }))
 })),
   "activeTextbookVersionId": zod.string().nullable()
@@ -499,7 +500,8 @@ export const GetInstructorFilesResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
 }))
 })),
   "activeTextbookVersionId": zod.string().nullable()
@@ -607,7 +609,8 @@ export const RequestCourseFileUploadResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
 }),
   "uploadURL": zod.string()
 })
@@ -718,7 +721,8 @@ export const RenameCourseFileResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
 }))
 })
 
@@ -826,7 +830,8 @@ export const DeleteCourseFileResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
 }))
 })),
   "activeTextbookVersionId": zod.string().nullable()
@@ -937,7 +942,8 @@ export const PublishCourseFileLayoutResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
 }))
 })),
   "activeTextbookVersionId": zod.string().nullable()
@@ -1024,7 +1030,8 @@ export const CompleteCourseFileUploadResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
 })
 
 
@@ -1108,7 +1115,8 @@ export const IndexCourseFileResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
 })
 
 
@@ -1223,7 +1231,99 @@ export const ReviewCourseFileIndexResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
+})
+
+
+export const CreateCourseFileEditDraftParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+
+
+
+
+
+export const CreateCourseFileEditDraftBody = zod.object({
+  "expectedAccountId": zod.string().min(1),
+  "expectedRevision": zod.number().int().min(1)
+}).and(zod.object({
+  "expectedResourceRevision": zod.number().int().min(1)
+}))
+
+export const createCourseFileEditDraftResponseVersionIndexSectionsItemTitleMax = 200;
+
+
+
+export const createCourseFileEditDraftResponseVersionIndexSectionsMax = 800;
+
+export const createCourseFileEditDraftResponseVersionIndexProblemsItemLabelMax = 120;
+
+export const createCourseFileEditDraftResponseVersionIndexProblemsItemQuestionMax = 12000;
+
+
+export const createCourseFileEditDraftResponseVersionIndexProblemsMax = 3000;
+
+
+export const createCourseFileEditDraftResponseVersionIndexExcludedTutorPagesMax = 800;
+
+export const createCourseFileEditDraftResponseVersionProblemsItemOneLabelMax = 120;
+
+export const createCourseFileEditDraftResponseVersionProblemsItemOneQuestionMax = 12000;
+
+
+
+
+export const CreateCourseFileEditDraftResponse = zod.object({
+  "version": zod.object({
+  "id": zod.string().uuid(),
+  "resourceId": zod.string(),
+  "number": zod.number().int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "name": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int(),
+  "builtin": zod.boolean(),
+  "status": zod.enum(['pending_upload', 'uploaded', 'indexing', 'needs_review', 'ready', 'published', 'archived', 'failed']),
+  "revision": zod.number().int(),
+  "pageCount": zod.number().int(),
+  "formattedPages": zod.number().int(),
+  "failedPages": zod.number().int(),
+  "publishedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "viewHref": zod.string(),
+  "contentUrl": zod.string().nullable(),
+  "downloadUrl": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "index": zod.object({
+  "sections": zod.array(zod.object({
+  "title": zod.string().min(1).max(createCourseFileEditDraftResponseVersionIndexSectionsItemTitleMax),
+  "startPage": zod.number().int().min(1),
+  "endPage": zod.number().int().min(1)
+})).max(createCourseFileEditDraftResponseVersionIndexSectionsMax),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(createCourseFileEditDraftResponseVersionIndexProblemsItemLabelMax),
+  "question": zod.string().min(1).max(createCourseFileEditDraftResponseVersionIndexProblemsItemQuestionMax),
+  "page": zod.number().int().min(1)
+})).max(createCourseFileEditDraftResponseVersionIndexProblemsMax),
+  "excludedTutorPages": zod.array(zod.number().int().min(1)).max(createCourseFileEditDraftResponseVersionIndexExcludedTutorPagesMax)
+}).optional(),
+  "problems": zod.array(zod.object({
+  "label": zod.string().min(1).max(createCourseFileEditDraftResponseVersionProblemsItemOneLabelMax),
+  "question": zod.string().min(1).max(createCourseFileEditDraftResponseVersionProblemsItemOneQuestionMax),
+  "page": zod.number().int().min(1)
+}).and(zod.object({
+  "id": zod.string(),
+  "versionId": zod.string().uuid(),
+  "sourceId": zod.string()
+}))).optional(),
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
+}),
+  "reused": zod.boolean()
 })
 
 
@@ -1322,7 +1422,8 @@ export const SaveCourseFilePageResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
 }),
   "page": zod.object({
   "id": zod.string(),
@@ -1483,7 +1584,8 @@ export const PublishCourseFileVersionResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
 }))
 })),
   "activeTextbookVersionId": zod.string().nullable()
@@ -1561,7 +1663,8 @@ export const GetCourseFileVersionResponse = zod.object({
   "versionId": zod.string().uuid(),
   "sourceId": zod.string()
 }))).optional(),
-  "sha256": zod.string().nullish()
+  "sha256": zod.string().nullish(),
+  "editSourceVersionId": zod.string().uuid().nullish().describe('Published version from which this editing draft was copied; original PDF bytes remain unchanged.')
 })
 
 

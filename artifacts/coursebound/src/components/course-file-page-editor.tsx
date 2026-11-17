@@ -130,7 +130,7 @@ export function CourseFilePageEditor({ actor, version, page, onState, onChanged,
   if (locked) {
     return (
       <div className="space-y-2" data-testid="status-page-locked">
-        <p className="flex items-start gap-1.5 rounded-md bg-secondary px-2 py-1.5 text-[11px] text-muted-foreground"><Lock className="mt-0.5 h-3 w-3 shrink-0" />{version.status === 'published' || version.status === 'archived' ? `This version is ${version.status === 'published' ? 'live' : 'archived'} and cannot be edited. Upload a new version to change its pages.` : 'Pages cannot be edited while this file is still being prepared.'}</p>
+        <p className="flex items-start gap-1.5 rounded-md bg-secondary px-2 py-1.5 text-[11px] text-muted-foreground"><Lock className="mt-0.5 h-3 w-3 shrink-0" />{version.status === 'published' || version.status === 'archived' ? 'This saved version is kept unchanged for existing citations. Return to Files and choose Edit content on the live PDF to create or continue an editing draft. No re-upload is needed.' : 'Pages cannot be edited while this file is still being prepared.'}</p>
         <MathMarkdown source={page.markdown} compact />
       </div>
     );

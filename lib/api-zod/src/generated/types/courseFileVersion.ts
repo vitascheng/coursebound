@@ -40,4 +40,9 @@ export interface CourseFileVersion {
   problems?: CourseFileProblem[];
   /** @nullable */
   sha256?: string | null;
+  /**
+     * Published version from which this editing draft was copied; original PDF bytes remain unchanged.
+     * @nullable
+     */
+  editSourceVersionId?: string | null;
 }

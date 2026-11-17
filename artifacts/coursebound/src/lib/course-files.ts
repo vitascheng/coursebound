@@ -7,6 +7,8 @@ import {
 import { useClassroomAccess } from '@/lib/classroom-access';
 import { useAppState } from '@/lib/app-state';
 import { statusOf } from '@/lib/tutor-topics';
+import { resourceCategory } from './course-file-labels';
+export { KIND_LABEL, kindLabel, resourceCategory } from './course-file-labels';
 
 export type SharedMaterial = {
   id: string; title: string; description: string; href: string; kind: string;
@@ -26,13 +28,6 @@ export const courseFilesKey = (actor: string) => [...getGetCourseFilesQueryKey()
 export function activeVersion(r: CourseFileResource): CourseFileVersion | undefined {
   return r.activeVersionId ? r.versions.find((v) => v.id === r.activeVersionId) : undefined;
 }
-
-export const KIND_LABEL: Record<string, string> = {
-  textbook: 'Textbook', slides: 'Lecture slides', note: 'Supplementary note', pdf: 'PDF handout', video: 'Video',
-  image: 'Image', text: 'Text', document: 'Document', supplementary: 'Supplementary file',
-};
-export const kindLabel = (k: string) => KIND_LABEL[k] ?? k.replace(/[-_]/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
-export const resourceCategory = (r: Pick<CourseFileResource, 'kind' | 'category'>) => r.category?.trim() || kindLabel(r.kind);
 
 export function materialsFromManifest(m: CourseFileManifest): SharedMaterial[] {
   const byId = new Map(m.resources.map((r) => [r.id, r]));

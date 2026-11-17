@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'wouter';
+import { ResourceRow, type IndexProgress } from '@/components/instructor-files/resource-row';
+import { GroupedList, RemovedFiles, SearchBox, TriangleDisclosure } from '@/components/instructor-files/library';
+import { filterCourseFiles } from '@/lib/course-file-library';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   useGetInstructorFiles, getGetInstructorFilesQueryKey, getGetCourseFilesQueryKey,
   useRequestCourseFileUpload, useCompleteCourseFileUpload, useIndexCourseFile,
-  usePublishCourseFileVersion, useRenameCourseFile, useDeleteCourseFile,
+  usePublishCourseFileVersion, useRenameCourseFile, useDeleteCourseFile, useCreateCourseFileEditDraft, getGetCourseFileVersionQueryKey,
   type InstructorFileConsole, type CourseFileManifest, type CourseFileResource, type CourseFileVersion,
 } from '@workspace/api-client-react';
 import {
-  AlertTriangle, Archive, CheckCircle2, CloudUpload, Download, ExternalLink,
-  FileUp, History, Loader2, Lock, Pencil, Plus, RefreshCw, RotateCcw, Send, Trash2,
+  AlertTriangle, CheckCircle2, CloudUpload,
+  Loader2, Lock, Plus, RefreshCw, RotateCcw,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ReviewDialog } from '@/components/instructor-file-review';
@@ -18,22 +20,11 @@ import { useClassroomAccess } from '@/lib/classroom-access';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import {
-  ACCEPTED, ACCEPTED_TYPES, activeVersion, conflictText, formatBytes, isPdf, resourceCategory, versionHref, POLL_MS,
+  ACCEPTED, ACCEPTED_TYPES, conflictText, formatBytes, isPdf, resourceCategory, POLL_MS,
 } from '@/lib/course-files';
 import { courseFileUploadLimit } from '@workspace/course-content';
 
 type Manifest = InstructorFileConsole;
-
-const STATUS: Record<string, { label: string; cls: string }> = {
-  pending_upload: { label: 'Upload not finished', cls: 'bg-secondary text-muted-foreground' },
-  uploaded: { label: 'Uploaded · needs indexing', cls: 'bg-chart-4/20 text-foreground' },
-  indexing: { label: 'Indexing', cls: 'bg-chart-4/20 text-foreground' },
-  needs_review: { label: 'Needs your review', cls: 'bg-accent/15 text-accent' },
-  ready: { label: 'Ready to publish', cls: 'bg-[hsl(var(--sage))]/15 text-[hsl(var(--sage))]' },
-  published: { label: 'Live for students', cls: 'bg-primary text-primary-foreground' },
-  archived: { label: 'Archived', cls: 'bg-secondary text-muted-foreground' },
-  failed: { label: 'Failed', cls: 'bg-destructive/10 text-destructive' },
-};
 
 export function InstructorFiles() {
   const access = useClassroomAccess();
@@ -59,8 +50,6 @@ function ConsoleSkeleton() {
     </div>
   );
 }
-
-type IndexProgress = { running: boolean; formatted: number; total: number; error?: string };
 
 function FileConsole({ actor }: { actor: string }) {
   const qc = useQueryClient();
@@ -128,7 +117,32 @@ function FileConsole({ actor }: { actor: string }) {
 
   const publishM = usePublishCourseFileVersion();
   const deleteM = useDeleteCourseFile();
+  const editM = useCreateCourseFileEditDraft();
+  const editInFlight = useRef(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
   const [rowError, setRowError] = useState<Record<string, string>>({});
+
+  const editContent = async (r: CourseFileResource, v: CourseFileVersion) => {
+    if (editInFlight.current) return;
+    editInFlight.current = true;
+    setEditingId(v.id);
+    setRowError((e) => ({ ...e, [r.id]: '' }));
+    try {
+      const result = await editM.mutateAsync({ id: v.id, data: {
+        expectedAccountId: actor, expectedRevision: v.revision, expectedResourceRevision: r.revision,
+      } });
+      if (!alive.current) return;
+      qc.setQueryData(getGetCourseFileVersionQueryKey(result.version.id), result.version);
+      setReviewing(result.version.id);
+      toast({ title: result.reused ? 'Continuing saved draft' : 'Editing draft created', description: `v${result.version.number} · no upload needed. Students keep the live version until you publish this draft.` });
+    } catch (e) {
+      if (alive.current) setRowError((x) => ({ ...x, [r.id]: conflictText(e) }));
+    } finally {
+      editInFlight.current = false;
+      if (alive.current) { setEditingId(null); refresh(); }
+    }
+  };
 
   const publish = (r: CourseFileResource, v: CourseFileVersion) => {
     if (!m) return;
@@ -176,53 +190,67 @@ function FileConsole({ actor }: { actor: string }) {
 
   const visible = m.resources.filter((r) => !r.deleted);
   const removed = m.resources.filter((r) => r.deleted);
+  const matches = filterCourseFiles(visible, query);
+  const searching = query.trim().length > 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {!m.storageConfigured && (
         <p role="status" data-testid="status-storage-missing" className="flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/5 p-3 text-xs text-accent"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />File storage is not configured on the server, so new uploads are unavailable. Publishing, layout and existing versions still work.</p>
       )}
-      <div className="grid gap-5 md:grid-cols-2">
-          <div className="rounded-xl border border-card-border bg-card p-4 shadow-sm">
-            <p className="flex items-center gap-2 text-sm font-semibold"><CloudUpload className="h-4 w-4 text-accent" />Add a course file</p>
-            <p className="mt-1 text-xs text-muted-foreground">PDF, MP4/WebM video, PNG/JPEG, plain text or Word. PDFs are typeset page by page and reviewed by you before students see them. Place them in the Handout editor.</p>
-            {uploadsActive > 0 && <p className="mt-2 text-xs text-muted-foreground">An upload is in progress here. Finish it before leaving this page.</p>}
-            <button type="button" disabled={!m.storageConfigured} onClick={() => setUploadFor('new')} data-testid="button-upload-new" className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-40"><Plus className="h-4 w-4" />Upload file</button>
-          </div>
-          <div className="rounded-xl border border-dashed border-border p-4 text-xs text-muted-foreground">
-            <p className="font-semibold text-foreground">How publishing works</p>
-            <ol className="mt-1 list-decimal space-y-0.5 pl-4">
-              <li>Upload. Bytes go straight to storage.</li>
-              <li>PDFs index in short resumable batches.</li>
-              <li>You check the directory, exercises and tutor exclusions against the original.</li>
-              <li>Publish. The previous version is archived, never overwritten.</li>
-            </ol>
-            <p className="mt-2 flex items-center gap-1"><RefreshCw className="h-3 w-3" />Revision {m.revision} · refreshes every 30 s and on focus</p>
-          </div>
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
+        <TriangleDisclosure label="File requirements" testId="file-requirements">
+          <p>PDF, MP4/WebM video, PNG/JPEG, plain text or Word. PDFs are typeset page by page and reviewed by you before students see them. Place them in the Handout editor.</p>
+        </TriangleDisclosure>
+        <TriangleDisclosure label="How publishing works" testId="publishing-help">
+          <ol className="list-decimal space-y-0.5 pl-4">
+            <li>Upload. Bytes go straight to storage.</li>
+            <li>PDFs index in short resumable batches.</li>
+            <li>You check the directory, exercises and tutor exclusions against the original.</li>
+            <li>Publish. The previous version is archived, never overwritten.</li>
+             <li>To correct a live PDF, choose Edit content. Save and review the draft, then publish it; no re-upload or re-indexing is needed.</li>
+          </ol>
+          <p className="mt-2 flex items-center gap-1"><RefreshCw className="h-3 w-3" />Revision {m.revision} · refreshes every 30 s and on focus</p>
+        </TriangleDisclosure>
       </div>
 
-      <section aria-labelledby="resources-h" className="rounded-xl border border-card-border bg-card shadow-md">
-        <header className="paper-grid flex flex-wrap items-end justify-between gap-2 border-b border-border p-4 md:p-5">
-          <div>
-            <h2 id="resources-h" className="font-display text-xl font-semibold text-primary md:text-2xl">Resources and versions</h2>
-            <p className="mt-1 text-xs text-muted-foreground">{visible.length} resources · built-in sources can be replaced or hidden, never erased.</p>
+      <section aria-labelledby="resources-h" className="overflow-hidden rounded-xl border border-card-border bg-card shadow-md">
+        <header className="paper-grid space-y-3 border-b border-border p-4 md:p-5">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 id="resources-h" className="font-display text-xl font-semibold text-primary md:text-2xl">Resources and versions</h2>
+              <p className="mt-1 text-xs text-muted-foreground">{visible.length} resources · built-in sources can be replaced or hidden, never erased.</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={refresh} data-testid="button-refresh-files" className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"><RefreshCw className={cn('h-3.5 w-3.5', q.isFetching && 'animate-spin')} />Refresh</button>
+              <button type="button" disabled={!m.storageConfigured} onClick={() => setUploadFor('new')} data-testid="button-upload-new" className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-40"><Plus className="h-3.5 w-3.5" />Upload file</button>
+            </div>
           </div>
-          <button type="button" onClick={refresh} data-testid="button-refresh-files" className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"><RefreshCw className={cn('h-3.5 w-3.5', q.isFetching && 'animate-spin')} />Refresh</button>
+          {uploadsActive > 0 && <p role="status" className="text-xs text-muted-foreground">An upload is in progress here. Finish it before leaving this page.</p>}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <SearchBox value={query} onChange={setQuery} />
+            <p className="text-[11px] text-muted-foreground" data-testid="text-search-scope">Searches file details and version metadata, not the text inside PDFs.</p>
+          </div>
+          {searching && <p role="status" aria-live="polite" className="text-xs text-muted-foreground" data-testid="text-search-count">{matches.length} of {visible.length} current files match</p>}
         </header>
-        <ul className="divide-y divide-dashed divide-border">
-          {visible.map((r) => (
-            <ResourceRow key={r.id} r={r} storage={m.storageConfigured} progress={progress} error={rowError[r.id]}
+        {searching && matches.length === 0 ? (
+          <div className="p-6 text-center text-sm" data-testid="status-search-empty">
+            <p className="font-semibold">No current files match &ldquo;{query.trim()}&rdquo;</p>
+            <p className="mt-1 text-xs text-muted-foreground">Try a title, category, original filename or version number such as v2. PDF page text is not searched. Removed files are listed separately below.</p>
+            <button type="button" onClick={() => setQuery('')} data-testid="button-clear-search" className="mt-3 inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-xs font-semibold hover:border-primary">Clear search</button>
+          </div>
+        ) : visible.length === 0 ? (
+          <p className="p-6 text-center text-sm text-muted-foreground" data-testid="status-files-empty">No course files yet. Use Upload file to add the first one.</p>
+        ) : (
+          <GroupedList resources={matches} query={query} renderRow={(r) => (
+            <ResourceRow key={r.id} r={r} storage={m.storageConfigured} progress={progress} error={rowError[r.id]} forceHistory={searching} editingId={editingId}
               onUpload={() => setUploadFor(r)} onRename={() => setRenaming(r)} onDelete={() => remove(r)}
+              onEdit={(v) => void editContent(r, v)}
               onIndex={(v) => void runIndex(v)} onReview={(v) => setReviewing(v.id)} onPublish={(v) => publish(r, v)} />
-          ))}
-        </ul>
-        {removed.length > 0 && (
-          <details className="border-t border-border px-4 py-3 text-sm">
-            <summary className="cursor-pointer text-xs font-semibold text-muted-foreground"><Archive className="mr-1 inline h-3.5 w-3.5" />{removed.length} removed from the class</summary>
-            <ul className="mt-2 space-y-1">{removed.map((r) => <li key={r.id} className="text-xs text-muted-foreground">{r.title} · {r.versions.length} version{r.versions.length === 1 ? '' : 's'} retained</li>)}</ul>
-          </details>
+          )} />
         )}
       </section>
+      <RemovedFiles removed={removed} query={query} />
 
       {uploadFor && (
         <UploadDialog actor={actor} target={uploadFor === 'new' ? null : uploadFor} resources={m.resources} aborters={aborters.current}
@@ -233,78 +261,6 @@ function FileConsole({ actor }: { actor: string }) {
       {renaming && <RenameDialog actor={actor} r={renaming} resources={m.resources} onClose={() => setRenaming(null)} onDone={refresh} />}
       <ConfirmDialog state={confirm} onClose={() => setConfirm(null)} />
     </div>
-  );
-}
-
-function ResourceRow({ r, storage, progress, error, onUpload, onRename, onDelete, onIndex, onReview, onPublish }: {
-  r: CourseFileResource; storage: boolean; progress: Record<string, IndexProgress>; error?: string;
-  onUpload: () => void; onRename: () => void; onDelete: () => void;
-  onIndex: (v: CourseFileVersion) => void; onReview: (v: CourseFileVersion) => void; onPublish: (v: CourseFileVersion) => void;
-}) {
-  const active = activeVersion(r);
-  const versions = [...r.versions].sort((a, b) => b.number - a.number);
-  return (
-    <li data-testid={`row-resource-${r.id}`} className="px-4 py-4 md:px-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 font-semibold">
-            {r.title}
-            <span className="font-mono text-[10px] font-normal uppercase text-muted-foreground">{resourceCategory(r)}</span>
-            {r.builtin && <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Built-in</span>}
-            {!active && <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Not published</span>}
-          </p>
-          {r.description && <p className="mt-0.5 text-xs text-muted-foreground">{r.description}</p>}
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {active && <Link href={r.viewHref || active.viewHref} data-testid={`link-view-${r.id}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-semibold hover:border-primary"><ExternalLink className="h-3 w-3" />View</Link>}
-          <button type="button" onClick={onUpload} disabled={!storage} data-testid={`button-replace-${r.id}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-semibold hover:border-primary disabled:opacity-40"><FileUp className="h-3 w-3" />{r.kind === 'textbook' ? 'Replace textbook' : 'New version'}</button>
-          <button type="button" onClick={onRename} data-testid={`button-rename-${r.id}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-semibold hover:border-primary"><Pencil className="h-3 w-3" />Edit details</button>
-          <button type="button" onClick={onDelete} data-testid={`button-delete-${r.id}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-semibold text-destructive hover:border-destructive"><Trash2 className="h-3 w-3" />{r.builtin ? 'Hide' : 'Remove'}</button>
-        </div>
-      </div>
-      {error && <p role="alert" className="mt-2 flex items-start gap-1.5 rounded-md bg-destructive/10 p-2 text-xs text-destructive"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{error}</p>}
-      {versions.length > 0 && (
-        <ol className="mt-3 space-y-1.5">
-          {versions.map((v) => {
-            const st = STATUS[v.status] ?? STATUS.failed;
-            const pr = progress[v.id];
-            const pdf = isPdf(v.contentType);
-            const pct = pr && pr.total ? Math.round((pr.formatted / pr.total) * 100) : v.pageCount ? Math.round((v.formattedPages / v.pageCount) * 100) : 0;
-            return (
-              <li key={v.id} data-testid={`row-version-${v.id}`} className={cn('rounded-lg border px-3 py-2 text-xs transition', v.status === 'published' ? 'border-primary/40 bg-primary/[0.04]' : 'border-border bg-background/60')}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <span className="font-mono font-semibold">v{v.number}</span>
-                    <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider', st.cls)} data-testid={`status-version-${v.id}`}>{st.label}</span>
-                    {!v.builtin && <span className="truncate text-muted-foreground">{v.name} · {formatBytes(v.size)}{pdf && v.pageCount ? ` · ${v.pageCount} pages` : ''}</span>}
-                    {v.builtin && <span className="text-muted-foreground">Original bundled source</span>}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {pdf && (v.status === 'uploaded' || v.status === 'indexing' || (v.status === 'failed' && !!v.contentUrl && v.pageCount > 0)) && (
-                      <button type="button" disabled={pr?.running} onClick={() => onIndex(v)} data-testid={`button-index-${v.id}`} className="inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 font-semibold text-primary-foreground disabled:opacity-60">
-                        {pr?.running ? <><Loader2 className="h-3 w-3 animate-spin" />Indexing {pct}%</> : <><RefreshCw className="h-3 w-3" />{v.formattedPages > 0 || v.status === 'failed' ? 'Resume indexing' : 'Start indexing'}</>}
-                      </button>
-                    )}
-                    {v.status === 'needs_review' && <button type="button" onClick={() => onReview(v)} data-testid={`button-review-${v.id}`} className="inline-flex items-center gap-1 rounded-md bg-accent px-2 py-1 font-semibold text-accent-foreground">Review index</button>}
-                    {(v.status === 'ready') && pdf && <button type="button" onClick={() => onReview(v)} data-testid={`button-rereview-${v.id}`} className="rounded-md border border-border px-2 py-1 font-semibold hover:border-primary">Edit review</button>}
-                    {v.status === 'ready' && <button type="button" onClick={() => onPublish(v)} data-testid={`button-publish-${v.id}`} className="inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 font-semibold text-primary-foreground active:scale-95"><Send className="h-3 w-3" />Publish</button>}
-                    {v.status === 'archived' && <button type="button" onClick={() => onPublish(v)} data-testid={`button-rollback-${v.id}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 font-semibold hover:border-primary"><History className="h-3 w-3" />Roll back to this</button>}
-                    {!v.builtin && (v.status === 'published' || v.status === 'ready' || v.status === 'archived' || v.status === 'needs_review') && <Link href={v.viewHref || versionHref(v.id)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 font-semibold text-primary hover:underline"><ExternalLink className="h-3 w-3" />Preview</Link>}
-                    {v.downloadUrl && <a href={v.downloadUrl} download={v.name} className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 font-semibold text-muted-foreground hover:text-primary"><Download className="h-3 w-3" />Original</a>}
-                  </div>
-                </div>
-                {pdf && (v.status === 'indexing' || v.status === 'uploaded' || pr?.running) && (
-                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-secondary"><div className="h-full origin-left rounded-full bg-accent transition-transform duration-500" style={{ transform: `scaleX(${pct / 100})` }} /></div>
-                )}
-                {v.status === 'pending_upload' && <p className="mt-1 text-muted-foreground">The bytes never arrived. Upload the file again to continue.</p>}
-                {(pr?.error || v.error) && <p className="mt-1 text-destructive">{pr?.error || v.error}</p>}
-                {v.failedPages > 0 && <p className="mt-1 text-accent">{v.failedPages} page{v.failedPages === 1 ? '' : 's'} could not be typeset. Check them against the original during review.</p>}
-              </li>
-            );
-          })}
-        </ol>
-      )}
-    </li>
   );
 }
 

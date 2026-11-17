@@ -36,6 +36,8 @@ export * from './consentStatus';
 export * from './contributionInput';
 export * from './course';
 export * from './courseFileAction';
+export * from './courseFileEditDraft';
+export * from './courseFileEditDraftResult';
 export * from './courseFileIndex';
 export * from './courseFileIndexReview';
 export * from './courseFileLayoutInput';

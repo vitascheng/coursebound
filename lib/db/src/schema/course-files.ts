@@ -30,6 +30,7 @@ export const courseFileVersions = pgTable('course_file_versions', {
   uploadExpiresAt: timestamp('upload_expires_at', { withTimezone: true }),
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }), reviewedBy: text('reviewed_by').references(() => usersTable.id, { onDelete: 'set null' }),
   publishedAt: timestamp('published_at', { withTimezone: true }), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  editSourceVersionId: uuid('edit_source_version_id'),
   createdBy: text('created_by').references(() => usersTable.id, { onDelete: 'set null' }),
 }, t => [uniqueIndex('course_file_version_number').on(t.resourceId, t.number), index('course_file_version_object_path').on(t.objectPath)]);
 export const courseFilePages = pgTable('course_file_pages', {

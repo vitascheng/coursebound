@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Router } from 'wouter';
+import type { CourseFileResource, CourseFileVersion } from '@workspace/api-client-react';
+import { GroupedList, RemovedFiles, SearchBox, TriangleDisclosure } from './library';
+import { ResourceRow } from './resource-row';
+
+const file = (id: string, category = 'Lecture notes'): CourseFileResource => ({
+  id, title: id, category, description: '', kind: 'attachment', builtin: false,
+  revision: 1, viewHref: '/materials', deleted: false, activeVersionId: null, versions: [],
+});
+const renderRow = (r: CourseFileResource) => createElement('li', { key: r.id }, r.title);
+
+test('instruction disclosures start collapsed and keep guidance out of the visible page', () => {
+  const html = renderToStaticMarkup(createElement(TriangleDisclosure, {
+    label: 'File requirements', testId: 'file-requirements', children: 'Hidden guidance text',
+  }));
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /File requirements/);
+  assert.doesNotMatch(html, /Hidden guidance text/);
+});
+
+test('search has an accessible name, controlled value and clear control', () => {
+  const html = renderToStaticMarkup(createElement(SearchBox, { value: 'proof', onChange: () => undefined }));
+  assert.match(html, /type="search"/);
+  assert.match(html, /aria-label="Search files/);
+  assert.match(html, /value="proof"/);
+  assert.match(html, /aria-label="Clear search"/);
+});
+
+test('groups render category headings and file counts without invalid whitespace in control IDs', () => {
+  const html = renderToStaticMarkup(createElement(GroupedList, {
+    resources: [file('Notes A'), file('Notes B'), file('Worksheet', 'Weekly / worksheets')], query: '', renderRow,
+  }));
+  assert.match(html, /aria-label="Lecture notes"/);
+  assert.match(html, /aria-label="Weekly \/ worksheets"/);
+  assert.match(html, /Notes A/);
+  assert.match(html, /Notes B/);
+  assert.match(html, /Worksheet/);
+  for (const match of html.matchAll(/aria-controls="([^"]+)"/g)) assert.doesNotMatch(match[1], /\s/);
+});
+
+test('search keeps matched category groups expanded', () => {
+  const html = renderToStaticMarkup(createElement(GroupedList, { resources: [file('Proof notes')], query: 'proof', renderRow }));
+  assert.match(html, /aria-expanded="true"/);
+  assert.match(html, /disabled=""/);
+  assert.match(html, /Proof notes/);
+});
+
+test('removed files stay collapsed normally and are revealed only in their own matching search results', () => {
+  const removed = [{ ...file('Old worksheet'), deleted: true }];
+  const closed = renderToStaticMarkup(createElement(RemovedFiles, { removed, query: '' }));
+  assert.match(closed, /aria-expanded="false"/);
+  assert.doesNotMatch(closed, /Old worksheet/);
+  const matching = renderToStaticMarkup(createElement(RemovedFiles, { removed, query: 'worksheet' }));
+  assert.match(matching, /aria-expanded="true"/);
+  assert.match(matching, /Old worksheet/);
+  assert.match(matching, /1 of 1 match/);
+  const nonmatching = renderToStaticMarkup(createElement(RemovedFiles, { removed, query: 'not-found' }));
+  assert.doesNotMatch(nonmatching, /Old worksheet/);
+  assert.match(nonmatching, /0 of 1 match/);
+});
+
+const live: CourseFileVersion = {
+  id: 'live', resourceId: 'file', number: 1, title: 'Published PDF', description: '', name: 'source.pdf',
+  contentType: 'application/pdf', size: 100, builtin: false, status: 'published', revision: 5, pageCount: 1,
+  formattedPages: 1, failedPages: 0, publishedAt: '2026-11-17T12:00:00Z', reviewedAt: '2026-11-17T11:00:00Z',
+  error: null, viewHref: '/materials?file=live', contentUrl: '/api/course-files/versions/live/content',
+  downloadUrl: '/api/course-files/versions/live/download', createdAt: '2026-11-17T10:00:00Z',
+};
+const row = (versions: CourseFileVersion[], editingId: string | null = null) => renderToStaticMarkup(createElement(Router, { ssrPath: '/files' }, createElement(ResourceRow, {
+  r: { ...file('file'), activeVersionId: 'live', versions }, storage: false, progress: {}, editingId,
+  onEdit: () => undefined, onUpload: () => undefined, onRename: () => undefined, onDelete: () => undefined,
+  onIndex: () => undefined, onReview: () => undefined, onPublish: () => undefined,
+})));
+
+test('published uploaded PDFs offer content editing independently of new-upload storage', () => {
+  const html = row([live]);
+  assert.match(html, /button-edit-content-file/);
+  assert.match(html, /Edit content/);
+  assert.doesNotMatch(html, /disabled=""[^>]*data-testid="button-edit-content-file"/);
+  assert.doesNotMatch(row([{ ...live, builtin: true }]), /button-edit-content-file/);
+  assert.doesNotMatch(row([{ ...live, contentType: 'video\/mp4' }]), /button-edit-content-file/);
+});
+
+test('editing drafts have visible continuation and review controls, and opening prevents duplicate clicks', () => {
+  const draft: CourseFileVersion = { ...live, id: 'draft', number: 2, status: 'needs_review', publishedAt: null, reviewedAt: null, editSourceVersionId: live.id };
+  const html = row([draft, live]);
+  assert.match(html, /Continue editing/);
+  assert.match(html, /Editing draft · not live/);
+  assert.match(html, /Edit draft &amp; review/);
+  const busy = row([live], live.id);
+  assert.match(busy, /disabled=""[^>]*data-testid="button-edit-content-file"/);
+  assert.match(busy, /Opening draft/);
+});

@@ -148,6 +148,102 @@ test('categories can be changed after publication and survive reload and replace
   assert.equal(book.activeVersionId, textbook.activeVersionId);
 });
 
+test('published PDFs fork into editable drafts without changing live pages, sealed bytes or historical bindings', async () => {
+  const initial = await upload(undefined, pdf(2));
+  await publish(await review(await prepare(initial.version.id, initial.version.revision)));
+  const live = (await get(`/course-files/versions/${initial.version.id}`).expect(200)).body;
+  const resource = (await get('/instructor/files').expect(200)).body.resources.find((r: { id: string }) => r.id === initial.resourceId);
+  const oldPage = (await get(`/course-files/pages?versionId=${live.id}&page=1`, student).expect(200)).body;
+  const oldBytes = await get(`/course-files/versions/${live.id}/download`, student).expect(200);
+  const [sourceBefore] = await db.select().from(courseFileVersions).where(eq(courseFileVersions.id, live.id));
+  const result = (await client.post(`/api/instructor/files/versions/${live.id}/edit-draft`).auth(teacher, { type: 'bearer' })
+    .send({ ...action(live.revision), expectedResourceRevision: resource.revision }).expect(200)).body;
+  const draft = result.version;
+  assert.equal(result.reused, false);
+  assert.notEqual(draft.id, live.id);
+  assert.equal(draft.number, live.number + 1);
+  assert.equal(draft.editSourceVersionId, live.id);
+  assert.equal(draft.status, 'needs_review');
+  assert.equal(draft.reviewedAt, null);
+  assert.equal(draft.publishedAt, null);
+  assert.equal(draft.formattedPages, 2);
+  assert.deepEqual(draft.index, live.index);
+  assert.notEqual(draft.problems[0].id, live.problems[0].id);
+  assert.equal(draft.problems[0].sourceId, `cf-${draft.id}-p${draft.problems[0].page}`);
+  const [sourceAfter] = await db.select().from(courseFileVersions).where(eq(courseFileVersions.id, live.id));
+  assert.deepEqual(sourceAfter, sourceBefore);
+  const [draftRow] = await db.select().from(courseFileVersions).where(eq(courseFileVersions.id, draft.id));
+  for (const field of ['objectPath', 'generation', 'sha256'] as const) assert.equal(draftRow[field], sourceBefore[field]);
+  await get(`/course-files/versions/${draft.id}`, student).expect(404);
+  await get(`/course-files/pages?versionId=${draft.id}&page=1`, student).expect(404);
+  await get(`/course-files/versions/${draft.id}/download`, student).expect(404);
+  const markdown = '# Faculty correction\n\nFor $n \\ge 1$, check the first case.';
+  const saved = (await client.patch(`/api/instructor/files/versions/${draft.id}/pages/1`).auth(teacher, { type: 'bearer' })
+    .send({ ...action(draft.revision), markdown }).expect(200)).body;
+  assert.equal(saved.page.tutorEligible, false);
+  assert.deepEqual((await get(`/course-files/pages?versionId=${live.id}&page=1`, student).expect(200)).body, oldPage);
+  const stillLive = (await get('/course-files', student).expect(200)).body.resources.find((r: { id: string }) => r.id === resource.id);
+  assert.equal(stillLive.activeVersionId, live.id);
+  const currentManifest = (await get('/instructor/files').expect(200)).body;
+  await client.post(`/api/instructor/files/versions/${draft.id}/publish`).auth(teacher, { type: 'bearer' })
+    .send({ ...action(saved.version.revision), expectedManifestRevision: currentManifest.revision }).expect(422);
+  await publish(await review(saved.version));
+  const published = (await get('/course-files', student).expect(200)).body.resources.find((r: { id: string }) => r.id === resource.id);
+  assert.equal(published.activeVersionId, draft.id);
+  assert.equal((await get(`/course-files/pages?versionId=${draft.id}&page=1`, student).expect(200)).body.markdown, markdown);
+  assert.deepEqual((await get(`/course-files/pages?versionId=${live.id}&page=1`, student).expect(200)).body, { ...oldPage, versionRevision: live.revision + 1 });
+  const newBytes = await get(`/course-files/versions/${draft.id}/download`, student).expect(200);
+  assert.deepEqual(newBytes.body, oldBytes.body);
+  // Editing a corrected publication starts from its corrections, not from raw extraction.
+  const nextResource = (await get('/instructor/files').expect(200)).body.resources.find((r: { id: string }) => r.id === resource.id);
+  const nextLive = nextResource.versions.find((v: { id: string }) => v.id === draft.id);
+  const next = (await client.post(`/api/instructor/files/versions/${draft.id}/edit-draft`).auth(teacher, { type: 'bearer' })
+    .send({ ...action(nextLive.revision), expectedResourceRevision: nextResource.revision }).expect(200)).body.version;
+  assert.equal(next.editSourceVersionId, draft.id);
+  assert.equal((await get(`/course-files/pages?versionId=${next.id}&page=1`).expect(200)).body.markdown, markdown);
+});
+
+test('edit-draft retries and concurrent clicks resume one draft and preserve its saved work', async () => {
+  const initial = await upload(undefined, pdf(1));
+  await publish(await review(await prepare(initial.version.id, initial.version.revision)));
+  const resource = (await get('/instructor/files').expect(200)).body.resources.find((r: { id: string }) => r.id === initial.resourceId);
+  const live = resource.versions.find((v: { id: string }) => v.id === initial.version.id);
+  const path = `/api/instructor/files/versions/${live.id}/edit-draft`;
+  const input = { ...action(live.revision), expectedResourceRevision: resource.revision };
+  const results = await Promise.all([1, 2].map(() => client.post(path).auth(teacher, { type: 'bearer' }).send(input).expect(200)));
+  assert.deepEqual(results.map(r => r.body.reused).sort(), [false, true]);
+  const draft = results[0].body.version;
+  assert.equal(draft.id, results[1].body.version.id);
+  const saved = (await client.patch(`/api/instructor/files/versions/${draft.id}/pages/1`).auth(teacher, { type: 'bearer' })
+    .send({ ...action(draft.revision), markdown: 'Preserve this saved correction.' }).expect(200)).body;
+  const again = (await client.post(path).auth(teacher, { type: 'bearer' }).send(input).expect(200)).body;
+  assert.equal(again.reused, true);
+  assert.equal(again.version.id, draft.id);
+  assert.equal(again.version.revision, saved.version.revision);
+  assert.equal((await get(`/course-files/pages?versionId=${draft.id}&page=1`).expect(200)).body.markdown, 'Preserve this saved correction.');
+  assert.equal((await db.select().from(courseFileVersions).where(eq(courseFileVersions.resourceId, resource.id))).length, 2);
+});
+
+test('edit-draft creation enforces accounts, roles, fresh snapshots, active publication and removal', async () => {
+  const initial = await upload(undefined, pdf(1));
+  const prepared = await prepare(initial.version.id, initial.version.revision);
+  const path = `/api/instructor/files/versions/${initial.version.id}/edit-draft`;
+  let resource = (await get('/instructor/files').expect(200)).body.resources.find((r: { id: string }) => r.id === initial.resourceId);
+  await client.post(path).auth(teacher, { type: 'bearer' }).send({ ...action(prepared.revision), expectedResourceRevision: resource.revision }).expect(409);
+  await publish(await review(prepared));
+  resource = (await get('/instructor/files').expect(200)).body.resources.find((r: { id: string }) => r.id === initial.resourceId);
+  const live = resource.versions.find((v: { id: string }) => v.id === initial.version.id);
+  const input = { ...action(live.revision), expectedResourceRevision: resource.revision };
+  await client.post(path).send(input).expect(401);
+  await client.post(path).auth(student, { type: 'bearer' }).send(input).expect(403);
+  await client.post(path).auth(teacher, { type: 'bearer' }).send({ ...input, expectedAccountId: studentId }).expect(409);
+  await client.post(path).auth(teacher, { type: 'bearer' }).send({ ...input, expectedRevision: live.revision - 1 }).expect(409);
+  await client.post(path).auth(teacher, { type: 'bearer' }).send({ ...input, expectedResourceRevision: resource.revision - 1 }).expect(409);
+  assert.equal((await db.select().from(courseFileVersions).where(eq(courseFileVersions.resourceId, resource.id))).length, 1);
+  const [next] = await db.update(courseFileResources).set({ deletedAt: new Date(), revision: resource.revision + 1 }).where(eq(courseFileResources.id, resource.id)).returning();
+  await client.post(path).auth(teacher, { type: 'bearer' }).send({ ...input, expectedResourceRevision: next.revision }).expect(409);
+});
+
 test('manual page edits persist, preserve the sealed original and require fresh faculty review', async () => {
   const initial = await upload(undefined, pdf(2));
   const prepared = await prepare(initial.version.id, initial.version.revision);

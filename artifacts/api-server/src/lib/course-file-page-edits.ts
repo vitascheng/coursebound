@@ -10,7 +10,7 @@ async function editablePage(actor: FileActor, id: string, page: number, input: C
   const [v] = await db.select().from(versions).where(eq(versions.id, id));
   if (!v || v.builtin || v.contentType !== 'application/pdf') throw new CourseFileError(404, 'This uploaded PDF version does not exist.');
   assertRevision(v.revision, input.expectedRevision);
-  if (v.publishedAt || !['needs_review', 'ready', 'failed', 'uploaded'].includes(v.status) || v.leaseId) throw new CourseFileError(409, 'Only an unpublished, idle PDF can be edited. Finish preparation or upload a new version.');
+  if (v.publishedAt || !['needs_review', 'ready', 'failed', 'uploaded'].includes(v.status) || v.leaseId) throw new CourseFileError(409, 'Only an idle editing draft can be changed. For a live PDF, return to Files and choose Edit content; no new upload is needed.');
   const [r] = await db.select().from(resources).where(eq(resources.id, v.resourceId));
   if (!r || r.deletedAt) throw new CourseFileError(409, 'Restore this resource before editing it.');
   const [row] = await db.select().from(pages).where(and(eq(pages.versionId, id), eq(pages.page, page)));

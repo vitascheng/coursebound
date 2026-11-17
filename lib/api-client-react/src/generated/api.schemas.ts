@@ -143,6 +143,11 @@ export interface CourseFileVersion {
   problems?: CourseFileProblem[];
   /** @nullable */
   sha256?: string | null;
+  /**
+     * Published version from which this editing draft was copied; original PDF bytes remain unchanged.
+     * @nullable
+     */
+  editSourceVersionId?: string | null;
 }
 
 export interface CourseFilePage {
@@ -212,6 +217,16 @@ export interface CourseFileManifest {
 export type InstructorFileConsole = CourseFileManifest & {
   storageConfigured: boolean;
 };
+
+export type CourseFileEditDraft = CourseFileAction & {
+  /** @minimum 1 */
+  expectedResourceRevision: number;
+};
+
+export interface CourseFileEditDraftResult {
+  version: CourseFileVersion;
+  reused: boolean;
+}
 
 export type CourseFileRename = CourseFileAction & {
   /**

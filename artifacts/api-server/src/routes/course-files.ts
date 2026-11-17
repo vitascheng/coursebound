@@ -4,12 +4,14 @@ import {
   RequestCourseFileUploadBody, CompleteCourseFileUploadBody, RenameCourseFileBody, DeleteCourseFileBody,
   PublishCourseFileLayoutBody, IndexCourseFileBody, ReviewCourseFileIndexBody, PublishCourseFileVersionBody, GetCourseFilePageQueryParams,
   SaveCourseFilePageBody, SaveCourseFilePageResponse, ProposeCourseFilePageEditBody, ProposeCourseFilePageEditResponse,
+  CreateCourseFileEditDraftBody, CreateCourseFileEditDraftResponse,
 } from '@workspace/api-zod';
 import { requireInstructor, requireLogin } from '../lib/classroom-access';
 import { CourseFileError, courseFileManifest, readableVersion, versionDto, readFilePage, readFileSource, readFileProblem } from '../lib/course-file-data';
 import { requestFileUpload, completeFileUpload, renameFile, deleteFile, publishFileLayout, publishFileVersion } from '../lib/course-file-writes';
 import { indexFileVersion, reviewFileVersion } from '../lib/course-file-index';
 import { saveFilePage, proposeFilePageEdit } from '../lib/course-file-page-edits';
+import { createFileEditDraft } from '../lib/course-file-edit-drafts';
 import { courseStorage } from '../lib/course-storage';
 
 const router = Router();
@@ -34,6 +36,7 @@ router.put('/instructor/files/layout', handle(async (req, res) => res.json(await
 router.post('/instructor/files/versions/:id/complete', handle(async (req, res) => res.json(await completeFileUpload(req.user!, versionId(req), CompleteCourseFileUploadBody.parse(req.body)))));
 router.post('/instructor/files/versions/:id/index', handle(async (req, res) => res.json(await indexFileVersion(req.user!, versionId(req), IndexCourseFileBody.parse(req.body)))));
 router.put('/instructor/files/versions/:id/index', handle(async (req, res) => res.json(await reviewFileVersion(req.user!, versionId(req), ReviewCourseFileIndexBody.parse(req.body)))));
+router.post('/instructor/files/versions/:id/edit-draft', handle(async (req, res) => res.json(CreateCourseFileEditDraftResponse.parse(await createFileEditDraft(req.user!, versionId(req), CreateCourseFileEditDraftBody.parse(req.body))))));
 router.patch('/instructor/files/versions/:id/pages/:page', handle(async (req, res) => res.json(SaveCourseFilePageResponse.parse(await saveFilePage(req.user!, versionId(req), pageNumber(req), SaveCourseFilePageBody.parse(req.body))))));
 router.post('/instructor/files/versions/:id/pages/:page/suggest-edit', handle(async (req, res) => res.json(ProposeCourseFilePageEditResponse.parse(await proposeFilePageEdit(req.user!, versionId(req), pageNumber(req), ProposeCourseFilePageEditBody.parse(req.body))))));
 router.post('/instructor/files/versions/:id/publish', handle(async (req, res) => res.json(await publishFileVersion(req.user!, versionId(req), PublishCourseFileVersionBody.parse(req.body)))));
