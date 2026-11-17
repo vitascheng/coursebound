@@ -31,3 +31,9 @@ File categories are selected or defined by the instructor, not inferred from PDF
 **Why:** The creator rejected automatic “Supplementary PDF” categorization: file format does not determine teaching purpose.
 
 **How to apply:** Offer existing categories and custom names in both upload entry points, and keep category changes separate from Handout placement, source review and active-textbook identity.
+
+File management belongs in the instructor's main navigation alongside Workspace and Student questions, not within the Workspace tabs. Do not put the redundant “Arrange the Handout” promotion back into Files.
+
+**Why:** The creator explicitly separated managing source files from the instructor workspace and asked to remove that card.
+
+**How to apply:** Keep file preparation and publication available independently; Handout authoring remains on Handout, with no new Files entry in student navigation.

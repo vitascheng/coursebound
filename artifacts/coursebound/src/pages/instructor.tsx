@@ -1,8 +1,7 @@
 import { useRef, type KeyboardEvent } from 'react';
-import { Link, useLocation, useSearch } from 'wouter';
-import { History, ClipboardList, FileBarChart, FolderOpen, Megaphone, MessagesSquare, NotebookPen } from 'lucide-react';
+import { Link, Redirect, useLocation, useSearch } from 'wouter';
+import { History, ClipboardList, FileBarChart, Megaphone, MessagesSquare, NotebookPen } from 'lucide-react';
 import { InstructorChat } from '@/components/instructor-chat';
-import { InstructorFiles } from '@/components/instructor-files';
 import { InstructorReport } from '@/components/instructor-report';
 import { InstructorRecitations } from '@/components/instructor-recitations';
 import { InstructorQuiz } from '@/components/instructor-quiz';
@@ -15,7 +14,6 @@ import { AccessErrorGate, AccountIdCard, GateCard, GateSkeleton, LoginGate, Offl
 const TABS = [
   { id: 'chat', label: 'Chat', icon: MessagesSquare },
   { id: 'updates', label: 'Class update', icon: Megaphone },
-  { id: 'files', label: 'Files', icon: FolderOpen },
   { id: 'report', label: 'Weekly report', icon: FileBarChart },
   { id: 'recitation', label: 'Recitation', icon: ClipboardList },
   { id: 'quiz', label: 'Quiz', icon: NotebookPen },
@@ -63,6 +61,9 @@ function InstructorWorkspace() {
     e.preventDefault(); go(TABS[j].id); refs.current[j]?.focus();
   };
 
+  // Keep saved links to the former Workspace tab working.
+  if (raw === 'files') return <Redirect to="/files" replace />;
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -89,7 +90,7 @@ function InstructorWorkspace() {
       </div>
       {TABS.map((t) => (
         <div key={t.id} id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={tab !== t.id} tabIndex={0} className="focus-visible:outline-none">
-          {t.id === 'chat' ? <InstructorChat /> : t.id === 'files' ? <InstructorFiles /> : t.id === 'report' ? <InstructorReport /> : t.id === 'recitation' ? <InstructorRecitations active={tab === 'recitation'} /> : t.id === 'quiz' ? <InstructorQuiz /> : <InstructorClassUpdate active={tab === 'updates'} />}
+          {t.id === 'chat' ? <InstructorChat /> : t.id === 'report' ? <InstructorReport /> : t.id === 'recitation' ? <InstructorRecitations active={tab === 'recitation'} /> : t.id === 'quiz' ? <InstructorQuiz /> : <InstructorClassUpdate active={tab === 'updates'} />}
         </div>
       ))}
     </div>

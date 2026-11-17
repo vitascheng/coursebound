@@ -7,6 +7,7 @@ import NotFound from '@/pages/not-found';
 import WorkspacePage from '@/pages/workspace';
 import MaterialsPage from '@/pages/materials';
 import InstructorPage from '@/pages/instructor';
+import FilesPage from '@/pages/files';
 import InstructorPreviewPage from '@/pages/instructor-preview';
 import PrivacyPage from '@/pages/privacy';
 import SharedChatsPage from '@/pages/shared-chats';
@@ -42,6 +43,7 @@ function Router() {
                 <Route path="/" component={HomePage} />
                 <Route path="/materials" component={MaterialsPage} />
                 <Route path="/instructor" component={InstructorPage} />
+                <Route path="/files" component={FilesPage} />
                 <Route path="/classroom" component={ClassroomPage} />
                 <Route path="/privacy" component={PrivacyPage} />
                 <Route path="/shared-chats" component={SharedChatsPage} />

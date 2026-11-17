@@ -3,7 +3,7 @@ import { Link, useLocation } from 'wouter';
 import { useHealthCheck, getHealthCheckQueryKey } from '@workspace/api-client-react';
 import { useAuth } from '@workspace/auth-web';
 import { useClassroomAccess } from '@/lib/classroom-access';
-import { BookOpen, GraduationCap, LogIn, LogOut, MessagesSquare, ShieldCheck, Wifi, WifiOff, AlertTriangle, RotateCcw, Download, CheckCircle2 } from 'lucide-react';
+import { BookOpen, FolderOpen, GraduationCap, LogIn, LogOut, MessagesSquare, ShieldCheck, Wifi, WifiOff, AlertTriangle, RotateCcw, Download, CheckCircle2 } from 'lucide-react';
 import { useAppState } from '@/lib/app-state';
 import { cn } from '@/lib/utils';
 import { SharingWelcome } from '@/components/sharing-welcome';
@@ -13,6 +13,7 @@ function getNav(isInstructor: boolean) {
     ? [
         { href: '/', label: 'Workspace', icon: GraduationCap, id: 'workspace' },
         { href: '/classroom', label: 'Student questions', icon: MessagesSquare, id: 'classroom' },
+        { href: '/files', label: 'Files', icon: FolderOpen, id: 'files' },
         { href: '/materials', label: 'Handout', icon: BookOpen, id: 'materials' },
         { href: '/privacy', label: 'Privacy', icon: ShieldCheck, id: 'privacy' },
       ]

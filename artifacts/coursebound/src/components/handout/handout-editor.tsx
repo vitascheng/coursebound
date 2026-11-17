@@ -347,7 +347,7 @@ function NodeItem({ node, ctx }: { node: HandoutNode; ctx: NodeCtx }) {
               {node.type === 'file' && (file ? ` · ${resourceCategory(file)}` : ' · choose a file')}
             </span>
           </button>
-          {node.type === 'file' && file && !fileLive && <Link href="/instructor?tab=files" data-testid={`link-pending-${node.id}`} className="hidden rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent hover:underline sm:inline">Pending in Files</Link>}
+          {node.type === 'file' && file && !fileLive && <Link href="/files" data-testid={`link-pending-${node.id}`} className="hidden rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent hover:underline sm:inline">Pending in Files</Link>}
           <div className="flex shrink-0 items-center">
             <button type="button" data-shift={`${node.id}:-1`} aria-label={`Move ${node.title} up`} disabled={i === 0} onClick={() => ctx.shift(node.id, -1)} className="grid h-8 w-7 place-items-center rounded text-muted-foreground hover:bg-secondary hover:text-primary disabled:opacity-25"><ArrowUp className="h-3.5 w-3.5" /></button>
             <button type="button" data-shift={`${node.id}:1`} aria-label={`Move ${node.title} down`} disabled={i === sibs.length - 1} onClick={() => ctx.shift(node.id, 1)} className="grid h-8 w-7 place-items-center rounded text-muted-foreground hover:bg-secondary hover:text-primary disabled:opacity-25"><ArrowDown className="h-3.5 w-3.5" /></button>
@@ -452,7 +452,7 @@ function NodeForm({ node, ctx, file, fileLive }: { node: HandoutNode; ctx: NodeC
             </span>
           ) : <span className="text-destructive">No file selected, or it was removed from Files.</span>}
           <button type="button" onClick={() => ctx.setPicking({ parentId: node.parentId ?? '', replace: node.id })} className="font-semibold text-primary underline">Change file</button>
-          {file && !fileLive && <Link href="/instructor?tab=files" className="font-semibold text-accent underline">Prepare and publish in Files</Link>}
+          {file && !fileLive && <Link href="/files" className="font-semibold text-accent underline">Prepare and publish in Files</Link>}
         </div>
       )}
       {node.type === 'collection' && (

@@ -8,7 +8,7 @@ import {
   type InstructorFileConsole, type CourseFileManifest, type CourseFileResource, type CourseFileVersion,
 } from '@workspace/api-client-react';
 import {
-  AlertTriangle, Archive, ArrowRight, LayoutList, CheckCircle2, CloudUpload, Download, ExternalLink,
+  AlertTriangle, Archive, CheckCircle2, CloudUpload, Download, ExternalLink,
   FileUp, History, Loader2, Lock, Pencil, Plus, RefreshCw, RotateCcw, Send, Trash2,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -182,19 +182,11 @@ function FileConsole({ actor }: { actor: string }) {
       {!m.storageConfigured && (
         <p role="status" data-testid="status-storage-missing" className="flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/5 p-3 text-xs text-accent"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />File storage is not configured on the server, so new uploads are unavailable. Publishing, layout and existing versions still work.</p>
       )}
-      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <section aria-labelledby="handout-link-h" className="paper-grid flex flex-col justify-between gap-4 rounded-xl border border-card-border bg-card p-4 shadow-md md:p-5">
-          <div>
-            <h2 id="handout-link-h" className="flex items-center gap-2 font-display text-xl font-semibold text-primary md:text-2xl"><LayoutList className="h-5 w-5 text-accent" />Arrange the Handout</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Sections, chapters, text, tutor widgets and files are arranged directly on the Handout page. Files you publish here can be placed there; drafts stay hidden from students until both the file and the Handout are published.</p>
-            {uploadsActive > 0 && <p className="mt-2 text-xs text-muted-foreground">An upload is in progress here. Finish it before leaving this tab.</p>}
-          </div>
-          <Link href="/materials?edit=1" data-testid="link-handout-editor" className="inline-flex w-fit items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition hover:gap-2.5">Open Handout editor<ArrowRight className="h-4 w-4" /></Link>
-        </section>
-        <aside className="space-y-3">
+      <div className="grid gap-5 md:grid-cols-2">
           <div className="rounded-xl border border-card-border bg-card p-4 shadow-sm">
             <p className="flex items-center gap-2 text-sm font-semibold"><CloudUpload className="h-4 w-4 text-accent" />Add a course file</p>
             <p className="mt-1 text-xs text-muted-foreground">PDF, MP4/WebM video, PNG/JPEG, plain text or Word. PDFs are typeset page by page and reviewed by you before students see them. Place them in the Handout editor.</p>
+            {uploadsActive > 0 && <p className="mt-2 text-xs text-muted-foreground">An upload is in progress here. Finish it before leaving this page.</p>}
             <button type="button" disabled={!m.storageConfigured} onClick={() => setUploadFor('new')} data-testid="button-upload-new" className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-40"><Plus className="h-4 w-4" />Upload file</button>
           </div>
           <div className="rounded-xl border border-dashed border-border p-4 text-xs text-muted-foreground">
@@ -207,7 +199,6 @@ function FileConsole({ actor }: { actor: string }) {
             </ol>
             <p className="mt-2 flex items-center gap-1"><RefreshCw className="h-3 w-3" />Revision {m.revision} · refreshes every 30 s and on focus</p>
           </div>
-        </aside>
       </div>
 
       <section aria-labelledby="resources-h" className="rounded-xl border border-card-border bg-card shadow-md">
