@@ -40,12 +40,12 @@ function UserBubble({ text, testId, muted }: { text: string; testId: string; mut
 function Reply({ g, id, sectionOf, compact }: { g: Guidance; id: string; sectionOf: (id: string) => string; compact?: boolean }) {
   return (
     <div className={cn('rounded-2xl rounded-tl-sm border bg-card shadow-sm animate-in fade-in slide-in-from-bottom-1 duration-300', compact ? 'p-4' : 'p-4 md:p-5', g.safeFailure ? 'border-accent/50' : 'border-card-border')}>
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-wider">
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-medium">
         <span className={cn('rounded-full px-2 py-0.5', g.mode === 'live' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-accent')}>{g.mode === 'live' ? 'Live guide' : 'Server fallback (no AI)'}</span>
         {g.safeFailure && <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-destructive"><ShieldAlert className="h-3 w-3" />Outside approved material</span>}
       </div>
-      <div data-testid={`text-saved-reply-${id}`} className={cn(!compact && 'font-display text-[1.05rem] leading-relaxed')}>
-        <MathMarkdown source={g.content} compact className={compact ? undefined : 'prose-p:my-2 prose-p:text-[1.05rem] prose-p:leading-relaxed'} />
+      <div data-testid={`text-saved-reply-${id}`} className="cb-body-copy">
+        <MathMarkdown source={g.content} compact className="cb-body-copy prose-p:my-2" />
       </div>
       {(g.citations.length > 0 || g.tags.length > 0) && (
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-dashed border-border pt-3">
@@ -272,7 +272,7 @@ export function SavedTopicChat({
   const showEmpty = !topicId || (page && merged.length === 0 && visiblePending.length === 0);
 
   return (
-    <div className="flex min-w-0 flex-col" data-testid={`panel-saved-chat-${variant}`}>
+    <div className={cn('flex min-w-0 flex-col', variant === 'workspace' && 'cb-panel p-4 md:p-5')} data-testid={`panel-saved-chat-${variant}`}>
       <div className="space-y-4">
         {topicId && latest.isLoading && <TranscriptSkeleton />}
         {topicId && latest.isError && (

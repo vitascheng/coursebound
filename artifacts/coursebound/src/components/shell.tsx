@@ -28,31 +28,19 @@ function getNav(isInstructor: boolean) {
 }
 
 function AccountButton() {
-  const { isAuthenticated, isLoading, login, logout, user, error, isBusy } = useAuth();
+  const { isLoading, login, error } = useAuth();
   const { mode } = useAppState();
-  const { role } = useClassroomAccess();
-  if (mode !== 'online') return null;
-  if (isLoading) return <span className="h-7 w-16 animate-pulse rounded-md bg-muted" />;
-  if (!isAuthenticated || !user) {
-    return (
-      <span className="inline-flex items-center gap-2 text-xs">
-        {error && user && <span data-testid="text-auth-error" className="max-w-[16rem] text-destructive">{error}</span>}
-        <button data-testid="button-header-login" onClick={login} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 font-semibold text-foreground hover:border-primary"><LogIn className="h-3.5 w-3.5" />Sign in</button>
-      </span>
-    );
-  }
+  if (mode !== 'online') return <span className="rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">Offline Demo</span>;
+  if (isLoading) return <span aria-label="Checking account" className="h-10 w-24 animate-pulse rounded-full bg-muted" />;
   return (
-    <span className="inline-flex items-center gap-2 text-xs">
-      <Link href="/account/password" data-testid="text-header-user" title="Change password" className="hidden items-center gap-1.5 rounded-md px-1.5 py-1 text-muted-foreground hover:text-foreground lg:inline-flex">
-        <span className="font-mono text-foreground">{user.andrewId}</span>{role && <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] uppercase tracking-wider">{role === 'instructor' ? 'Professor' : 'Student'}</span>}
-      </Link>
-      {error && <span role="alert" data-testid="text-logout-error" className="max-w-[16rem] text-destructive">{error}</span>}
-      <button data-testid="button-logout" disabled={isBusy} onClick={() => void logout()} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 font-semibold text-foreground hover:border-primary disabled:opacity-60"><LogOut className="h-3.5 w-3.5" />Log out</button>
+    <span className="relative inline-flex min-w-0 items-center">
+      {error && <span role="alert" data-testid="text-auth-error" className="absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-destructive/30 bg-card p-3 text-sm text-destructive shadow-md">{error}</span>}
+      <button type="button" data-testid="button-header-login" onClick={login} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><LogIn className="h-4 w-4" />Sign in</button>
     </span>
   );
 }
 
-function HealthDot({ quiet = false }: { quiet?: boolean }) {
+function HealthDot({ quiet = false, className }: { quiet?: boolean; className?: string }) {
   const { mode, local } = useAppState();
   const health = useHealthCheck({ query: { queryKey: getHealthCheckQueryKey(), refetchInterval: 15000, retry: false, enabled: mode === 'online' } });
   let label = 'Checking server';
@@ -61,11 +49,11 @@ function HealthDot({ quiet = false }: { quiet?: boolean }) {
   else if (health.isError) { label = 'Server unreachable'; tone = 'bg-destructive'; }
   else if (health.data) { label = local ? 'Server reachable, in fallback' : 'Server connected'; tone = local ? 'bg-[hsl(var(--chart-4))]' : 'bg-[hsl(var(--sage))]'; }
   // Teachers only need to notice connectivity when something is wrong.
-  if (quiet && mode === 'online' && !health.isError && !(health.data && local)) {
+  if (quiet && (mode === 'offline' || (!health.isError && !(health.data && local)))) {
     return <span data-testid="status-health" className="sr-only">{label}</span>;
   }
   return (
-    <span data-testid="status-health" className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+    <span data-testid="status-health" role="status" className={cn('inline-flex items-center gap-2 text-sm text-muted-foreground', className)}>
       <span className="relative flex h-2 w-2">
         {mode === 'online' && !health.isError && <span className={cn('absolute inline-flex h-full w-full rounded-full opacity-50 animate-ping', tone)} />}
         <span className={cn('relative inline-flex h-2 w-2 rounded-full', tone)} />
@@ -75,51 +63,31 @@ function HealthDot({ quiet = false }: { quiet?: boolean }) {
   );
 }
 
-function ModeSwitch() {
-  const { mode, setMode, clearFallback } = useAppState();
-  return (
-    <div role="radiogroup" aria-label="Data mode" className="relative grid grid-cols-2 rounded-full border border-border bg-card p-1 text-xs font-semibold">
-      <span
-        aria-hidden
-        className={cn('absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full bg-primary transition-transform duration-300 ease-out', mode === 'offline' ? 'translate-x-[calc(100%+0px)] left-1 bg-accent' : 'left-1')}
-      />
-      <button data-testid="button-mode-online" role="radio" aria-checked={mode === 'online'} onClick={() => { setMode('online'); clearFallback(); }}
-        className={cn('relative z-10 flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 transition-colors', mode === 'online' ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
-        <Wifi className="h-3.5 w-3.5" /> Online
-      </button>
-      <button data-testid="button-mode-offline" role="radio" aria-checked={mode === 'offline'} onClick={() => setMode('offline')}
-        className={cn('relative z-10 flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 transition-colors', mode === 'offline' ? 'text-accent-foreground' : 'text-muted-foreground hover:text-foreground')}>
-        <WifiOff className="h-3.5 w-3.5" /> Offline Demo
-      </button>
-    </div>
-  );
-}
-
 const menuTrigger = 'inline-flex min-h-9 items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:border-border hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-border data-[state=open]:bg-card data-[state=open]:text-foreground';
 const menuItem = 'cursor-pointer gap-2 rounded-md px-2.5 py-2 text-sm';
 
-/** Teacher-only: Offline Demo, the read-only sample and privacy grouped behind one labelled entry. */
-function HelpMenu() {
+/** Same controls and visual placement for both roles; only role-specific links differ. */
+function HelpMenu({ teacher }: { teacher: boolean }) {
   const { mode, setMode, clearFallback } = useAppState();
   const [, setLocation] = useLocation();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger data-testid="button-help-menu" className={menuTrigger}>
-        <CircleHelp className="h-4 w-4" />Help &amp; demo<ChevronDown className="h-3.5 w-3.5 opacity-60" />
+      <DropdownMenuTrigger data-testid="button-help-menu" aria-label="Help and demo" className={cn(menuTrigger, 'h-10 w-10 justify-center px-0 sm:w-auto sm:px-3')}>
+        <CircleHelp className="h-4 w-4" /><span className="hidden sm:inline">Help &amp; demo</span><ChevronDown className="hidden h-3.5 w-3.5 opacity-60 sm:block" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 rounded-xl p-1.5">
         <DropdownMenuLabel className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-muted-foreground">Data mode</DropdownMenuLabel>
         <DropdownMenuItem data-testid="button-mode-online" className={menuItem} disabled={mode === 'online'} onSelect={() => { setMode('online'); clearFallback(); }}>
           <Wifi className="h-4 w-4" /><span className="flex-1">Online, real course data</span>{mode === 'online' && <CheckCircle2 className="h-4 w-4 text-primary" />}
         </DropdownMenuItem>
-        <DropdownMenuItem data-testid="button-mode-offline" className={menuItem} onSelect={() => setMode('offline')}>
+        <DropdownMenuItem data-testid="button-mode-offline" className={menuItem} disabled={mode === 'offline'} onSelect={() => setMode('offline')}>
           <WifiOff className="h-4 w-4" />
           <span className="flex-1"><span className="block">Switch to Offline Demo</span><span className="block text-xs text-muted-foreground">Bundled handout only. Teacher tools pause.</span></span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem data-testid="link-menu-instructor-preview" className={menuItem} onSelect={() => setLocation('/instructor-preview')}>
+        {teacher && <DropdownMenuItem data-testid="link-menu-instructor-preview" className={menuItem} onSelect={() => setLocation('/instructor-preview')}>
           <Eye className="h-4 w-4" />Read-only sample tour
-        </DropdownMenuItem>
+        </DropdownMenuItem>}
         <DropdownMenuItem data-testid="link-nav-privacy" className={menuItem} onSelect={() => setLocation('/privacy')}>
           <ShieldCheck className="h-4 w-4" />Privacy and student data
         </DropdownMenuItem>
@@ -128,23 +96,24 @@ function HelpMenu() {
   );
 }
 
-/** Teacher-only account menu: identity, password, own private topics, logout. */
-function AccountMenu() {
+/** The account identity stays visible at every breakpoint, for students and instructors. */
+function AccountMenu({ teacher }: { teacher: boolean }) {
   const { isAuthenticated, isLoading, logout, user, error, isBusy } = useAuth();
+  const { mode } = useAppState();
   const [, setLocation] = useLocation();
   if (isLoading) return <span className="h-8 w-24 animate-pulse rounded-full bg-muted" />;
-  if (!isAuthenticated || !user) return <AccountButton />;
+  if (mode !== 'online' || !isAuthenticated || !user) return <AccountButton />;
   return (
-    <span className="inline-flex items-center gap-2">
-      {error && <span role="alert" data-testid="text-logout-error" className="max-w-[16rem] text-xs text-destructive">{error}</span>}
+    <span className="relative inline-flex min-w-0 items-center">
+      {error && <span role="alert" data-testid="text-logout-error" className="absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-destructive/30 bg-card p-3 text-sm text-destructive shadow-md">{error}</span>}
       <DropdownMenu>
-        <DropdownMenuTrigger data-testid="button-account-menu" className={menuTrigger}>
-          <UserRound className="h-4 w-4" /><span data-testid="text-header-user" className="font-mono text-foreground">{user.andrewId}</span><ChevronDown className="h-3.5 w-3.5 opacity-60" />
+        <DropdownMenuTrigger data-testid="button-account-menu" title={user.andrewId} className={cn(menuTrigger, 'min-h-10 max-w-full border-border bg-card px-3 text-foreground')}>
+          <UserRound className="h-4 w-4 shrink-0" /><span data-testid="text-header-user" className="block max-w-[7rem] truncate font-medium sm:max-w-[12rem]">{user.andrewId}</span><ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72 rounded-xl p-1.5">
           <DropdownMenuLabel className="px-2.5 py-2 font-normal">
             <span className="block text-sm font-semibold text-foreground">{user.andrewId}</span>
-            <span className="block text-xs text-muted-foreground">Professor account</span>
+            <span className="block text-xs text-muted-foreground">{teacher ? 'Professor account' : 'Your account'}</span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem data-testid="link-change-password" className={menuItem} onSelect={() => setLocation('/account/password')}>
@@ -168,45 +137,32 @@ export function Shell({ children }: { children: ReactNode }) {
   const { isInstructor } = useClassroomAccess();
   const { mode, fallbackReason, clearFallback, setMode, offlineReady, prepareOffline, preparing } = useAppState();
   const NAV = getNav(isInstructor);
-  // Role is fail-closed and disappears offline, so offline always falls back to the full mode switch.
+  // Role gates destinations only, never the shared header's position or typography.
   const teacher = isInstructor && mode === 'online';
   return (
     <div className="min-h-[100dvh] bg-background">
       <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-8">
-          <Link href="/" data-testid="link-home" className="group flex items-baseline gap-2">
-            <span aria-hidden className="grid h-7 w-7 place-items-center self-center rounded-lg bg-primary font-display text-sm font-semibold text-primary-foreground transition-transform group-hover:-rotate-6">C</span>
-            <span className="font-display text-xl font-semibold text-foreground">CourseBound</span>
+        <div data-testid="header-layout" className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-3 md:px-8 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:gap-x-6">
+          <Link href="/" data-testid="link-home" className="group col-start-1 row-start-1 flex min-w-0 items-baseline gap-2">
+            <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center self-center rounded-lg bg-primary font-display text-sm font-semibold text-primary-foreground transition-transform group-hover:-rotate-6">C</span>
+            <span className="min-w-0 truncate font-display text-xl font-semibold text-foreground">CourseBound</span>
           </Link>
-          <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-2">
-            {teacher ? (
-              <>
-                <HealthDot quiet />
-                <HelpMenu />
-                <AccountMenu />
-              </>
-            ) : (
-              <>
-                <HealthDot />
-                <ModeSwitch />
-                <AccountButton />
-              </>
-            )}
+          <div data-testid="header-account" className="col-start-2 row-start-1 ml-auto flex min-w-0 max-w-full items-center justify-end gap-1 sm:gap-2 xl:col-start-3">
+            <HelpMenu teacher={teacher} />
+            <AccountMenu teacher={teacher} />
           </div>
-          <nav aria-label="Main navigation" className="order-3 grid w-full lg:order-none lg:w-auto min-w-0 auto-rows-fr grid-cols-2 gap-1 overflow-visible sm:flex sm:flex-wrap sm:items-center">
+          <nav aria-label="Main navigation" className="col-span-full row-start-2 grid min-w-0 w-full auto-rows-fr grid-cols-2 gap-1 overflow-visible sm:flex sm:flex-wrap sm:items-center xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:justify-center">
             {NAV.map((n) => {
               const active = n.href === '/' ? loc === '/' || (isInstructor && loc === '/instructor') : loc.startsWith(n.href);
-              const nc = teacher
-                ? cn('relative flex min-h-10 min-w-0 items-center justify-center gap-2 rounded-full px-3.5 py-2 text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:justify-start sm:whitespace-nowrap', active ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-foreground/75 hover:bg-secondary hover:text-foreground')
-                : null;
               return (
                 <Link key={n.id} href={n.href} data-testid={`link-nav-${n.id}`} aria-current={active ? 'page' : undefined}
-                  className={nc ?? cn('relative flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors sm:justify-start sm:whitespace-nowrap sm:rounded-full sm:min-h-9 sm:py-1.5', active ? 'bg-secondary text-primary font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60')}>
+                  className={cn('relative flex min-h-10 min-w-0 items-center justify-center gap-2 rounded-full px-3.5 py-2 text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:justify-start sm:whitespace-nowrap', active ? 'bg-primary font-semibold text-primary-foreground shadow-sm' : 'text-foreground/75 hover:bg-secondary hover:text-foreground')}>
                   <n.icon className="h-4 w-4 shrink-0" />{n.label}
-                                  </Link>
+                </Link>
               );
             })}
           </nav>
+          <HealthDot quiet className="col-span-full row-start-3 xl:row-start-2" />
         </div>
         {mode === 'online' && fallbackReason && (
           <div data-testid="banner-fallback" className="border-t border-accent/40 bg-accent/10">

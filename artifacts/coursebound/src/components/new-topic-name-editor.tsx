@@ -40,7 +40,7 @@ export function NewTopicNameEditor({ onSave, onCancel }: {
                 <FormLabel className="sr-only">Topic title</FormLabel>
                 <FormControl>
                   <input {...field} maxLength={120} disabled={isSubmitting} data-testid="input-new-topic-name"
-                    className="w-full min-w-0 rounded-md border border-primary bg-background px-2 py-1 font-display text-2xl font-semibold leading-tight outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:opacity-60 md:text-[2rem]" />
+                    className="cb-page-title w-full min-w-0 rounded-md border border-primary bg-background px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:opacity-60" />
                 </FormControl>
                 <FormMessage />
               </FormItem>

@@ -178,7 +178,7 @@ export function InstructorReport() {
                   <span className={cn('font-medium', report.mode === 'live' ? 'text-primary' : 'text-accent')}>{report.mode === 'live' ? 'Live AI' : 'Rule-based summary'}</span>
                   <span aria-hidden>·</span><span>{sourceLabel(s)}</span><span aria-hidden>·</span><span>{s.periodLabel}</span>
                 </p>
-                <MathMarkdown source={report.content} compact />
+                <MathMarkdown source={report.content} compact className="cb-body-copy" />
                 <SnapshotProvenance snapshot={s} testId="text-report-provenance" />
               </article>
             ) : <p data-testid="empty-report" className="py-6 text-center text-sm text-muted-foreground">No report yet. Choose a source and period, then generate.</p>}

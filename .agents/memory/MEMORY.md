@@ -1,5 +1,6 @@
 - [Browser PDF verification](browser-pdf-verification.md) — verify PDF bytes and rendered pages; browser download/attachment restrictions are separate from app authentication.
 - [Student workspace hierarchy](student-workspace-layout.md) — brief welcome, two full English example questions on separate rows, and input immediately underneath.
+- [Shared interface style](shared-interface-style.md) — students and teachers share visual hierarchy; Sign in/account name stays upper-right, including on mobile.
 - [Claude guidance JSON and refusals](claude-json-guidance.md) — fable: effort low, JSON-only prompt, allow empty citations on safeFailure or refusals get demoted to fallback.
 - [Lecture slide PDF extraction quirks](slide-extraction.md) — hardcode deck titles, collapse incremental-reveal pages, strip leading slide-number lines.
 - [PDF math re-typesetting pipeline](pdf-math-typesetting.md) — LLM re-typesets flattened PDF text to Markdown+LaTeX with check notes; batch jobs must save incrementally and be resumable.

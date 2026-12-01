@@ -27,7 +27,7 @@ import { useFullChatSharing } from '@/lib/chat-sharing';
 function Prompts({ prompts, onPick, onRefresh, label }: { prompts: string[]; onPick: (p: string) => void; onRefresh?: () => void; label: string }) {
   return (
     <div data-testid="panel-prompts">
-      <div className="mb-1.5 flex items-center justify-between gap-3 px-1 text-[11px] font-medium text-muted-foreground">
+      <div className="mb-1.5 flex items-center justify-between gap-3 px-1 text-sm text-muted-foreground">
         <span>{label}</span>
         {onRefresh && <button type="button" data-testid="button-refresh-prompts" onClick={onRefresh} aria-label="Show different prompts"
           className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 transition hover:bg-primary/10 hover:text-primary"><RefreshCcw className="h-3 w-3" />Different ideas</button>}
@@ -35,7 +35,7 @@ function Prompts({ prompts, onPick, onRefresh, label }: { prompts: string[]; onP
       <div className="flex flex-col gap-1.5">
         {prompts.map((p, i) => (
           <button key={p} type="button" data-testid={`button-starter-${i}`} onClick={() => onPick(p)}
-            className="w-full w-full rounded-xl border border-border bg-card px-4 py-2.5 text-left text-sm leading-snug shadow-[0_1px_0_hsl(var(--border))] transition hover:-translate-y-px hover:border-primary/60 hover:bg-secondary/60 active:translate-y-0">{p}</button>
+            className="w-full rounded-lg border border-border bg-background px-4 py-3 text-left text-[15px] leading-snug transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:border-primary/60 hover:bg-secondary/60 active:translate-y-0">{p}</button>
         ))}
       </div>
     </div>
@@ -81,7 +81,7 @@ export default function WorkspacePage() {
         <>
           <aside className="hidden lg:block lg:sticky lg:top-28 lg:self-start">
             <div data-testid="panel-topics-unavailable" className="rounded-xl border border-dashed border-border bg-card/50 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Your topics</p>
+              <p className="text-sm font-semibold text-foreground">Your topics</p>
               {verifying ? (
                 <div className="mt-3 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-8 animate-pulse rounded-md bg-secondary" />)}<p className="text-[11px] text-muted-foreground">Verifying your account</p></div>
               ) : (
@@ -118,11 +118,11 @@ function Header({ courseLabel, title, titleEditor, onTopics, children }: { cours
         {onTopics && <button type="button" onClick={onTopics} aria-label="Show your topics" data-testid="button-open-topics"
           className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-md border border-border bg-card lg:hidden"><PanelLeft className="h-4 w-4" /></button>}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-mono text-[11px] text-muted-foreground">{courseLabel}</p>
+          <p className="truncate text-sm text-muted-foreground">{courseLabel}</p>
           {titleEditor ? (
             <><h1 className="sr-only">Edit topic name</h1>{titleEditor}</>
           ) : (
-            <h1 className="font-display text-2xl font-semibold leading-tight text-foreground md:text-[2rem]" data-testid="text-topic-title">{title}</h1>
+            <h1 className="cb-page-title font-display text-3xl font-semibold leading-tight text-primary md:text-4xl" data-testid="text-topic-title">{title}</h1>
           )}
           {children}
         </div>
@@ -223,7 +223,7 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
               : <NewTopicNameEditor onSave={createWithTitle} onCancel={finishEditing} />
           ) : null}>
           {topic && (
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
               <span data-testid="status-topic-saved" className="inline-flex items-center gap-1 font-medium text-[hsl(var(--sage))]"><Lock className="h-3 w-3" />Saved to your account</span>
               <span data-testid="text-topic-sharing-scope">{sharingActive ? 'Contributing to AI teaching analysis · original chats stay private.' : 'Not contributing to teaching analysis.'}</span>
               <span>{topic.exchangeCount} turn{topic.exchangeCount === 1 ? '' : 's'} · updated {ago(topic.updatedAt)}</span>
@@ -259,7 +259,7 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
                 <p className="py-6 text-center font-display text-xl text-muted-foreground" data-testid="status-topic-empty">This topic has no turns yet. Ask the first question below.</p>
               ) : (
                 <div className="py-4" data-testid="status-new-topic">
-                  <h2 className="font-display text-3xl leading-tight md:text-[2.4rem]">What questions do you have today?</h2>
+                  <h2 className="cb-section-title font-display text-2xl leading-tight md:text-3xl">What questions do you have today?</h2>
                   <p className="mt-2 max-w-xl text-sm text-muted-foreground">Your first question starts a topic saved to your account. Come back to it any time and the tutor picks up from the same thread.</p>
                   {remembered && <button type="button" onClick={() => open(remembered)} data-testid="button-resume-last" className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium transition hover:border-primary hover:text-primary"><History className="h-3 w-3" />Resume your last topic</button>}
                 </div>

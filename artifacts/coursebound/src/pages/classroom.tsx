@@ -40,8 +40,8 @@ function ClassroomBoard({ scope, instructor, title, locked, checking, onRetry }:
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 data-testid="text-classroom-title" className="font-display text-3xl font-semibold text-primary md:text-4xl">{title}</h1>
-          <p className={instructor ? 'mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground' : 'mt-2 max-w-xl text-sm text-muted-foreground'}>
+          <h1 data-testid="text-classroom-title" className="cb-page-title">{title}</h1>
+          <p className="cb-body-copy mt-2 max-w-2xl text-muted-foreground">
             {instructor
               ? 'Questions students chose to post publicly. Open one to read it and reply. Your replies are labelled as the professor, are never generated automatically, and are visible to everyone signed in to this course workspace.'
               : 'Separate from your private tutor. Only what you deliberately send appears here, for everyone signed in to this course workspace.'}
@@ -62,9 +62,7 @@ function ClassroomBoard({ scope, instructor, title, locked, checking, onRetry }:
         <aside className={selected || invalidSelection ? 'hidden space-y-4 lg:block' : 'space-y-4'}>
           {!instructor && <QuestionComposer locked={locked} onPosted={(t, startedOn) => { if (selectedRef.current === startedOn && UUID_RE.test(t.id)) select(t.id); }} startedOnRef={selectedRef} />}
           <div>
-            {instructor
-              ? <h2 className="mb-2 text-base font-semibold text-foreground">Latest questions</h2>
-              : <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground"><MessagesSquare className="h-3.5 w-3.5" />Latest questions</h2>}
+            <h2 className="cb-section-title mb-2">Latest questions</h2>
             <ThreadList scope={scope} selectedId={selected} onSelect={(id) => select(id)} active={!locked} />
           </div>
         </aside>

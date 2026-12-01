@@ -56,8 +56,8 @@ function InstructorWorkspace() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header className="space-y-2">
-        <h1 className="font-display text-3xl font-semibold text-primary md:text-4xl">Teaching workspace</h1>
-        <p data-testid="text-workspace-intro" className="max-w-2xl text-base leading-relaxed text-muted-foreground">{INTRO[tab]}</p>
+        <h1 className="cb-page-title">Teaching workspace</h1>
+        <p data-testid="text-workspace-intro" className="cb-body-copy max-w-2xl text-muted-foreground">{INTRO[tab]}</p>
       </header>
 
       <TeachingToolsMenu selected={tab} onSelect={go} />

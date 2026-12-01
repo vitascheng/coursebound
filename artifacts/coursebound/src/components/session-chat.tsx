@@ -41,12 +41,12 @@ function Message({ m, sectionOf }: { m: ChatMessage; sectionOf: (id: string) => 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: 'easeOut' }}
       className={cn('rounded-2xl rounded-tl-sm border bg-card p-4 shadow-sm md:p-5', g?.safeFailure ? 'border-accent/50' : 'border-card-border')}>
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-wider">
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-medium">
         <span data-testid={`status-reply-source-${m.id}`} className={cn('rounded-full px-2 py-0.5', m.source === 'live' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-accent')}>{m.source ? SOURCE_LABEL[m.source] : ''}</span>
         {g?.safeFailure && <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-destructive"><ShieldAlert className="h-3 w-3" />Outside approved material</span>}
       </div>
-      <div data-testid={`text-assistant-message-${m.id}`} className="font-display text-[1.05rem] leading-relaxed">
-        <MathMarkdown source={m.content} compact className="prose-p:my-2 prose-p:text-[1.05rem] prose-p:leading-relaxed" />
+      <div data-testid={`text-assistant-message-${m.id}`} className="cb-body-copy">
+        <MathMarkdown source={m.content} compact className="cb-body-copy prose-p:my-2" />
       </div>
       {g && (g.citations.length > 0 || g.tags.length > 0) && (
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-dashed border-border pt-3">
@@ -112,7 +112,7 @@ export function SessionChat({ sectionOf, renderPrompts, notice }: {
   }
 
   return (
-    <div className="flex min-w-0 flex-col">
+    <div className="cb-panel flex min-w-0 flex-col p-4 md:p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
         {notice}
         <button data-testid="button-new-conversation" onClick={() => { workspaceConversation.reset(); setThinking(false); setMessages(() => []); setDraft(''); setRot((r) => r + 2); inputRef.current?.focus(); }} disabled={!hasMessages}
@@ -122,7 +122,7 @@ export function SessionChat({ sectionOf, renderPrompts, notice }: {
       </div>
       <div className="space-y-4">
         {!hasMessages ? (
-          <motion.h2 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="font-display text-3xl leading-tight md:text-[2.4rem]">What questions do you have today?</motion.h2>
+          <motion.h2 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="cb-section-title">What questions do you have today?</motion.h2>
         ) : (
           <AnimatePresence initial={false}>{messages.map((m) => <Message key={m.id} m={m} sectionOf={sectionOf} />)}</AnimatePresence>
         )}
@@ -142,7 +142,7 @@ export function SessionChat({ sectionOf, renderPrompts, notice }: {
               <ArrowUp className="h-4 w-4" />
             </button>
           </div>
-          <p className="mt-1.5 px-2 text-[11px] text-muted-foreground">Session-only on this device, not saved to any account. {local ? 'Replies are prewritten, not AI. Nothing is shared.' : sharing.active ? 'New questions and AI replies contribute to AI teaching analysis; instructors cannot browse originals. Follow-ups use only earlier contributed turns.' : 'Private: not used for teaching analysis. Your session history is sent with each question so the guide can follow up.'}</p>
+          <p className="cb-caption mt-1.5 px-2 text-muted-foreground">Session-only · not saved to an account. {local ? 'Prewritten replies, not AI. Nothing is shared.' : sharing.active ? 'Sharing is on for new questions and replies; teachers receive analysis, not your transcript.' : 'Private · not used for teaching analysis.'}</p>
         </form>
         <div ref={endRef} />
       </div>

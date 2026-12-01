@@ -156,7 +156,7 @@ export function InstructorChat() {
                 <span aria-hidden>·</span><span data-testid={`text-reply-period-${i}`}>{m.reply.snapshot.periodLabel}</span>
               </p>
             )}
-            <MathMarkdown source={m.content} compact />
+            <MathMarkdown source={m.content} compact className="cb-body-copy" />
             {m.reply && (
               <>
                 <SnapshotProvenance snapshot={m.reply.snapshot} testId={`text-reply-provenance-${i}`} />

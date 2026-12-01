@@ -14,7 +14,7 @@ export default function FilesPage() {
   // InstructorFiles independently checks the verified role and isolates state by account.
   return (
     <div className="space-y-5">
-      <h1 className="font-display text-3xl font-semibold text-primary md:text-4xl">Files</h1>
+      <h1 className="cb-page-title">Files</h1>
       <InstructorFiles />
     </div>
   );

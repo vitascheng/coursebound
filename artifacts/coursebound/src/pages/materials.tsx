@@ -201,7 +201,7 @@ export default function MaterialsPage() {
   else body = (
     <div className="animate-in fade-in slide-in-from-bottom-1 duration-300">
       <p className="font-mono text-sm text-muted-foreground">{course.code}</p>
-      <h1 data-testid="text-course-title" className="font-display text-4xl font-semibold leading-tight text-primary md:text-5xl">{course.title}</h1>
+      <h1 data-testid="text-course-title" className="cb-page-title">{course.title}</h1>
 
       <div className="relative mt-6">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -225,7 +225,7 @@ export default function MaterialsPage() {
                 <li key={i}><Link href={h.href} data-testid={`link-materials-hit-${i}`} className="group flex items-start gap-3 px-5 py-4 transition hover:bg-secondary/60">
                   {h.kind === 'problem' ? <ListChecks className="mt-1 h-4 w-4 shrink-0 text-accent" /> : h.kind === 'shared' ? <Share2 className="mt-1 h-4 w-4 shrink-0 text-accent" /> : h.kind === 'note' ? <FileText className="mt-1 h-4 w-4 shrink-0 text-accent" /> : <BookOpen className="mt-1 h-4 w-4 shrink-0 text-accent" />}
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-wider text-muted-foreground">{h.where}{h.problemKind && <SolutionTag kind={h.problemKind} />}</span>
+                    <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">{h.where}{h.problemKind && <SolutionTag kind={h.problemKind} />}</span>
                     <span className="mt-0.5 block font-display text-lg font-semibold group-hover:text-primary"><MathText source={h.title} /></span>
                     {h.text && <span className="mt-0.5 block text-sm text-muted-foreground">{clip(plain(h.text))}</span>}
                   </span>
@@ -265,7 +265,7 @@ export default function MaterialsPage() {
     <div className="grid gap-10 lg:grid-cols-[230px_1fr]">
       <aside className="lg:sticky lg:top-40 lg:self-start">
         <Link href="/" data-testid="link-back-workspace" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="h-4 w-4" />Back to workspace</Link>
-        <p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Collections</p>
+        <p className="mb-2 cb-section-title">Collections</p>
         <div className="mb-6 flex flex-col gap-1">
           {NAV.map(([key, label, count, href]) => (
             <button key={key} data-testid={`button-collection-${key === 'home' ? 'all' : key}`} onClick={() => navigate(href)}
@@ -296,7 +296,7 @@ function DirectoryCard({ href, icon: Icon, title, meta, tag, testId }: { href: s
       <Icon className="h-5 w-5 text-accent" />
       <span className="mt-3 font-display text-xl font-semibold group-hover:text-primary">{title}</span>
       <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{meta}</span>
-      {tag && <span className="mt-2 font-mono text-[11px] uppercase text-muted-foreground">{tag}</span>}
+      {tag && <span className="mt-2 font-mono text-xs text-muted-foreground">{tag}</span>}
       <ArrowRight className="mt-auto h-4 w-4 self-end pt-0 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary" />
     </Link>
   );
@@ -339,7 +339,7 @@ function SharedDirectory() {
       )}
       {replacement && (
         <div className="mt-8" data-testid="section-original-edition">
-          <p className="mb-3 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-muted-foreground"><Archive className="h-3.5 w-3.5" />Original Newstead edition · archive</p>
+          <p className="mb-3 flex items-center gap-1.5 text-sm text-muted-foreground"><Archive className="h-3.5 w-3.5" />Original Newstead edition · archive</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <DirectoryCard testId="link-directory-original-textbook" href="/materials?collection=textbook&edition=original" icon={BookOpen} title="Original Newstead textbook"
               meta={`${textbookUnits.length} chapters · existing citations still open here`} tag="Original Newstead edition" />
@@ -386,10 +386,10 @@ function SourceReader({ source, formatted, view, setView, position, onPrev, onNe
       <div key={source.id} className="animate-in fade-in slide-in-from-right-2 rounded-2xl border border-accent/40 bg-card p-6 shadow-lg duration-300 md:p-10">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-border pb-4">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{COLLECTION_LABEL[kind]} · <span className="font-mono text-accent">{source.id}</span></p>
+            <p className="text-sm font-medium text-muted-foreground">{COLLECTION_LABEL[kind]} · <span className="font-mono text-accent">{source.id}</span></p>
             <h1 data-testid="text-reader-title" className="mt-1 font-display text-2xl font-semibold leading-tight text-primary md:text-3xl"><MathText source={reading?.title ?? source.section} /></h1>
             {reading && <p className="mt-2 text-sm text-muted-foreground">{source.section}</p>}
-            <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{source.title}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{source.title}</p>
           </div>
           <div role="tablist" aria-label="View" className="inline-flex rounded-full border border-border bg-background p-0.5 text-xs font-semibold">
             <button role="tab" aria-selected={view === 'formatted'} data-testid="button-view-formatted" onClick={() => setView('formatted')} disabled={!formatted} className={cn('rounded-full px-3 py-1 transition disabled:opacity-40', view === 'formatted' && 'bg-primary text-primary-foreground')}>Readable</button>

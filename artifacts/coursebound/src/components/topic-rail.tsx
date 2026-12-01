@@ -39,8 +39,8 @@ export function TopicRail({ actor, activeId, onSelect, onNew, onDeleted }: {
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="panel-topic-rail">
       <div className="flex items-center justify-between gap-2 px-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Your topics</p>
-        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground" title="Only your account can list and open these. Only turns you explicitly share reach teachers."><Lock className="h-3 w-3" />Saved to your account</span>
+        <p className="text-sm font-semibold text-foreground">Your topics</p>
+        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground" title="Only your account can list and open these. Only turns you explicitly share reach teachers."><Lock className="h-3 w-3" />Saved to your account</span>
       </div>
       <button type="button" data-testid="button-new-topic" onClick={onNew}
         className={cn('mt-2 flex w-full items-center gap-2 rounded-lg border border-dashed px-3 py-2 text-sm font-medium transition active:scale-[0.98]',
@@ -57,7 +57,7 @@ export function TopicRail({ actor, activeId, onSelect, onNew, onDeleted }: {
         {KINDS.map((k) => (
           <button key={k.id} type="button" role="tab" aria-selected={kind === k.id} data-testid={`button-topic-filter-${k.id}`}
             onClick={() => { setKind(k.id); setOffset(0); }}
-            className={cn('rounded-full px-2.5 py-0.5 text-[11px] font-medium transition', kind === k.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-secondary')}>{k.label}</button>
+            className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium transition', kind === k.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-secondary')}>{k.label}</button>
         ))}
       </div>
 
@@ -84,12 +84,12 @@ export function TopicRail({ actor, activeId, onSelect, onNew, onDeleted }: {
               : (
                 <li key={t.id} className="group relative">
                   <button type="button" onClick={() => onSelect(t.id)} data-testid={`button-open-topic-${t.id}`} aria-current={activeId === t.id ? 'true' : undefined}
-                    className={cn('w-full rounded-lg px-2.5 py-2 pr-14 text-left transition', activeId === t.id ? 'bg-card shadow-sm margin-rule' : 'hover:bg-card/70')}>
+                    className={cn('w-full rounded-lg px-2.5 py-2 pr-14 text-left transition', activeId === t.id ? 'bg-card shadow-sm ring-1 ring-primary/20' : 'hover:bg-card/70')}>
                     <span className="flex items-center gap-1.5">
                       {t.kind === 'problem' && <BookOpenCheck className="h-3 w-3 shrink-0 text-accent" aria-label="Exercise topic" />}
                       <span className={cn('truncate text-sm', activeId === t.id ? 'font-semibold text-primary' : 'text-foreground')}>{t.title}</span>
                     </span>
-                    <span className="mt-0.5 block text-[11px] text-muted-foreground">{t.exchangeCount} turn{t.exchangeCount === 1 ? '' : 's'} · {ago(t.updatedAt)}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{t.exchangeCount} turn{t.exchangeCount === 1 ? '' : 's'} · {ago(t.updatedAt)}</span>
                   </button>
                   <span className="absolute right-1.5 top-1.5 flex gap-0.5 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                     <button type="button" aria-label={`Rename ${t.title}`} data-testid={`button-rename-topic-${t.id}`} onClick={() => setRenaming(t.id)} className="grid h-6 w-6 place-items-center rounded text-muted-foreground hover:bg-secondary hover:text-primary"><Pencil className="h-3 w-3" /></button>
@@ -102,7 +102,7 @@ export function TopicRail({ actor, activeId, onSelect, onNew, onDeleted }: {
       </div>
 
       {data && data.total > PAGE && (
-        <div className="flex items-center justify-between border-t border-border pt-2 text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between border-t border-border pt-2 text-xs text-muted-foreground">
           <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))} data-testid="button-topics-prev" className="inline-flex items-center rounded px-1 py-0.5 hover:text-primary disabled:opacity-30"><ChevronLeft className="h-3 w-3" />Newer</button>
           <span>{offset + 1}–{Math.min(offset + PAGE, data.total)} of {data.total}</span>
           <button type="button" disabled={offset + PAGE >= data.total} onClick={() => setOffset(offset + PAGE)} data-testid="button-topics-next" className="inline-flex items-center rounded px-1 py-0.5 hover:text-primary disabled:opacity-30">Older<ChevronRight className="h-3 w-3" /></button>
@@ -155,7 +155,7 @@ export function RenameRow({ topic, actor, onDone, heading = false }: { topic: Tu
     <li className={cn('flex items-center gap-1 rounded-lg', heading ? 'max-w-2xl py-1' : 'bg-card px-1.5 py-1.5 shadow-sm')}>
       <input ref={inputRef} value={title} maxLength={120} disabled={rename.isPending} onChange={(e) => setTitle(e.target.value)} aria-label="Topic title" data-testid={`input-rename-topic-${topic.id}`}
         onKeyDown={(e) => { if (e.nativeEvent.isComposing) return; if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') onDone(); }}
-        className={cn('min-w-0 flex-1 rounded border border-primary bg-background px-2 py-1 outline-none disabled:opacity-60', heading ? 'font-display text-2xl font-semibold leading-tight md:text-[2rem]' : 'text-sm')} />
+        className={cn('min-w-0 flex-1 rounded border border-primary bg-background px-2 py-1 outline-none disabled:opacity-60', heading ? 'cb-page-title' : 'text-sm')} />
       <button type="button" onClick={save} disabled={rename.isPending} aria-label="Save title" data-testid={`button-save-rename-${topic.id}`} className="grid h-7 w-7 place-items-center rounded bg-primary text-primary-foreground disabled:opacity-50"><Check className="h-3.5 w-3.5" /></button>
       <button type="button" onClick={onDone} disabled={rename.isPending} aria-label="Cancel rename" data-testid={`button-cancel-rename-${topic.id}`} className="grid h-7 w-7 place-items-center rounded text-muted-foreground hover:bg-secondary disabled:opacity-50"><X className="h-3.5 w-3.5" /></button>
     </li>
