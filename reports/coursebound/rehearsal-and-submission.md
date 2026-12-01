@@ -39,8 +39,8 @@ Rehearse aloud and adjust handoffs without changing the confirmed factual roles.
 
 ### Files and content
 
-- Presentation: 14 English slides revised around interaction; request refreshed exports before using the previous PDF/PPTX download set.
-- Speaker notes: English script and timings; rehearse rather than assume the budget matches natural speaking pace.
+- Presentation: refreshed PPTX and PDF with 14 English slides revised around interaction; use these instead of the earlier download set.
+- Speaker notes: separate English PDF/Word script with timings; the PPTX note placeholders do not contain the script. Rehearse rather than assume the budget matches natural speaking pace.
 - Production Plan: retrospective status, actual broad responsibilities and proposed next evaluation clearly separated.
 - Promotional one-pager: standalone English product overview, actual interface and truthful prototype-access statement.
 - Prototype guide: current access, fictional demo prompt and honest screenshot fallback.
@@ -60,7 +60,7 @@ Rehearse aloud and adjust handoffs without changing the confirmed factual roles.
 
 ### Honest remaining inputs
 
-The team still needs real weekly reflections, deadline/file rules and evaluator access. The online communication-focused revision does not refresh earlier downloads automatically. No production deployment, proven improvement in communication, cross-course trial or learning-gain claim is created.
+The team still needs real weekly reflections, deadline/file rules and evaluator access. Use this refreshed communication-focused package, not the earlier downloads. No production deployment, proven improvement in communication, cross-course trial or learning-gain claim is created.
 
 ### Final human check
 

@@ -43,6 +43,6 @@ The team approved the earlier 14-slide structure, then explicitly requested a co
 
 Implementation and recorded verification support functional claims. The student's willingness to contribute, preservation of intended meaning, usefulness to teachers and cross-course fit are proposed evaluation areas, not completed study results.
 
-## Download status after the positioning edit
+## Download status after the requested refresh
 
-The online deck and reporting text/HTML sources are being updated. Previously exported PPTX, PDF, Word and ZIP files predate this change. Do not treat that earlier download set as the revised submission; refresh exports only when requested.
+The team requested a full refresh after the communication-centered edit. The refreshed submission package replaces the earlier PPTX, PDF, Word and ZIP download set. The English speaker script is supplied as separate PDF and editable Word cue sheets; the PPTX export does not embed that script in its note placeholders. The online deck and reporting sources remain editable.

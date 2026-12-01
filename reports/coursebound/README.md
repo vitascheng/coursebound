@@ -6,13 +6,13 @@ English materials for a **15-minute presentation: 13 minutes of explanation plus
 
 CourseBound is intended to help students who hesitate to approach teachers express their questions, confusion and ideas. Its interaction model is intended across subjects; MATH 128 is the current prototype, not a claim of tested multi-course readiness.
 
-The **online deck and reporting text/HTML sources** reflect this revision. Previously exported **PPTX, PDF, Word and ZIP downloads predate it** and have not been refreshed automatically. Do not submit those earlier files as the revised version. The approved-outline filename is retained as the active editorial source; this edit does not imply a separate word-for-word approval of every new sentence.
+This refreshed package includes the communication-centered **PPTX/PDF deck, companion PDFs, English script, editable Word templates and reporting sources**. Use this package instead of downloads made before the positioning change. The approved-outline filename is retained as the active editorial source; the requested revision does not imply a separate word-for-word approval of every new sentence.
 
 ## Start here
 
 1. Review the online **CourseBound — Final Project Presentation** artifact and its updated English notes.
 2. Review `speaker-script.md`, `production-plan.md` and `prototype-guide.md` for the revised narrative.
-3. Request refreshed exports before using the PPTX/PDF deck, printed cue sheets or ZIP for submission.
+3. Use the PPTX/PDF deck and the separate English PDF/Word cue sheets in this refreshed package. The PPTX export does not embed the spoken script in its note placeholders.
 4. Confirm prototype access before a live demo; an external reviewer may not be able to open a development preview.
 5. Use `rehearsal-and-submission.md` for the unchanged timing budget, optional speaking split and rubric coverage.
 

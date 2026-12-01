@@ -102,9 +102,9 @@ This evidence register accompanies the final presentation. It distinguishes impl
 
 ## E12 — Reporting-file verification
 
-**Recorded result for the earlier download set:** Slides-specific validation and typecheck passed. PDF/PPTX contained 14 slides, with native text and 14 note pages in the PPTX. The product PDF was one page; companion PDF pagination and Word structure were checked.
+**Current deck checks:** The revised PDF contains 14 nonempty slides, and its headings and bullets match the current outline. The PPTX contains 14 editable slides and 14 note placeholders. Those placeholders do not contain the spoken script; the current English script is supplied separately as PDF and editable Word cue sheets. Slides-specific validation and typecheck passed before export.
 
-**Important limit:** These are reporting-file checks, not additional application tests. After the communication-focused edit, earlier downloads are not the updated submission and need a requested refresh.
+**Refresh scope:** The team requested regenerated companion PDFs, Word templates and the ZIP after the communication-focused edit. Use the refreshed set rather than earlier downloads. Reporting-file checks are separate from—and do not add to—the recorded application tests.
 
 ## E13 — Intended purpose beyond the mathematics example
 

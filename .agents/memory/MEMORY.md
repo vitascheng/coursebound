@@ -1,4 +1,5 @@
 - [Browser PDF verification](browser-pdf-verification.md) — verify PDF bytes and rendered pages; browser download/attachment restrictions are separate from app authentication.
+- [Slide export notes](slide-export-notes.md) — note placeholders may omit the authored script; verify actual text and provide separate cue sheets when needed.
 - [Browser tester authority](testing-authority.md) — collaborator permission changes can prevent tester reuse; use a fresh tester and secure sign-in, never copied sessions.
 - [Student workspace hierarchy](student-workspace-layout.md) — brief welcome, two full English example questions on separate rows, and input immediately underneath.
 - [Shared interface style](shared-interface-style.md) — students and teachers share visual hierarchy; Sign in/account name stays upper-right, including on mobile.

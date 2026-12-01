@@ -44,8 +44,16 @@ td { padding:2mm; border-bottom:.4pt solid #d8e1da; vertical-align:top; overflow
 tr { break-inside:avoid; }
 tr:nth-child(even) td { background:#eef3ed; }
 .prototype-guide th:first-child { width:25%; }
+.prototype-guide table:nth-of-type(2) th:first-child { width:17%; }
+.compact-report { font-size:10pt; line-height:1.32; }
+.compact-report h2 { font-size:18pt; margin:3mm 0; }
+.compact-report h3 { margin:3mm 0 1.7mm; }
+.compact-report p { margin-bottom:2.5mm; }
+.compact-report li { margin-bottom:1.7mm; }
+.compact-report table { font-size:9.1pt; line-height:1.3; margin:3mm 0 4mm; }
+.compact-report th,.compact-report td { padding:1.6mm; }
 .pagebreak { break-before:page; }
-.running { position:fixed; bottom:-12mm; font-size:8pt; color:#657269; }
+.running { display:none; }
 .brand { display:none; }
 """
 
@@ -112,7 +120,12 @@ def markdown_body(text: str) -> str:
 
 
 def document_html(title: str, body: str, extra_css: str = "") -> str:
-    body_class = "prototype-guide" if "prototype" in title.lower() else ""
+    classes = []
+    if "prototype" in title.lower():
+        classes.append("prototype-guide")
+    if any(name in title.lower() for name in ["production-plan", "prototype-guide", "rehearsal-and-submission"]):
+        classes.append("compact-report")
+    body_class = " ".join(classes)
     return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(title)}</title><style>{CSS}{extra_css}</style></head><body class="{body_class}"><div class="brand">CourseBound / Final project submission</div>{body}<div class="running">CourseBound · Ray Zhu and Vitas Cheng · Evidence and prototype limits remain as stated</div></body></html>'
 
 
