@@ -1,4 +1,5 @@
-import type { HandoutDocument, HandoutNode, HandoutNodeType, HandoutNodeCollection } from '@workspace/api-client-react';
+import type { CourseFileResource, HandoutDocument, HandoutNode, HandoutNodeType, HandoutNodeCollection } from '@workspace/api-client-react';
+import { activeVersion } from './course-files';
 
 export type NodeType = HandoutNodeType;
 export const LEAF_TYPES: NodeType[] = ['text', 'chatbot', 'file', 'collection'];
@@ -83,3 +84,16 @@ export function validateDoc(doc: HandoutDocument): string | null {
 }
 
 export const sameDoc = (a: HandoutDocument, b: HandoutDocument) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Local draft placement only. Publication is a separate, explicit server operation. */
+export function placeHandoutFile(doc: HandoutDocument, resource: CourseFileResource, parentId: string | null): HandoutDocument | null {
+  if (resource.deleted || !activeVersion(resource)) return null;
+  const parent = parentId ? doc.nodes.find((n) => n.id === parentId) : undefined;
+  if (parentId && (!parent || !canParent('file', parent.type))) return null;
+  if (doc.nodes.length + (parentId ? 1 : 2) > 300) return null;
+  const sectionId = parentId ?? newId();
+  const additions: HandoutNode[] = [];
+  if (!parentId) additions.push({ id: sectionId, parentId: null, type: 'section', title: 'New section', body: '' });
+  additions.push({ id: newId(), parentId: sectionId, type: 'file', title: resource.title.slice(0, 200), body: '', resourceId: resource.id });
+  return { ...doc, nodes: [...doc.nodes, ...additions] };
+}

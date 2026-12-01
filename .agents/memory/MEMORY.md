@@ -1,4 +1,4 @@
-- [Browser PDF verification](browser-pdf-verification.md) — remote downloads may not reach the workspace; verify actual PDF bytes and rendered pages, not download-started text.
+- [Browser PDF verification](browser-pdf-verification.md) — verify PDF bytes and rendered pages; browser download/attachment restrictions are separate from app authentication.
 - [Student workspace hierarchy](student-workspace-layout.md) — brief welcome, two full English example questions on separate rows, and input immediately underneath.
 - [Claude guidance JSON and refusals](claude-json-guidance.md) — fable: effort low, JSON-only prompt, allow empty citations on safeFailure or refusals get demoted to fallback.
 - [Lecture slide PDF extraction quirks](slide-extraction.md) — hardcode deck titles, collapse incremental-reveal pages, strip leading slide-number lines.

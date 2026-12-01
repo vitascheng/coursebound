@@ -3,7 +3,7 @@ import { saveTeachingDraft, saveTeachingFile, type TeachingHistoryDraft, type Te
 import { useTeachingHistory } from '@/lib/use-teaching-history';
 import { TeachingHistory, SaveNotice, type SaveState } from '@/components/teaching-history';
 import { useSendInstructorMessage, type InstructorReply, type InstructorScope, type InstructorPeriod } from '@workspace/api-client-react';
-import { AlertTriangle, ClipboardCopy, Download, FileBarChart, FileDown } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ClipboardCopy, Download, FileBarChart, FileDown, SlidersHorizontal } from 'lucide-react';
 import { SnapshotProvenance, provenanceText, sourceLabel } from '@/components/chat-evidence';
 import { useAppState, errorText } from '@/lib/app-state';
 import { instructorDemoReply } from '@/lib/instructor-demo';
@@ -19,7 +19,7 @@ const requestFor = (scope: InstructorScope, focus: string) => {
   const f = focus.trim();
   return (f ? `${base} Focus especially on: ${f}` : base).slice(0, 3000);
 };
-const SCOPES: { v: InstructorScope; label: string }[] = [{ v: 'demo', label: 'Simulated sample' }, { v: 'shared', label: 'Learning insights' }];
+const SCOPES: { v: InstructorScope; label: string }[] = [{ v: 'shared', label: 'Shared student conversations' }, { v: 'demo', label: 'Simulated sample' }];
 const PERIODS: { v: InstructorPeriod; label: string }[] = [{ v: 'last_24_hours', label: 'Last 24 hours' }, { v: 'this_week', label: 'This week (UTC)' }, { v: 'last_7_days', label: 'Last 7 days' }, { v: 'all_time', label: 'All available' }];
 const reportDraft = (r: InstructorReply): TeachingHistoryDraft => {
   const s = r.snapshot; const n = s.themes.filter((t) => t.count >= s.threshold).length; const e = s.chatEvidence;
@@ -38,6 +38,7 @@ export function InstructorReport() {
   const [err, setErr] = useState<string | null>(null);
   const [fb, setFb] = useState<{ ok: boolean; text: string } | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [showScope, setShowScope] = useState(false);
   const articleRef = useRef<HTMLElement | null>(null);
   const req = useRef(0);
   const history = useTeachingHistory('report');
@@ -124,33 +125,46 @@ export function InstructorReport() {
     <div role="radiogroup" aria-label={label} data-testid={tid} className="flex flex-wrap gap-1 rounded-lg border border-border bg-background/70 p-1">
       {opts.map((o) => (
         <button key={o.v} type="button" role="radio" aria-checked={value === o.v} disabled={pending} data-testid={`${tid}-${o.v}`} onClick={() => on(o.v)}
-          className={cn('rounded-md px-2.5 py-1 text-xs font-semibold disabled:opacity-50', value === o.v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>{o.label}</button>
+          className={cn('min-h-9 rounded-md px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50', value === o.v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>{o.label}</button>
       ))}
     </div>
   );
 
   return (
     <div className="space-y-5">
-      <section className="rounded-xl border border-card-border bg-card shadow-md">
-        <header className="paper-grid flex flex-wrap items-end gap-3 border-b border-border p-4 md:p-5">
-          <div className="mr-auto">
-            <h2 className="font-display text-xl font-semibold text-primary md:text-2xl">Weekly report</h2>
-            <p className="text-xs text-muted-foreground">Generated only when you press the button. {scope === 'shared' ? 'AI analyzes opted-in conversations and summarizes learning difficulties without exposing the originals.' : 'Simulated sample themes.'}</p>
+      <section className="rounded-xl border border-card-border bg-card shadow-sm">
+        <header className="space-y-3 border-b border-border p-4 md:p-5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+            <p data-testid="text-report-scope-summary" className="min-w-0 flex-1 text-muted-foreground">
+              Report on <span className="font-medium text-foreground">{SCOPES.find((o) => o.v === scope)!.label}</span> from <span className="font-medium text-foreground">{PERIODS.find((o) => o.v === period)!.label}</span>
+            </p>
+            <button type="button" data-testid="button-toggle-report-scope" aria-expanded={showScope} aria-controls="report-scope-controls" onClick={() => setShowScope((v) => !v)}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium text-primary transition hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <SlidersHorizontal className="h-4 w-4" />Change<ChevronDown className={cn('h-4 w-4 transition-transform duration-200', showScope && 'rotate-180')} />
+            </button>
           </div>
-          {seg('Data source', scope, SCOPES, (v) => setScope(v as InstructorScope), 'select-report-source')}
-          {seg('Time period', period, PERIODS, (v) => setPeriod(v as InstructorPeriod), 'select-report-period')}
-          <button type="button" data-testid="button-generate-report" onClick={() => void generate()} disabled={pending} className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground active:scale-95 disabled:opacity-50">
-            <FileBarChart className="h-4 w-4" />{pending ? 'Generating' : report ? 'Regenerate' : 'Generate report'}
-          </button>
+          <div id="report-scope-controls" hidden={!showScope} className="space-y-3 rounded-lg bg-secondary/50 p-3">
+            <div className="grid gap-3 md:grid-cols-2">
+              <div><p className="mb-1.5 text-sm font-medium">Data source</p>{seg('Data source', scope, SCOPES, (v) => setScope(v as InstructorScope), 'select-report-source')}</div>
+              <div><p className="mb-1.5 text-sm font-medium">Time period</p>{seg('Time period', period, PERIODS, (v) => setPeriod(v as InstructorPeriod), 'select-report-period')}</div>
+            </div>
+            {scope === 'demo' && <p className="text-sm text-muted-foreground">Simulated sample is undated demo data, not actual weekly student activity. Period is illustrative.</p>}
+            {scope === 'shared' && <p className="text-sm text-muted-foreground">Only conversations students explicitly shared are read. Counts are exchanges, not unique students; no shared data does not mean no confusion.</p>}
+            <p className="text-sm text-muted-foreground">Changing either setting clears the report on screen. Saved reports stay in history below.</p>
+          </div>
+          {local && <p role="status" data-testid="text-report-local-mode" className="rounded-md border border-accent/40 bg-accent/10 px-3 py-2 text-sm font-medium text-accent">Offline or fallback mode: reports come from a bundled rule-based summary. Shared conversations are unavailable.</p>}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <label className="block flex-1">
+              <span className="mb-1.5 block text-sm font-medium">Focus <span className="font-normal text-muted-foreground">(optional)</span></span>
+              <input data-testid="input-report-focus" value={focus} maxLength={300} disabled={pending} onChange={(e) => setFocus(e.target.value)} placeholder="e.g. strong induction, or choosing the inductive hypothesis"
+                className="min-h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-[15px] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-60" />
+            </label>
+            <button type="button" data-testid="button-generate-report" onClick={() => void generate()} disabled={pending} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95 disabled:opacity-50">
+              <FileBarChart className="h-4 w-4" />{pending ? 'Generating' : report ? 'Regenerate' : 'Generate report'}
+            </button>
+          </div>
         </header>
         <div className="p-4 md:p-5">
-          <label className="mb-3 block">
-            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Focus (optional)</span>
-            <input data-testid="input-report-focus" value={focus} maxLength={300} disabled={pending} onChange={(e) => setFocus(e.target.value)} placeholder="e.g. strong induction, or choosing the inductive hypothesis"
-              className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus:border-primary disabled:opacity-60" />
-          </label>
-          {scope === 'demo' && <p className="mb-3 text-xs text-muted-foreground">Simulated sample is undated demo data, not actual weekly student activity. Period is illustrative.</p>}
-          {scope === 'shared' && <p className="mb-3 text-xs text-muted-foreground">Only conversations students explicitly shared are read. Counts are exchanges, not unique students; no shared data does not mean no confusion.{local && ' Unavailable in offline or fallback mode.'}</p>}
           {pending ? <div className="space-y-2"><Skeleton className="h-6 w-1/2" /><Skeleton className="h-24" /></div>
             : err ? (
               <div role="alert" data-testid="error-report" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
@@ -159,12 +173,11 @@ export function InstructorReport() {
                 <button type="button" data-testid="button-retry-report" onClick={() => void generate()} className="mt-2 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">Retry</button>
               </div>
             ) : report && s ? (
-              <article ref={articleRef} data-testid="card-report" className="margin-rule max-h-[60dvh] overflow-y-auto rounded-lg border border-border bg-background/60 p-4 pl-5">
-                <div className="mb-2 flex flex-wrap gap-1.5 text-[11px] font-semibold uppercase tracking-wider">
-                  <span className={cn('rounded-full px-2 py-0.5', report.mode === 'live' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-accent')}>{report.mode === 'live' ? 'Live AI' : 'Rule-based summary'}</span>
-                  <span className="rounded-full bg-secondary px-2 py-0.5 text-muted-foreground">{sourceLabel(s)}</span>
-                  <span className="rounded-full bg-secondary px-2 py-0.5 normal-case tracking-normal text-muted-foreground">{s.periodLabel}</span>
-                </div>
+              <article ref={articleRef} data-testid="card-report" className="max-h-[60dvh] overflow-y-auto rounded-lg border border-border bg-background/60 p-4 md:p-5">
+                <p className="mb-2 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+                  <span className={cn('font-medium', report.mode === 'live' ? 'text-primary' : 'text-accent')}>{report.mode === 'live' ? 'Live AI' : 'Rule-based summary'}</span>
+                  <span aria-hidden>·</span><span>{sourceLabel(s)}</span><span aria-hidden>·</span><span>{s.periodLabel}</span>
+                </p>
                 <MathMarkdown source={report.content} compact />
                 <SnapshotProvenance snapshot={s} testId="text-report-provenance" />
               </article>

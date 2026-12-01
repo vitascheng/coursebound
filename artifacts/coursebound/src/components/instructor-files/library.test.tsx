@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import type { CourseFileResource, CourseFileVersion } from '@workspace/api-client-react';
 import { GroupedList, HelpPopover, RemovedFiles, SearchBox } from './library';
-import { ResourceRow } from './resource-row';
+import { ResourceRow, workingVersion } from './resource-row';
 
 const file = (id: string, category = 'Lecture notes'): CourseFileResource => ({
   id, title: id, category, description: '', kind: 'attachment', builtin: false,
@@ -93,10 +93,38 @@ test('editing drafts have visible continuation and review controls, and opening 
   const html = row([draft, live]);
   assert.match(html, /Continue editing/);
   assert.match(html, /Editing draft · not live/);
-  assert.match(html, /Edit draft &amp; review/);
+  assert.doesNotMatch(html, /button-review-draft/); // one continuation control, not a duplicate review action
   const busy = row([live], live.id);
   assert.match(busy, /disabled=""[^>]*data-testid="button-edit-content-file"/);
   assert.match(busy, /Opening draft/);
+});
+
+test('secondary resource actions are behind a labelled More menu', () => {
+  const html = row([live]);
+  assert.match(html, /More actions for file/);
+  assert.match(html, /button-more-file/);
+  assert.doesNotMatch(html, /button-delete-file|button-replace-file|button-rename-file/);
+});
+
+test('the latest unfinished version drives the next step without losing historical activity', () => {
+  const old = { ...live, id: 'older-draft', number: 2, status: 'needs_review' as const, publishedAt: null };
+  const next = { ...old, id: 'latest', number: 3, status: 'ready' as const };
+  const resource = { ...file('file'), activeVersionId: live.id, versions: [old, live, next] };
+  assert.equal(workingVersion(resource)?.id, next.id);
+  const html = row([old, live, next]);
+  assert.match(html, /button-publish-latest/);
+  assert.match(html, /Publish file/);
+  assert.doesNotMatch(html, /row-version-older-draft/);
+  assert.match(html, /Edit content/); // live editing is never hidden behind the menu
+  assert.equal(workingVersion({ ...resource, versions: [live, { ...old, status: 'archived' }] }), undefined);
+});
+
+test('preparation and review actions reflect the real file state', () => {
+  const pending = { ...live, id: 'pending', number: 2, publishedAt: null };
+  assert.match(row([live, { ...pending, status: 'uploaded', formattedPages: 0 }]), /Prepare reading view/);
+  assert.match(row([live, { ...pending, status: 'failed' }]), /Resume preparation/);
+  assert.match(row([live, { ...pending, status: 'pending_upload' }]), /Upload again/);
+  assert.match(row([live, { ...pending, status: 'needs_review' }]), /Review index/);
 });
 
 test('folded categories retain progress notices without revealing file rows', () => {

@@ -63,11 +63,11 @@ export function GroupedList({ resources, query, renderRow }: { resources: Course
               <button type="button" aria-expanded={open} aria-controls={id} disabled={searching}
                 onClick={() => setExpanded((s) => { const n = new Set(s); if (n.has(g.key)) n.delete(g.key); else n.add(g.key); return n; })}
                 data-testid={`button-group-${g.key}`}
-                className="flex w-full items-center gap-2 bg-secondary/50 px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default md:px-5">
+                className="flex min-h-12 w-full items-center gap-2 bg-secondary/40 px-5 py-3 text-left text-sm font-medium text-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default md:px-6">
                 <Triangle aria-hidden className={cn('h-2 w-2 fill-current transition-transform', open ? 'rotate-180' : 'rotate-90')} />
                 <span className="min-w-0 truncate">{g.label}</span>
                 <span className="font-mono font-normal normal-case tracking-normal text-muted-foreground">{g.resources.length}</span>
-                {attention > 0 && <span className="ml-auto rounded-full bg-accent/15 px-2 py-0.5 text-[10px] text-accent">{attention} in progress</span>}
+                {attention > 0 && <span className="ml-auto rounded-full bg-accent/15 px-2 py-0.5 text-xs text-accent">{attention} in progress</span>}
               </button>
             </h3>
             {open && <ul id={id} className="divide-y divide-dashed divide-border">{g.resources.map(renderRow)}</ul>}

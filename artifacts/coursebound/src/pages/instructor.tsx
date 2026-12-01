@@ -1,24 +1,19 @@
-import { useRef, type KeyboardEvent } from 'react';
-import { Link, Redirect, useLocation, useSearch } from 'wouter';
-import { History, ClipboardList, FileBarChart, Megaphone, MessagesSquare, NotebookPen } from 'lucide-react';
+import { Redirect, useLocation, useSearch } from 'wouter';
+import { TEACHING_TOOLS as TABS, TeachingToolsMenu, type TeachingToolId as TabId } from '@/components/teaching-tools-menu';
 import { InstructorChat } from '@/components/instructor-chat';
 import { InstructorReport } from '@/components/instructor-report';
 import { InstructorRecitations } from '@/components/instructor-recitations';
 import { InstructorQuiz } from '@/components/instructor-quiz';
-import { InstructorClassUpdate } from '@/components/instructor-class-update';
-import { cn } from '@/lib/utils';
 import { useAuth } from '@workspace/auth-web';
 import { useClassroomAccess } from '@/lib/classroom-access';
 import { AccessErrorGate, AccountIdCard, GateCard, GateSkeleton, LoginGate, OfflineGate, PreviewLink } from '@/components/classroom/gates';
 
-const TABS = [
-  { id: 'chat', label: 'Chat', icon: MessagesSquare },
-  { id: 'updates', label: 'Class update', icon: Megaphone },
-  { id: 'report', label: 'Weekly report', icon: FileBarChart },
-  { id: 'recitation', label: 'Recitation', icon: ClipboardList },
-  { id: 'quiz', label: 'Quiz', icon: NotebookPen },
-] as const;
-type TabId = (typeof TABS)[number]['id'];
+const INTRO: Record<TabId, string> = {
+  chat: 'Ask what your students are finding difficult and how to respond in class. Answers draw only on conversations students chose to share; their original chats stay private.',
+  report: 'A written summary of shared learning difficulties for one period, generated only when you ask.',
+  recitation: 'Plan a timed recitation session around a topic, grounded in course material.',
+  quiz: 'Draft a short proof-based quiz you can review, edit and export.',
+};
 
 export default function InstructorPage() {
   const auth = useAuth();
@@ -44,54 +39,34 @@ export default function InstructorPage() {
 
 function InstructorWorkspace() {
   const search = useSearch();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const qs = new URLSearchParams(search);
   const raw = qs.get('tab');
   const tab: TabId = TABS.some((t) => t.id === raw) ? (raw as TabId) : 'chat';
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const go = (id: TabId) => { if (id !== tab) setLocation(`/instructor?tab=${id}`); };
-  const onKey = (e: KeyboardEvent, i: number) => {
-    let j = -1;
-    if (e.key === 'ArrowRight') j = (i + 1) % TABS.length;
-    else if (e.key === 'ArrowLeft') j = (i - 1 + TABS.length) % TABS.length;
-    else if (e.key === 'Home') j = 0;
-    else if (e.key === 'End') j = TABS.length - 1;
-    if (j < 0) return;
-    e.preventDefault(); go(TABS[j].id); refs.current[j]?.focus();
+  const go = (id: TabId) => {
+    // Stay on the current route component: switching / to /instructor would unmount every tool.
+    if (id !== tab) setLocation(`${location}${id === 'chat' ? '' : `?tab=${id}`}`);
   };
 
-  // Keep saved links to the former Workspace tab working.
+  // Keep saved links to former Workspace tabs working.
   if (raw === 'files') return <Redirect to="/files" replace />;
+  if (raw === 'updates') return <Redirect to="/materials?update=1" replace />;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-accent">Verified instructor</p>
-          <h1 className="font-display text-2xl font-semibold text-primary md:text-3xl">Course workspace</h1>
-        </div>
-        <div className="max-w-sm space-y-1.5 text-xs text-muted-foreground">
-          <p>Student conversations inform AI analysis and weekly reports. Original student chats are not available to instructors.</p>
-          <Link href="/?topics=1" data-testid="link-own-tutor-topics" className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><History className="h-3 w-3" />Your own tutor topics (private to your account)</Link>
-        </div>
-      </div>
-      <div role="tablist" aria-label="Instructor sections" className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-card p-1 shadow-sm sm:flex sm:flex-wrap">
-        {TABS.map((t, i) => {
-          const Icon = t.icon; const sel = tab === t.id;
-          return (
-            <button key={t.id} ref={(el) => { refs.current[i] = el; }} id={`tab-${t.id}`} role="tab" type="button" aria-selected={sel} aria-controls={`panel-${t.id}`} tabIndex={sel ? 0 : -1}
-              data-testid={`tab-${t.id}`} onClick={() => go(t.id)} onKeyDown={(e) => onKey(e, i)}
-              className={cn('inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none', sel ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
-              <Icon className="h-4 w-4" />{t.label}
-            </button>
-          );
-        })}
-      </div>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <header className="space-y-2">
+        <h1 className="font-display text-3xl font-semibold text-primary md:text-4xl">Teaching workspace</h1>
+        <p data-testid="text-workspace-intro" className="max-w-2xl text-base leading-relaxed text-muted-foreground">{INTRO[tab]}</p>
+      </header>
+
+      <TeachingToolsMenu selected={tab} onSelect={go} />
+
+      {/* Every tool stays mounted so drafts survive switching. */}
       {TABS.map((t) => (
-        <div key={t.id} id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={tab !== t.id} tabIndex={0} className="focus-visible:outline-none">
-          {t.id === 'chat' ? <InstructorChat /> : t.id === 'report' ? <InstructorReport /> : t.id === 'recitation' ? <InstructorRecitations active={tab === 'recitation'} /> : t.id === 'quiz' ? <InstructorQuiz /> : <InstructorClassUpdate active={tab === 'updates'} />}
-        </div>
+        <section key={t.id} id={`panel-${t.id}`} aria-label={t.label} hidden={tab !== t.id} className="fade-up focus-visible:outline-none">
+          {t.id === 'chat' ? <InstructorChat /> : t.id === 'report' ? <InstructorReport /> : t.id === 'recitation' ? <InstructorRecitations active={tab === 'recitation'} /> : <InstructorQuiz />}
+        </section>
       ))}
     </div>
   );

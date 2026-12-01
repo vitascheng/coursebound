@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'wouter';
 import { ResourceRow, type IndexProgress } from '@/components/instructor-files/resource-row';
 import { GroupedList, HelpPopover, RemovedFiles, SearchBox } from '@/components/instructor-files/library';
 import { filterCourseFiles } from '@/lib/course-file-library';
@@ -11,7 +12,7 @@ import {
 } from '@workspace/api-client-react';
 import {
   AlertTriangle, CheckCircle2, CloudUpload,
-  Loader2, Lock, Plus, RefreshCw, RotateCcw,
+  Loader2, Lock, Plus, RefreshCw, RotateCcw, X,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ReviewDialog } from '@/components/instructor-file-review';
@@ -92,12 +93,12 @@ function FileConsole({ actor }: { actor: string }) {
         setProgress((p) => ({ ...p, [v.id]: { running: next.status === 'indexing' || next.status === 'uploaded', formatted: next.formattedPages, total: next.pageCount } }));
         // Never auto-regenerate: any failure (status or per-page) ends the loop; the instructor retries explicitly.
         if (next.status === 'indexing' && next.failedPages > 0) {
-          setProgress((p) => ({ ...p, [v.id]: { running: false, formatted: next.formattedPages, total: next.pageCount, error: `${next.failedPages} page${next.failedPages === 1 ? '' : 's'} failed. Use Resume indexing to retry.` } }));
+          setProgress((p) => ({ ...p, [v.id]: { running: false, formatted: next.formattedPages, total: next.pageCount, error: `${next.failedPages} page${next.failedPages === 1 ? '' : 's'} failed. Use Resume preparation to retry.` } }));
           break;
         }
         if (next.status !== 'indexing' && next.status !== 'uploaded') {
-          if (next.status === 'needs_review') toast({ title: 'Indexing finished', description: `${v.title}: review the proposed directory and exercises before publishing.` });
-          if (next.status === 'failed') setProgress((p) => ({ ...p, [v.id]: { running: false, formatted: next.formattedPages, total: next.pageCount, error: next.error ?? 'Indexing failed.' } }));
+          if (next.status === 'needs_review') toast({ title: 'Reading view ready for review', description: `${v.title}: review the proposed directory and exercises before publishing.` });
+          if (next.status === 'failed') setProgress((p) => ({ ...p, [v.id]: { running: false, formatted: next.formattedPages, total: next.pageCount, error: next.error ?? 'Preparation failed.' } }));
           break;
         }
       }
@@ -122,6 +123,7 @@ function FileConsole({ actor }: { actor: string }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [rowError, setRowError] = useState<Record<string, string>>({});
+  const [published, setPublished] = useState<{ id: string; title: string } | null>(null);
 
   const editContent = async (r: CourseFileResource, v: CourseFileVersion) => {
     if (editInFlight.current) return;
@@ -151,6 +153,8 @@ function FileConsole({ actor }: { actor: string }) {
       setRowError((e) => ({ ...e, [r.id]: '' }));
       try {
         await publishM.mutateAsync({ id: v.id, data: { expectedAccountId: actor, expectedRevision: v.revision, expectedManifestRevision: m.revision } });
+        if (!alive.current) return;
+        setPublished({ id: r.id, title: r.title });
         toast({ title: rollback ? `Rolled back to version ${v.number}` : `Version ${v.number} is live`, description: `${r.title} · the previous version is archived, not deleted.` });
       } catch (e) { setRowError((x) => ({ ...x, [r.id]: conflictText(e) })); }
       finally { refresh(); }
@@ -164,7 +168,12 @@ function FileConsole({ actor }: { actor: string }) {
           : <>Version {v.number} becomes live again and the current version is archived. Nothing is overwritten.</>,
         run: go,
       });
-    } else void go();
+    } else setConfirm({
+      title: `Publish ${r.title} v${v.number}?`,
+      action: 'Publish file',
+      body: <>This version becomes available to students immediately, including through any existing Handout links. The previous version is archived. This does not publish changes to the Handout page or add a new link there.</>,
+      run: go,
+    });
   };
 
   const remove = (r: CourseFileResource) => setConfirm({
@@ -195,39 +204,46 @@ function FileConsole({ actor }: { actor: string }) {
 
   return (
     <div className="space-y-4">
+      {published && <div role="status" data-testid="status-file-published" className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
+        <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
+        <div className="min-w-0 flex-1"><p className="font-semibold">{published.title} is live.</p><p className="mt-1 text-muted-foreground">Next, place it in your Handout. Page changes stay a draft until you publish the page.</p></div>
+        <Link href={`/materials?edit=1&addFile=${encodeURIComponent(published.id)}`} data-testid="link-published-add-handout" className="rounded-lg bg-primary px-3 py-2 font-medium text-primary-foreground">Add to Handout</Link>
+        <button type="button" onClick={() => setPublished(null)} aria-label="Dismiss publication notice" className="rounded-md p-2 hover:bg-primary/10"><X className="h-4 w-4" /></button>
+      </div>}
       {!m.storageConfigured && (
         <p role="status" data-testid="status-storage-missing" className="flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/5 p-3 text-xs text-accent"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />File storage is not configured on the server, so new uploads are unavailable. Publishing, layout and existing versions still work.</p>
       )}
-      <section aria-labelledby="resources-h" className="overflow-hidden rounded-xl border border-card-border bg-card shadow-md">
-        <header className="paper-grid space-y-3 border-b border-border p-4 md:p-5">
+      <section aria-labelledby="resources-h" className="overflow-hidden rounded-2xl border border-card-border bg-card shadow-sm">
+        <header className="space-y-4 border-b border-border p-5 md:p-6">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 id="resources-h" className="font-display text-xl font-semibold text-primary md:text-2xl">Resources and versions</h2>
-              <p className="mt-1 text-xs text-muted-foreground">{visible.length} resources · built-in sources can be replaced or hidden, never erased.</p>
+              <p className="mt-1 text-sm text-muted-foreground">{visible.length} resources · upload, prepare &amp; review, then publish.</p>
             </div>
             <div className="flex items-center gap-3">
-              <button type="button" onClick={refresh} data-testid="button-refresh-files" className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"><RefreshCw className={cn('h-3.5 w-3.5', q.isFetching && 'animate-spin')} />Refresh</button>
-              <button type="button" disabled={!m.storageConfigured} onClick={() => setUploadFor('new')} data-testid="button-upload-new" className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-40"><Plus className="h-3.5 w-3.5" />Upload file</button>
+              <button type="button" onClick={refresh} data-testid="button-refresh-files" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted-foreground hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"><RefreshCw className={cn('h-4 w-4', q.isFetching && 'animate-spin')} />Refresh</button>
+              <button type="button" disabled={!m.storageConfigured} onClick={() => setUploadFor('new')} data-testid="button-upload-new" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition active:scale-95 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"><Plus className="h-4 w-4" />Upload file</button>
             </div>
           </div>
           {uploadsActive > 0 && <p role="status" className="text-xs text-muted-foreground">An upload is in progress here. Finish it before leaving this page.</p>}
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
             <div className="min-w-0 flex-1 space-y-1.5">
               <SearchBox value={query} onChange={setQuery} />
-              <p className="text-[11px] text-muted-foreground" data-testid="text-search-scope">Searches file details and version metadata, not the text inside PDFs.</p>
+              <p className="text-xs text-muted-foreground" data-testid="text-search-scope">Searches file details and versions, not PDF page text.</p>
             </div>
             <div role="group" aria-label="File library help" className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
               <HelpPopover label="File requirements" testId="file-requirements">
                 <p>Upload PDF, MP4/WebM video, PNG/JPEG, plain text or Word files.</p>
                 <p>PDFs are typeset page by page. Review the formatted content before publishing, then place the file in the Handout editor.</p>
+                <p>Built-in sources can be replaced or hidden, never erased.</p>
               </HelpPopover>
               <HelpPopover label="How publishing works" testId="publishing-help">
                 <ol className="list-decimal space-y-2 pl-4">
                   <li><strong className="font-semibold text-foreground">Upload.</strong> The original goes directly to secure storage.</li>
-                  <li><strong className="font-semibold text-foreground">Prepare.</strong> PDFs are indexed in short, resumable batches.</li>
-                  <li><strong className="font-semibold text-foreground">Review.</strong> Check the pages, directory, exercises and tutor exclusions against the original.</li>
-                  <li><strong className="font-semibold text-foreground">Publish.</strong> Students receive this version. The previous one is archived, not overwritten.</li>
+                  <li><strong className="font-semibold text-foreground">Prepare &amp; review.</strong> PDFs are prepared in resumable batches. Check the pages, directory, exercises and tutor exclusions against the original.</li>
+                  <li><strong className="font-semibold text-foreground">Publish file.</strong> Students receive this version. The previous one is archived, not overwritten.</li>
                 </ol>
+                <p>Adding a file to the Handout changes its draft only. Use Publish page changes in Handout to release a new page layout.</p>
                 <p className="border-t border-border pt-3"><strong className="font-semibold text-foreground">Editing a live PDF?</strong> Choose Edit content, save and review the draft, then publish it. No re-upload or re-indexing is needed.</p>
                 <p className="flex items-center gap-1 text-[11px]"><RefreshCw aria-hidden className="h-3 w-3" />Revision {m.revision} · refreshes every 30 s and on focus</p>
               </HelpPopover>

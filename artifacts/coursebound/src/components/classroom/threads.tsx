@@ -148,7 +148,7 @@ function OlderReplies({ threadId, cursor, scope, active }: { threadId: string; c
   );
 }
 
-export function ThreadView({ threadId, scope, active }: { threadId: string; scope: string; active: boolean }) {
+export function ThreadView({ threadId, scope, active, instructor = false }: { threadId: string; scope: string; active: boolean; instructor?: boolean }) {
   const [more, setMore] = useState(false);
   const t = useGetClassroomThread(threadId, { query: { queryKey: [...getGetClassroomThreadQueryKey(threadId), scope], enabled: active, refetchInterval: active ? POLL : false, refetchOnWindowFocus: active ? 'always' : false } });
   const r = useGetClassroomReplies(threadId, undefined, { query: { queryKey: [...getGetClassroomRepliesQueryKey(threadId), scope], enabled: active, refetchInterval: active ? POLL : false, refetchOnWindowFocus: active ? 'always' : false } });
@@ -181,7 +181,7 @@ export function ThreadView({ threadId, scope, active }: { threadId: string; scop
           </ol>
         )}
       </section>
-      <ReplyComposer key={threadId} threadId={threadId} locked={!active} />
+      <ReplyComposer key={threadId} threadId={threadId} locked={!active} instructor={instructor} />
     </article>
   );
 }

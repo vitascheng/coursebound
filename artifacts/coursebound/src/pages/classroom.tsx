@@ -41,13 +41,13 @@ function ClassroomBoard({ scope, instructor, title, locked, checking, onRetry }:
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 data-testid="text-classroom-title" className="font-display text-3xl font-semibold text-primary md:text-4xl">{title}</h1>
-          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+          <p className={instructor ? 'mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground' : 'mt-2 max-w-xl text-sm text-muted-foreground'}>
             {instructor
-              ? 'Questions students chose to post. Your replies are labelled as the professor and are never generated automatically.'
+              ? 'Questions students chose to post publicly. Open one to read it and reply. Your replies are labelled as the professor, are never generated automatically, and are visible to everyone signed in to this course workspace.'
               : 'Separate from your private tutor. Only what you deliberately send appears here, for everyone signed in to this course workspace.'}
           </p>
         </div>
-        <div className="w-full max-w-md"><AccountIdCard compact /></div>
+        {!instructor && <div className="w-full max-w-md"><AccountIdCard compact /></div>}
       </div>
 
       {locked && (
@@ -62,7 +62,9 @@ function ClassroomBoard({ scope, instructor, title, locked, checking, onRetry }:
         <aside className={selected || invalidSelection ? 'hidden space-y-4 lg:block' : 'space-y-4'}>
           {!instructor && <QuestionComposer locked={locked} onPosted={(t, startedOn) => { if (selectedRef.current === startedOn && UUID_RE.test(t.id)) select(t.id); }} startedOnRef={selectedRef} />}
           <div>
-            <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground"><MessagesSquare className="h-3.5 w-3.5" />Latest questions</h2>
+            {instructor
+              ? <h2 className="mb-2 text-base font-semibold text-foreground">Latest questions</h2>
+              : <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground"><MessagesSquare className="h-3.5 w-3.5" />Latest questions</h2>}
             <ThreadList scope={scope} selectedId={selected} onSelect={(id) => select(id)} active={!locked} />
           </div>
         </aside>
@@ -75,12 +77,12 @@ function ClassroomBoard({ scope, instructor, title, locked, checking, onRetry }:
           ) : selected ? (
             <>
               <button data-testid="button-back-to-list" onClick={() => select(null)} className="mb-3 inline-flex items-center gap-1 text-xs font-semibold text-primary lg:hidden"><ArrowLeft className="h-3.5 w-3.5" />All questions</button>
-              <ThreadView key={selected} threadId={selected} scope={scope} active={!locked} />
+              <ThreadView key={selected} threadId={selected} scope={scope} active={!locked} instructor={instructor} />
             </>
           ) : (
             <div data-testid="empty-selection" className="flex min-h-[18rem] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 p-8 text-center">
-              <p className="font-display text-xl text-primary">Pick a question from the margin.</p>
-              <p className="mt-1 max-w-xs text-xs text-muted-foreground">Its replies, older replies and a reply box open here. Anyone signed in can reply.</p>
+              <p className="font-display text-xl text-primary">{instructor ? 'Choose a question to answer.' : 'Pick a question from the margin.'}</p>
+              <p className={instructor ? 'mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground' : 'mt-1 max-w-xs text-xs text-muted-foreground'}>{instructor ? 'The original question, earlier replies and your reply box open here. Replies are visible to everyone signed in to this course workspace.' : 'Its replies, older replies and a reply box open here. Anyone signed in can reply.'}</p>
             </div>
           )}
         </section>

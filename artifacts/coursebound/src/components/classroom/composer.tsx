@@ -183,7 +183,7 @@ export function QuestionComposer({ onPosted, locked = false, startedOnRef }: { o
   );
 }
 
-export function ReplyComposer({ threadId, locked = false }: { threadId: string; locked?: boolean }) {
+export function ReplyComposer({ threadId, locked = false, instructor = false }: { threadId: string; locked?: boolean; instructor?: boolean }) {
   const qc = useQueryClient();
   const [draft, setDraft] = useState('');
   const [preview, setPreview] = useState(false);
@@ -228,9 +228,10 @@ export function ReplyComposer({ threadId, locked = false }: { threadId: string; 
           className="mt-2 block min-h-[5rem] w-full resize-y rounded-md border border-input bg-card p-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring/30 disabled:opacity-70" />
       )}
       {error && <p data-testid="status-reply-error" className="mt-2 text-xs text-destructive">{error}</p>}
+      {instructor && <p className="mt-3 text-sm text-muted-foreground">Your reply is posted as the professor and visible to everyone signed in to this workspace.</p>}
       <div className="mt-2 flex items-center gap-2 text-xs">
         <Counter n={draft.length} min={1} />
-        <span className="hidden text-muted-foreground sm:inline">Visible to everyone signed in once sent.</span>
+        {!instructor && <span className="hidden text-muted-foreground sm:inline">Visible to everyone signed in once sent.</span>}
         <button data-testid="button-send-reply" onClick={send} disabled={invalid || create.isPending || locked}
           className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-50">
           <Send className="h-3.5 w-3.5" />{create.isPending ? 'Posting...' : 'Send reply'}

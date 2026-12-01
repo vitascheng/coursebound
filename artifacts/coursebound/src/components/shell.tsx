@@ -3,7 +3,10 @@ import { Link, useLocation } from 'wouter';
 import { useHealthCheck, getHealthCheckQueryKey } from '@workspace/api-client-react';
 import { useAuth } from '@workspace/auth-web';
 import { useClassroomAccess } from '@/lib/classroom-access';
-import { BookOpen, FolderOpen, GraduationCap, LogIn, LogOut, MessagesSquare, ShieldCheck, Wifi, WifiOff, AlertTriangle, RotateCcw, Download, CheckCircle2 } from 'lucide-react';
+import { BookOpen, FolderOpen, GraduationCap, LogIn, LogOut, MessagesSquare, ShieldCheck, Wifi, WifiOff, AlertTriangle, RotateCcw, Download, CheckCircle2, ChevronDown, CircleHelp, Eye, History, KeyRound, UserRound } from 'lucide-react';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useAppState } from '@/lib/app-state';
 import { cn } from '@/lib/utils';
 import { SharingWelcome } from '@/components/sharing-welcome';
@@ -15,7 +18,6 @@ function getNav(isInstructor: boolean) {
         { href: '/classroom', label: 'Student questions', icon: MessagesSquare, id: 'classroom' },
         { href: '/files', label: 'Files', icon: FolderOpen, id: 'files' },
         { href: '/materials', label: 'Handout', icon: BookOpen, id: 'materials' },
-        { href: '/privacy', label: 'Privacy', icon: ShieldCheck, id: 'privacy' },
       ]
     : [
         { href: '/', label: 'Workspace', icon: GraduationCap, id: 'workspace' },
@@ -50,7 +52,7 @@ function AccountButton() {
   );
 }
 
-function HealthDot() {
+function HealthDot({ quiet = false }: { quiet?: boolean }) {
   const { mode, local } = useAppState();
   const health = useHealthCheck({ query: { queryKey: getHealthCheckQueryKey(), refetchInterval: 15000, retry: false, enabled: mode === 'online' } });
   let label = 'Checking server';
@@ -58,6 +60,10 @@ function HealthDot() {
   if (mode === 'offline') { label = 'Server not used'; tone = 'bg-muted-foreground/50'; }
   else if (health.isError) { label = 'Server unreachable'; tone = 'bg-destructive'; }
   else if (health.data) { label = local ? 'Server reachable, in fallback' : 'Server connected'; tone = local ? 'bg-[hsl(var(--chart-4))]' : 'bg-[hsl(var(--sage))]'; }
+  // Teachers only need to notice connectivity when something is wrong.
+  if (quiet && mode === 'online' && !health.isError && !(health.data && local)) {
+    return <span data-testid="status-health" className="sr-only">{label}</span>;
+  }
   return (
     <span data-testid="status-health" className="inline-flex items-center gap-2 text-xs text-muted-foreground">
       <span className="relative flex h-2 w-2">
@@ -89,11 +95,81 @@ function ModeSwitch() {
   );
 }
 
+const menuTrigger = 'inline-flex min-h-9 items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:border-border hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-border data-[state=open]:bg-card data-[state=open]:text-foreground';
+const menuItem = 'cursor-pointer gap-2 rounded-md px-2.5 py-2 text-sm';
+
+/** Teacher-only: Offline Demo, the read-only sample and privacy grouped behind one labelled entry. */
+function HelpMenu() {
+  const { mode, setMode, clearFallback } = useAppState();
+  const [, setLocation] = useLocation();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger data-testid="button-help-menu" className={menuTrigger}>
+        <CircleHelp className="h-4 w-4" />Help &amp; demo<ChevronDown className="h-3.5 w-3.5 opacity-60" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-72 rounded-xl p-1.5">
+        <DropdownMenuLabel className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-muted-foreground">Data mode</DropdownMenuLabel>
+        <DropdownMenuItem data-testid="button-mode-online" className={menuItem} disabled={mode === 'online'} onSelect={() => { setMode('online'); clearFallback(); }}>
+          <Wifi className="h-4 w-4" /><span className="flex-1">Online, real course data</span>{mode === 'online' && <CheckCircle2 className="h-4 w-4 text-primary" />}
+        </DropdownMenuItem>
+        <DropdownMenuItem data-testid="button-mode-offline" className={menuItem} onSelect={() => setMode('offline')}>
+          <WifiOff className="h-4 w-4" />
+          <span className="flex-1"><span className="block">Switch to Offline Demo</span><span className="block text-xs text-muted-foreground">Bundled handout only. Teacher tools pause.</span></span>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem data-testid="link-menu-instructor-preview" className={menuItem} onSelect={() => setLocation('/instructor-preview')}>
+          <Eye className="h-4 w-4" />Read-only sample tour
+        </DropdownMenuItem>
+        <DropdownMenuItem data-testid="link-nav-privacy" className={menuItem} onSelect={() => setLocation('/privacy')}>
+          <ShieldCheck className="h-4 w-4" />Privacy and student data
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Teacher-only account menu: identity, password, own private topics, logout. */
+function AccountMenu() {
+  const { isAuthenticated, isLoading, logout, user, error, isBusy } = useAuth();
+  const [, setLocation] = useLocation();
+  if (isLoading) return <span className="h-8 w-24 animate-pulse rounded-full bg-muted" />;
+  if (!isAuthenticated || !user) return <AccountButton />;
+  return (
+    <span className="inline-flex items-center gap-2">
+      {error && <span role="alert" data-testid="text-logout-error" className="max-w-[16rem] text-xs text-destructive">{error}</span>}
+      <DropdownMenu>
+        <DropdownMenuTrigger data-testid="button-account-menu" className={menuTrigger}>
+          <UserRound className="h-4 w-4" /><span data-testid="text-header-user" className="font-mono text-foreground">{user.andrewId}</span><ChevronDown className="h-3.5 w-3.5 opacity-60" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-72 rounded-xl p-1.5">
+          <DropdownMenuLabel className="px-2.5 py-2 font-normal">
+            <span className="block text-sm font-semibold text-foreground">{user.andrewId}</span>
+            <span className="block text-xs text-muted-foreground">Professor account</span>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem data-testid="link-change-password" className={menuItem} onSelect={() => setLocation('/account/password')}>
+            <KeyRound className="h-4 w-4" />Change password
+          </DropdownMenuItem>
+          <DropdownMenuItem data-testid="link-own-tutor-topics" className={menuItem} onSelect={() => setLocation('/?topics=1')}>
+            <History className="h-4 w-4" /><span className="flex-1"><span className="block">My private tutor topics</span><span className="block text-xs text-muted-foreground">Your own study chats, not student data</span></span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem data-testid="button-logout" className={menuItem} disabled={isBusy} onSelect={() => void logout()}>
+            <LogOut className="h-4 w-4" />Log out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </span>
+  );
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
   const { isInstructor } = useClassroomAccess();
   const { mode, fallbackReason, clearFallback, setMode, offlineReady, prepareOffline, preparing } = useAppState();
   const NAV = getNav(isInstructor);
+  // Role is fail-closed and disappears offline, so offline always falls back to the full mode switch.
+  const teacher = isInstructor && mode === 'online';
   return (
     <div className="min-h-[100dvh] bg-background">
       <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
@@ -103,16 +179,29 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="font-display text-xl font-semibold text-foreground">CourseBound</span>
           </Link>
           <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-2">
-            <HealthDot />
-            <ModeSwitch />
-            <AccountButton />
+            {teacher ? (
+              <>
+                <HealthDot quiet />
+                <HelpMenu />
+                <AccountMenu />
+              </>
+            ) : (
+              <>
+                <HealthDot />
+                <ModeSwitch />
+                <AccountButton />
+              </>
+            )}
           </div>
           <nav aria-label="Main navigation" className="order-3 grid w-full lg:order-none lg:w-auto min-w-0 auto-rows-fr grid-cols-2 gap-1 overflow-visible sm:flex sm:flex-wrap sm:items-center">
             {NAV.map((n) => {
               const active = n.href === '/' ? loc === '/' || (isInstructor && loc === '/instructor') : loc.startsWith(n.href);
+              const nc = teacher
+                ? cn('relative flex min-h-10 min-w-0 items-center justify-center gap-2 rounded-full px-3.5 py-2 text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:justify-start sm:whitespace-nowrap', active ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-foreground/75 hover:bg-secondary hover:text-foreground')
+                : null;
               return (
                 <Link key={n.id} href={n.href} data-testid={`link-nav-${n.id}`} aria-current={active ? 'page' : undefined}
-                  className={cn('relative flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors sm:justify-start sm:whitespace-nowrap sm:rounded-full sm:min-h-9 sm:py-1.5', active ? 'bg-secondary text-primary font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60')}>
+                  className={nc ?? cn('relative flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors sm:justify-start sm:whitespace-nowrap sm:rounded-full sm:min-h-9 sm:py-1.5', active ? 'bg-secondary text-primary font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60')}>
                   <n.icon className="h-4 w-4 shrink-0" />{n.label}
                                   </Link>
               );
@@ -133,8 +222,10 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
         {mode === 'offline' && (
           <div data-testid="banner-offline" className="border-t border-accent/30 bg-accent/[0.07]">
-            <div className="mx-auto max-w-7xl px-4 py-1.5 text-xs text-foreground/80 md:px-8">
-              <strong className="text-accent">Offline Demo.</strong> Bundled handout and prewritten Socratic replies only. Nothing is sent to the server; any sharing is simulated in this browser.
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2 text-sm text-foreground/85 md:px-8">
+              <WifiOff className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+              <span className="min-w-0 flex-1"><strong className="text-accent">Offline Demo.</strong> Bundled handout and prewritten Socratic replies only. Nothing is sent to the server; any sharing is simulated in this browser.</span>
+              <button data-testid="button-banner-go-online" onClick={() => { setMode('online'); clearFallback(); }} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-3 py-1 text-xs font-semibold transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"><Wifi className="h-3.5 w-3.5" />Return to Online</button>
             </div>
           </div>
         )}

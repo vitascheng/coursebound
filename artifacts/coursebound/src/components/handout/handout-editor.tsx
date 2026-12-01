@@ -16,19 +16,22 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { UploadDialog } from '@/components/instructor-files';
+import { HandoutFilePlacement } from '@/components/handout/handout-file-placement';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { activeVersion, conflictText, resourceCategory, POLL_MS } from '@/lib/course-files';
 import { statusOf } from '@/lib/tutor-topics';
 import {
-  canParent, childrenOf, COLLECTION_LINKS, isContainer, moveNode, newId, removeNode, sameDoc, shiftNode, subtreeIds, TYPE_LABEL, validateDoc,
+  canParent, childrenOf, COLLECTION_LINKS, isContainer, moveNode, newId, placeHandoutFile, removeNode, sameDoc, shiftNode, subtreeIds, TYPE_LABEL, validateDoc,
   type NodeType,
 } from '@/lib/handout-tree';
 
 type Drop = { parentId: string | null; beforeId: string | null; key: string };
 const ICON: Record<NodeType, typeof Type> = { section: Heading1, chapter: Heading2, text: Type, chatbot: MessageCircleQuestion, file: FileText, collection: Library };
 
-export function HandoutEditor({ actor, onStudentView }: { actor: string; onStudentView: () => void }) {
+export function HandoutEditor({ actor, onStudentView, addFileId, onFileConsumed }: {
+  actor: string; onStudentView: () => void; addFileId?: string | null; onFileConsumed?: () => void;
+}) {
   const qc = useQueryClient();
   const { toast } = useToast();
   const key = useMemo(() => [...getGetInstructorHandoutQueryKey(), actor] as const, [actor]);
@@ -174,27 +177,24 @@ export function HandoutEditor({ actor, onStudentView }: { actor: string; onStude
 
   return (
     <div data-testid="section-handout-editor" className="space-y-4">
-      <div style={{ top: toolbarTop }} className="sticky z-20 flex flex-wrap items-center gap-2 rounded-xl border border-card-border bg-card/95 p-2.5 shadow-md backdrop-blur">
-        <span data-testid="status-handout" className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider transition-colors', status.cls)}>
+      <div style={{ top: toolbarTop }} className="sticky z-20 flex flex-wrap items-center gap-2 rounded-xl border border-card-border bg-card/95 p-2.5 shadow-sm backdrop-blur [&_button]:min-h-10 [&_button]:text-sm">
+        <span data-testid="status-handout" className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-medium transition-colors', status.cls)}>
           <CircleDot className="h-3 w-3" />{status.label}
         </span>
-        <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">rev {loaded.revision}</span>
         <div className="ml-auto flex flex-wrap gap-1.5">
           {dirty && <button type="button" onClick={() => setConfirmLose('discard')} disabled={!!busy} data-testid="button-discard-handout" className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:border-destructive hover:text-destructive"><RotateCcw className="h-3.5 w-3.5" />Discard</button>}
           <button type="button" onClick={() => void doSave()} disabled={!dirty || !!busy} data-testid="button-save-handout" className="inline-flex items-center gap-1 rounded-md border border-primary px-2.5 py-1.5 text-xs font-semibold text-primary transition active:scale-95 disabled:opacity-40">
             {busy === 'save' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}Save draft
           </button>
           <button type="button" onClick={() => setConfirmPublish(true)} disabled={dirty || !loaded.hasUnpublishedChanges || !!busy} title={dirty ? 'Save the draft first' : undefined} data-testid="button-publish-handout" className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-40">
-            {busy === 'publish' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}Publish
+            {busy === 'publish' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}Publish page changes
           </button>
         </div>
       </div>
 
-      {!dirty && !loaded.hasUnpublishedChanges && loaded.publishedAt && (
-        <p data-testid="status-handout-editable" className="rounded-lg border border-[hsl(var(--sage))]/30 bg-[hsl(var(--sage))]/5 p-2.5 text-xs text-[hsl(var(--sage))]">
-          This Handout is published. You can keep editing here at any time: changes are saved as a new draft, and students keep seeing the published version until you publish again.
-        </p>
-      )}
+      <p data-testid="status-handout-editable" className="text-sm leading-relaxed text-muted-foreground">
+        {loaded.publishedAt ? 'Students see the last published page.' : 'This page is not published yet.'} Edit here, save a draft, then publish page changes when ready.
+      </p>
       {stale && (
         <p role="alert" data-testid="status-handout-stale" className="flex flex-wrap items-center gap-2 rounded-lg border border-accent/40 bg-accent/5 p-2.5 text-xs text-accent">
           <AlertTriangle className="h-3.5 w-3.5" />Someone saved a newer draft while you were editing. Your text is kept here; saving will be refused until you reload.
@@ -266,16 +266,26 @@ export function HandoutEditor({ actor, onStudentView }: { actor: string; onStude
       <Dialog open={confirmPublish} onOpenChange={(o) => { if (!o && busy !== 'publish') setConfirmPublish(false); }}>
         <DialogContent className="max-w-md bg-card">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl text-primary">Publish this Handout to the class?</DialogTitle>
-            <DialogDescription>Every signed-in student sees saved revision {loaded.revision} right away. Files without a published version will be refused by the server.</DialogDescription>
+            <DialogTitle className="font-display text-xl text-primary">Publish these page changes?</DialogTitle>
+            <DialogDescription>Signed-in students can see the saved page layout right away. This does not publish file drafts: every linked file must already have a published version.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <button type="button" onClick={() => setConfirmPublish(false)} disabled={busy === 'publish'} className="rounded-md border border-border px-3 py-2 text-sm font-semibold">Cancel</button>
-            <button type="button" onClick={() => void doPublish()} disabled={busy === 'publish'} data-testid="button-confirm-publish-handout" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">{busy === 'publish' && <Loader2 className="h-4 w-4 animate-spin" />}Publish</button>
+            <button type="button" onClick={() => void doPublish()} disabled={busy === 'publish'} data-testid="button-confirm-publish-handout" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">{busy === 'publish' && <Loader2 className="h-4 w-4 animate-spin" />}Publish page changes</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
+      {addFileId && onFileConsumed && <HandoutFilePlacement key={addFileId} resource={resById.get(addFileId)} doc={doc} loading={files.isLoading} error={files.isError}
+        onClose={onFileConsumed} onPlace={(resource, parentId) => {
+          const next = placeHandoutFile(doc, resource, parentId);
+          if (!next) { setErr({ text: 'Could not add the link. Check that its section still exists, the file is published and the page has fewer than 300 elements.', conflict: false }); onFileConsumed(); return; }
+          setDoc(next);
+          const added = next.nodes.slice(doc.nodes.length);
+          setExpanded((s) => new Set([...s, ...added.map((n) => n.id), ...(parentId ? [parentId] : [])]));
+          onFileConsumed();
+          toast({ title: 'File link added to draft', description: 'Save the draft, then publish page changes when ready. The student page is unchanged.' });
+        }} />}
       {picking && (
         <FilePicker actor={actor} resources={resources} loading={files.isLoading} storage={files.data?.storageConfigured ?? false}
           refetchFiles={async () => (await files.refetch()).data?.resources ?? []} onClose={() => setPicking(null)}
@@ -342,15 +352,15 @@ function NodeItem({ node, ctx }: { node: HandoutNode; ctx: NodeCtx }) {
       className={cn('list-none transition-opacity', isDragged && 'opacity-40')}>
       <DropLine active={ctx.drop?.key === beforeKey} />
       <div className={cn('group/node rounded-xl border bg-card transition-shadow',
-        node.type === 'section' ? 'border-card-border shadow-md' : node.type === 'chapter' ? 'margin-rule border-border bg-background/60' : 'border-border',
+        node.type === 'section' ? 'border-card-border shadow-sm' : node.type === 'chapter' ? 'border-border bg-background/60' : 'border-border',
         open && 'ring-2 ring-primary/15')}>
-        <div className={cn('flex items-center gap-1.5 px-2 py-2', node.type === 'section' && 'paper-grid border-b border-border py-3')}>
+        <div className={cn('flex items-center gap-1.5 px-2 py-2', node.type === 'section' && 'border-b border-border py-3')}>
           <button type="button" draggable onDragStart={(e) => ctx.startDrag(e, node.id)} onDragEnd={ctx.endDrag} aria-label={`Drag ${node.title}`} data-testid={`handle-${node.id}`}
             className="grid h-8 w-6 shrink-0 cursor-grab touch-none place-items-center rounded text-muted-foreground transition hover:bg-secondary hover:text-primary active:cursor-grabbing"><GripVertical className="h-4 w-4" /></button>
           <Icon className={cn('h-4 w-4 shrink-0', node.type === 'section' ? 'text-primary' : 'text-accent')} />
           <button type="button" onClick={() => ctx.toggle(node.id)} className="min-w-0 flex-1 text-left" data-testid={`button-toggle-${node.id}`}>
             <span className={cn('block truncate', node.type === 'section' ? 'font-display text-xl font-semibold text-primary' : node.type === 'chapter' ? 'font-display text-lg font-semibold' : 'text-sm font-semibold')}>{node.title || <em className="text-destructive">Untitled</em>}</span>
-            <span className="block truncate text-[11px] uppercase tracking-wider text-muted-foreground">
+            <span className="block truncate text-xs text-muted-foreground">
               {TYPE_LABEL[node.type]}{container ? ` · ${kids.length} inside` : ''}
               {node.type === 'file' && (file ? ` · ${resourceCategory(file)}` : ' · choose a file')}
             </span>

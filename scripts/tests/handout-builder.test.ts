@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import type { HandoutNode } from '@workspace/api-client-react';
-import { moveNode, shiftNode, removeNode, subtreeIds } from '../../artifacts/coursebound/src/lib/handout-tree';
+import type { CourseFileResource, HandoutDocument, HandoutNode } from '@workspace/api-client-react';
+import { moveNode, placeHandoutFile, shiftNode, removeNode, subtreeIds } from '../../artifacts/coursebound/src/lib/handout-tree';
 
 const nodes: HandoutNode[] = [
   { id: 's1', parentId: null, type: 'section', title: 'Sets', body: '' },
@@ -66,4 +66,36 @@ test('restoring inline Handout editing leaves Files review and content editing f
   const review = readFileSync(new URL('../../artifacts/coursebound/src/components/instructor-file-review.tsx', import.meta.url), 'utf8');
   assert.match(review, /<DialogContent fullscreen/);
   assert.match(review, /editSourceVersionId \? 'Edit content' : 'Review index'/);
+});
+
+const publishedFile = {
+  id: 'resource', title: 'Published reading', activeVersionId: 'live', deleted: false,
+  versions: [{ id: 'live', status: 'published' }],
+} as CourseFileResource;
+const handout: HandoutDocument = { title: 'Course', description: 'Unchanged', nodes };
+
+test('Files handoff adds a published reference to the local draft without changing existing nodes', () => {
+  const placed = placeHandoutFile(handout, publishedFile, 'c1')!;
+  assert.equal(placed.nodes.length, nodes.length + 1);
+  assert.deepEqual(placed.nodes.slice(0, nodes.length), nodes);
+  assert.equal(placed.nodes.at(-1)?.parentId, 'c1');
+  assert.equal(placed.nodes.at(-1)?.resourceId, publishedFile.id);
+  assert.equal(placed.nodes.at(-1)?.type, 'file');
+  assert.equal(handout.nodes, nodes);
+  assert.equal(handout.nodes.length, 5);
+});
+
+test('Files handoff can create a section but rejects invalid placement, unavailable files and the node limit', () => {
+  const placed = placeHandoutFile(handout, publishedFile, null)!;
+  const [section, link] = placed.nodes.slice(-2);
+  assert.equal(section.type, 'section');
+  assert.equal(section.parentId, null);
+  assert.equal(link.parentId, section.id);
+  assert.equal(placeHandoutFile(handout, publishedFile, 'a'), null);
+  assert.equal(placeHandoutFile(handout, publishedFile, 'missing'), null);
+  assert.equal(placeHandoutFile(handout, { ...publishedFile, deleted: true }, null), null);
+  assert.equal(placeHandoutFile(handout, { ...publishedFile, activeVersionId: null }, null), null);
+  const almostFull = { ...handout, nodes: Array.from({ length: 299 }, (_, i) => ({ ...nodes[0], id: String(i) })) };
+  assert.equal(placeHandoutFile(almostFull, publishedFile, null), null);
+  assert.equal(placeHandoutFile(almostFull, publishedFile, '0')?.nodes.length, 300);
 });
