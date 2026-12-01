@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CourseBound · 界面提示文案勾选清单</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#20342e;background:#f8f9f6;font-size:15px;line-height:1.65}
+*{box-sizing:border-box}body{margin:0}main{max-width:1080px;padding:40px 24px 100px;margin:auto}h1{font-size:30px;line-height:1.3;margin:8px 0 16px}h2{font-size:22px;margin:32px 0 12px}h3{font-size:16px;margin:0}p{margin:8px 0}.eyebrow{font-size:13px;color:#527165}.note,.protected{border:1px solid #dce4dd;border-radius:14px;padding:16px 20px;background:white;margin:16px 0}.protected{background:#fffaf0;border-color:#e6d9b9}.small{color:#58685f;font-size:13px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:sticky;top:0;padding:12px 0;background:#f8f9f6f5;z-index:5;border-bottom:1px solid #dce4dd}input[type=search],select{font:inherit;background:white;border:1px solid #ccd9d1;border-radius:8px;padding:9px 12px}input[type=search]{flex:1;min-width:180px}button{font:inherit;border:1px solid #ccd9d1;background:white;color:inherit;border-radius:8px;padding:9px 13px;cursor:pointer}button.primary{background:#20624e;color:white;border-color:#20624e}button:hover{filter:brightness(.97)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8ebfae;outline-offset:2px}.row{margin:10px 0;border:1px solid #dce4dd;border-radius:12px;background:white;padding:16px}.row.selected{border-color:#3d8069;background:#f0f7f2}.row label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.row input[type=checkbox]{margin-top:5px;accent-color:#20624e;width:18px;height:18px;flex-shrink:0}.id{font-variant-numeric:tabular-nums;color:#527165;margin-right:8px}.where{font-size:13px;color:#58685f;margin-top:4px}blockquote{font-size:14px;margin:12px 0 0 30px;border-left:2px solid #dce4dd;padding-left:14px;color:#364d43;white-space:pre-wrap;overflow-wrap:anywhere}details{margin-top:8px}summary{cursor:pointer;color:#58685f;font-size:13px}textarea{font:inherit;display:block;width:100%;min-height:160px;border:1px solid #ccd9d1;border-radius:10px;padding:12px;background:white}footer{margin-top:32px}#status{min-height:24px;color:#20624e;font-size:13px}@media(max-width:600px){main{padding:24px 16px 70px}h1{font-size:24px}.toolbar{gap:8px}.toolbar button,.toolbar select{font-size:13px}blockquote{margin-left:0}}
+@media print{.toolbar,footer,button,.row input{display:none}main{padding:0}.row{break-inside:avoid}details>*{display:block!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">CourseBound · 师生界面文案检查</p>
+<h1>哪些说明小字需要去掉？</h1>
+<p>每项是一处说明区块；勾选表示希望删除该处的说明文字，不是删除功能。初始全部不选。下方列出实际英文原文或摘录，同一位置的动态分支列在同一项中。</p>
+<div class="note">
+<strong>已完成：截图主题标题下的两条提示</strong>
+<p>已去掉 “Saved to your account” 及 “Contributing to AI teaching analysis · original chats stay private.”，也去掉该位置未参与分析时的 “Not contributing to teaching analysis.”。</p>
+<p class="small">侧栏、回复底部、习题页的同名提示是不同位置，尚未删除，分别列在清单里。保存、共享授权、历史记录和权限逻辑未改动。</p>
+</div>
+<div class="note small">
+<strong>范围与读法</strong>
+<ul>
+<li>检查范围：私人学习区、习题聊天、Handout、Class Q&amp;A、老师分析/报告/备课/测验、Files/审核/编辑、公告、账号和 Privacy 页的说明小字。</li>
+<li>学习区也供老师查看自己的私人话题；共用组件的提示会影响两个角色，位置会明确写出。同一句在不同页面的用途不同，尽量分项列出。</li>
+<li>这不是教材或模型提示词清单。不包括数学正文、老师自己填写的内容、生成结果、两个动态示例问题、按钮/字段名称、输入框占位文字和加载进度。</li>
+<li>原文中的数字、文件名、时间等动态值以省略号或文字占位；长段落标注为摘录。选择会针对对应说明区块，不会只删摘录的几个词。</li>
+<li>可以直接在聊天里的勾选表提交；也可以在本文件中勾选，再复制底部生成的编号清单发回聊天。两处勾选不会自动同步。</li>
+</ul>
+</div>
+<div class="protected">
+<strong>单独保留，不与装饰性说明一起删</strong>
+<p class="small">错误/保存失败、账号验证失败、未保存/版本冲突、删除与发布确认、共享授权勾选与确认、Offline Demo/Server fallback/AI 来源标识、缺失上下文警告、数学纠错及作者版权来源。这些承担实际告知或防丢失作用。本轮可选项只针对说明文字；Privacy 正式政策与版权正文、确认机制不在删除范围。</p>
+</div>
+<div class="toolbar">
+<input id="search" type="search" aria-label="搜索文案或页面" placeholder="搜索文案、编号或页面">
+<select id="filter" aria-label="筛选页面"><option value="">全部页面</option></select>
+<button id="clear" type="button">清空勾选</button>
+<button id="copy" type="button" class="primary">复制已选清单</button>
+<span id="count" aria-live="polite"></span>
+</div>
+<div id="list"></div>
+<p id="empty" hidden>没有匹配的说明。</p>
+<footer>
+<h2>已选清单</h2>
+<p class="small">将这些编号和位置发回聊天后，再按你的选择删除。未选项不改。</p>
+<textarea id="selection" aria-label="可复制的已选清单" readonly></textarea>
+<p id="status" role="status"></p>
+<button id="download" type="button">下载已选清单</button>
+</footer>
+</main>
+<script id="audit-data" type="application/json">
+[
+{"id":"S01","group":"学生与私人学习区","label":"侧栏的保存标记","where":"Workspace → Your topics 标题右侧；学生与老师自己的私人话题共用","quotes":["Saved to your account","悬停说明：Only your account can list and open these. Only turns you explicitly share reach teachers."]},
+{"id":"S02","group":"学生与私人学习区","label":"访客侧栏的保存解释","where":"Workspace → 未登录时的 Your topics 卡片","quotes":["Saved, reopenable topics are available to a verified online account. Nothing from this session is saved or imported later."]},
+{"id":"S03","group":"学生与私人学习区","label":"访客聊天上方的登录保存说明","where":"Workspace → 会话顶部；仅未登录时","quotes":["Session-only. Sign in to keep topics you can return to."]},
+{"id":"S04","group":"学生与私人学习区","label":"新话题欢迎区的保存解释","where":"Workspace → 新建私人话题、尚未提问时","quotes":["Your first question starts a topic saved to your account. Come back to it any time and the tutor picks up from the same thread."]},
+{"id":"S05","group":"学生与私人学习区","label":"侧栏空历史的引导","where":"Workspace → Your topics 没有记录时","quotes":["Your first question starts one. It stays here when you come back.","无搜索结果时：Try a different word or filter."]},
+{"id":"S06","group":"学生与私人学习区","label":"示例问题上方的引导行","where":"Workspace → 两条动态问题上方；不删除实际示例问题","quotes":["Try a starting point, or write your own question","Continue from your discussion, or write your own question"]},
+{"id":"S07","group":"学生与私人学习区","label":"访客输入框下的会话保存说明","where":"Workspace → 访客/临时会话输入框下方","quotes":["Session-only · not saved to an account."]},
+{"id":"S08","group":"学生与私人学习区","label":"访客输入框下的隐私分析说明","where":"Workspace → 访客/临时会话输入框下方；保留离线非 AI 标识","quotes":["Private · not used for teaching analysis.","Sharing is on for new questions and replies; teachers receive analysis, not your transcript."]},
+{"id":"S09","group":"学生与私人学习区","label":"每条回复后的保存成功提示","where":"已保存的 Workspace/习题聊天 → 每条 AI 回复底部；仅成功态，不删保存失败提示","quotes":["Saved to your account"]},
+{"id":"S10","group":"学生与私人学习区","label":"每条回复后的上下文用量说明","where":"已保存的 Workspace/习题聊天 → 每条 AI 回复底部","quotes":["First turn: no earlier context.","Used N earlier turns from this topic.","Shared reply: used only earlier shared turns in this topic (N), never your private ones."]},
+{"id":"S11","group":"学生与私人学习区","label":"每条回复后的摘要使用说明","where":"已保存的 Workspace/习题聊天 → 使用旧对话摘要时；不删上下文不完整警告","quotes":["Older turns through #N were condensed into a summary for this reply."]},
+{"id":"S12","group":"学生与私人学习区","label":"每条回复后的共享结果小条","where":"Workspace/习题聊天 → 回复底部；仅正常共享/未共享状态，不删部分共享或共享失败警告","quotes":["Contributed to AI teaching analysis.","Not contributed to teaching analysis.","以上短标签后还会显示服务器返回的动态说明。"]},
+{"id":"S13","group":"学生与私人学习区","label":"习题对话标题下的保存分析说明","where":"Additional Problem Set → 已登录的 Ask about this problem 标题下","quotes":["Saved to your account · contributing to AI teaching analysis, not instructor browsing","Saved to your account · not contributing to teaching analysis"]},
+{"id":"S14","group":"学生与私人学习区","label":"临时习题对话的长说明","where":"Additional Problem Set → 未保存的 Ask about this problem 标题下；不同共享状态的同一说明区","quotes":["Live AI tutor, grounded in this exercise.","New questions and AI replies contribute to AI teaching analysis; instructors cannot browse originals. Follow-ups use earlier contributed turns in this problem, not private history.","Your question and recent turns are sent to the AI service. Session-only: not saved to any account or used for teaching analysis; it is cleared when you move on. Sign in online to keep exercise threads."]},
+{"id":"S15","group":"学生与私人学习区","label":"习题空对话的提问引导","where":"Additional Problem Set → 新对话空状态；已登录/临时对话共用此文案","quotes":["Stuck, or is the solution unclear? Ask about a step, a definition, or where your attempt went wrong."]},
+{"id":"S16","group":"学生与私人学习区","label":"习题新线程的保存解释","where":"Additional Problem Set → 已登录但尚未发送第一题时","quotes":["Your question starts a thread saved to your account and bound to this exercise. Come back later, here or from Workspace, and continue where you left off."]},
+{"id":"S17","group":"学生与私人学习区","label":"嵌入式导师的私人标记","where":"Handout → 老师添加的 tutor widget 标题旁；两个角色看到的学习内容共用","quotes":["Private to your account"]},
+{"id":"S18","group":"学生与私人学习区","label":"嵌入式导师的活动引导","where":"Handout → tutor widget 尚无对话时","quotes":["Use this assistant for the learning activity described above."]},
+{"id":"S19","group":"学生与私人学习区","label":"我的分析贡献页的长说明","where":"Privacy → Review my analysis contributions 打开的私人贡献查看页","quotes":["Only you can review these originals. They are stored for AI-assisted teaching analysis, not instructor browsing. Turning sharing off withdraws them from future analysis; previously downloaded reports cannot be recalled."]},
+{"id":"L01","group":"学习资料与公开问答","label":"Handout 搜索范围说明","where":"Handout 搜索框旁；师生共用","quotes":["… · solutions and hints are never searched"]},
+{"id":"L02","group":"学习资料与公开问答","label":"Lecture 搜索范围说明","where":"Handout → Lecture revision library 搜索结果行；师生共用","quotes":["… · solutions are never searched","无结果时：Try a single concept word, like “pigeonhole” or “bijection”, or a lecture number."]},
+{"id":"L03","group":"学习资料与公开问答","label":"原教材存档的长解释","where":"Handout → 有替换教材时的原版存档介绍；不删存档入口和版本身份","quotes":["Original Newstead edition, its citations and the original Additional Problem Set remain available as an archive"]},
+{"id":"L04","group":"学习资料与公开问答","label":"上传习题后的辅导说明","where":"Handout → 老师上传的 PDF 习题来源页脚；不删文件来源/页码","quotes":["The tutor guides your reasoning; it does not hand over a finished solution."]},
+{"id":"L05","group":"学习资料与公开问答","label":"学生 Class Q&A 页介绍","where":"Class Q&A → 学生主标题下；不删发送前公开范围提示","quotes":["Separate from your private tutor. Only what you deliberately send appears here, for everyone signed in to this course workspace."]},
+{"id":"L06","group":"学习资料与公开问答","label":"老师 Student questions 页介绍","where":"Student questions → 老师主标题下；不删身份标记和发送前提示","quotes":["Questions students chose to post publicly. Open one to read it and reply. Your replies are labelled as the professor, are never generated automatically, and are visible to everyone signed in to this course workspace."]},
+{"id":"L07","group":"学习资料与公开问答","label":"问答未选题时的空区说明","where":"Class Q&A / Student questions → 右侧还没选择问题时","quotes":["Choose a question to answer.","Pick a question from the margin.","The original question, earlier replies and your reply box open here. Replies are visible to everyone signed in to this course workspace.","Its replies, older replies and a reply box open here. Anyone signed in can reply."]},
+{"id":"L08","group":"学习资料与公开问答","label":"问答空列表和无人回复的说明","where":"Class Q&A / Student questions → 没有帖子或回复时；不删实际空状态标题","quotes":["The first one asked here will be the first one anybody sees. There are no sample posts.","No replies yet. Replies are written by people, never generated automatically."]},
+{"id":"L09","group":"学习资料与公开问答","label":"发帖框下的 AI 改写长说明","where":"Class Q&A → 学生发问编辑器；不取消人工确认或发送前公开范围提示","quotes":["The helper only rewords and fixes notation; it does not solve anything or post for you. Nothing is saved until you press Send. Once sent, your display name and this text are stored and visible to everyone signed in to this course workspace. Your private tutor conversations are never shared."]},
+{"id":"T01","group":"老师分析与教学工具","label":"Workspace 分析聊天页介绍","where":"老师 Workspace → 默认分析聊天主标题下","quotes":["Ask what your students are finding difficult and how to respond in class. Answers draw only on conversations students chose to share; their original chats stay private."]},
+{"id":"T02","group":"老师分析与教学工具","label":"Weekly report 页介绍","where":"老师 Workspace → Teaching tools → Weekly report 主标题下","quotes":["A written summary of shared learning difficulties for one period, generated only when you ask."]},
+{"id":"T03","group":"老师分析与教学工具","label":"Recitation 页介绍","where":"老师 Workspace → Teaching tools → Recitation 主标题下","quotes":["Plan a timed recitation session around a topic, grounded in course material."]},
+{"id":"T04","group":"老师分析与教学工具","label":"Quiz 页介绍","where":"老师 Workspace → Teaching tools → Quiz 主标题下","quotes":["Draft a short proof-based quiz you can review, edit and export."]},
+{"id":"T05","group":"老师分析与教学工具","label":"分析聊天的数据来源长解释","where":"老师分析聊天 → 展开 Change 后的数据来源说明；不删除 Demo/fallback 标识","quotes":["AI analyzes opted-in questions and replies without exposing original chats. Counts are exchanges, not unique students; absent data does not mean no confusion."]},
+{"id":"T06","group":"老师分析与教学工具","label":"分析聊天的筛选重置说明","where":"老师分析聊天 → 展开 Change 后；不删实际发送中禁用状态","quotes":["Changing either setting starts a new conversation.","Source and period are locked while a reply is pending."]},
+{"id":"T07","group":"老师分析与教学工具","label":"分析聊天空状态的引导","where":"老师分析聊天 → 尚无对话时；不删除实际建议问题","quotes":["Try one of these, or write your own below.","If the shared evidence is too thin to answer, the reply will say so rather than guess."]},
+{"id":"T08","group":"老师分析与教学工具","label":"分析聊天的键盘操作提示","where":"老师分析聊天 → 输入框下方","quotes":["Enter to send, Shift+Enter for a new line"]},
+{"id":"T09","group":"老师分析与教学工具","label":"报告的数据来源长解释","where":"Weekly report → 展开 Change 后；不删实际来源/时间范围","quotes":["Only conversations students explicitly shared are read. Counts are exchanges, not unique students; no shared data does not mean no confusion."]},
+{"id":"T10","group":"老师分析与教学工具","label":"报告的筛选重置说明","where":"Weekly report → 展开 Change 后","quotes":["Changing either setting clears the report on screen. Saved reports stay in history below."]},
+{"id":"T11","group":"老师分析与教学工具","label":"报告空状态的生成引导","where":"Weekly report → 尚无报告时","quotes":["No report yet. Choose a source and period, then generate."]},
+{"id":"T12","group":"老师分析与教学工具","label":"证据卡片的统计解释","where":"老师分析/报告 → 证据信息区；建议保留至少一处统计口径说明，不删数值和来源标签","quotes":["Counts are exact shared exchanges, not unique students. Only opted-in students are represented; absent data does not mean no confusion. Student text is unverified evidence, not a course source.","Legacy tag-based snapshot: concept-tag counts only, themes below the threshold hidden."]},
+{"id":"T13","group":"老师分析与教学工具","label":"备课表单的草稿定位说明","where":"Recitation → 表单顶部","quotes":["Detailed, source-grounded teaching materials. Drafts for your review; nothing is published."]},
+{"id":"T14","group":"老师分析与教学工具","label":"备课主题输入的辅助说明","where":"Recitation → Topic 字段下","quotes":["Type a topic, pick a recommendation, or both. 3 to 240 characters."]},
+{"id":"T15","group":"老师分析与教学工具","label":"备课与测验的隐私输入提醒","where":"Recitation / Quiz → 教师补充信息字段下；同一句重复两处","quotes":["Do not include student names or private transcripts."]},
+{"id":"T16","group":"老师分析与教学工具","label":"备课空状态的操作引导","where":"Recitation → 尚无备课结果时","quotes":["Choose a topic and duration. Full materials, agenda and sources appear here."]},
+{"id":"T17","group":"老师分析与教学工具","label":"测验表单的草稿定位说明","where":"Quiz → 表单顶部","quotes":["Original problem-set-level questions, 10 points, fixed 10 minutes. Teacher review draft; nothing is published and no answer key is produced."]},
+{"id":"T18","group":"老师分析与教学工具","label":"测验 Word 排版说明","where":"Quiz → 编辑结果下方","quotes":["In the Word file, each question starts on its own page with room for working."]},
+{"id":"T19","group":"老师分析与教学工具","label":"测验打印和使用说明","where":"Quiz → 结果页脚；不删除文档中的来源署名","quotes":["Source credit is printed on the student sheet, PDF and Word footer.","No answer key is generated. Solve each question yourself before use."]},
+{"id":"T20","group":"老师分析与教学工具","label":"测验空状态的试卷说明","where":"Quiz → 尚无生成结果时","quotes":["The student paper appears here with Name and Date lines and room to write."]},
+{"id":"T21","group":"老师分析与教学工具","label":"教学历史的浏览器存储说明","where":"Report / Recitation / Quiz → 展开教学历史后；建议保留或改短，下载备份仍重要","quotes":["Stored only for this site in this browser profile, not your account. Clearing site data, browser storage cleanup, private browsing, or switching browser or device can remove these records, so keep downloaded backups. Anyone using this browser profile can open them. Only the latest … are kept; older entries are removed automatically."]},
+{"id":"T22","group":"老师分析与教学工具","label":"教学历史空状态的保存说明","where":"Report / Recitation / Quiz → 没有历史记录时","quotes":["Nothing saved yet. Each successful generation is kept here automatically."]},
+{"id":"F01","group":"老师 Files 与内容编辑","label":"Files 标题下的流程小字","where":"Files → Resources and versions 标题下","quotes":["… resources · upload, prepare & review, then publish."]},
+{"id":"F02","group":"老师 Files 与内容编辑","label":"Files 搜索范围说明","where":"Files → 搜索框下及无搜索结果时","quotes":["Searches file details and versions, not PDF page text.","Try a title, category, original filename or version number such as v2. PDF page text is not searched. Removed files are listed separately below."]},
+{"id":"F03","group":"老师 Files 与内容编辑","label":"File requirements 帮助内容","where":"Files → 帮助菜单内的 File requirements；平时不展开","quotes":["Upload PDF, MP4/WebM video, PNG/JPEG, plain text or Word files.","PDFs are typeset page by page. Review the formatted content before publishing, then place the file in the Handout editor.","Built-in sources can be replaced or hidden, never erased."]},
+{"id":"F04","group":"老师 Files 与内容编辑","label":"How publishing works 帮助内容","where":"Files → 帮助菜单内的 How publishing works；平时不展开","quotes":["The original goes directly to secure storage.","PDFs are prepared in resumable batches. Check the pages, directory, exercises and tutor exclusions against the original.","Students receive this version. The previous one is archived, not overwritten.","Adding a file to the Handout changes its draft only. Use Publish page changes in Handout to release a new page layout.","Choose Edit content, save and review the draft, then publish it. No re-upload or re-indexing is needed."]},
+{"id":"F05","group":"老师 Files 与内容编辑","label":"发布文件后的 Handout 引导","where":"Files → 文件成功发布后出现的提示区；不删发布成功结果","quotes":["Next, place it in your Handout. Page changes stay a draft until you publish the page."]},
+{"id":"F06","group":"老师 Files 与内容编辑","label":"上传窗口顶部的流程说明","where":"Files → Upload / New version / Replace textbook 弹窗说明；状态分支合并","quotes":["PDF only. It becomes a draft version: it is indexed, reviewed by you and only then can be activated. Original Newstead citations stay valid as an archive.","Becomes a draft version. Students keep the current version until you publish.","Lands in the Handout library once published."]},
+{"id":"F07","group":"老师 Files 与内容编辑","label":"上传后可离开的索引说明","where":"Files → 上传完成、进入准备阶段时；不删实际准备进度","quotes":["Indexing has started in short batches. You can close this dialog; progress shows on the version row and resumes if you come back later.","Ready to publish from the version row."]},
+{"id":"F08","group":"老师 Files 与内容编辑","label":"文件类别字段的解释","where":"Files → 上传/编辑详情窗口的类别字段下","quotes":["Choose by teaching purpose, not file format. New categories become reusable when you upload or save."]},
+{"id":"F09","group":"老师 Files 与内容编辑","label":"作者来源字段的填写说明","where":"Files → 上传窗口 Author, edition and source 下","quotes":["Identify the author, edition and where the PDF came from."]},
+{"id":"F10","group":"老师 Files 与内容编辑","label":"Edit details 的影响说明","where":"Files → 编辑详情弹窗顶部；建议保留即时生效信息","quotes":["Updates the title, description and category immediately, including for published files. File versions and Handout placement are untouched; a category never changes which book is the active textbook."]},
+{"id":"F11","group":"老师 Files 与内容编辑","label":"Edit content 按钮悬停解释","where":"Files → 已发布 PDF 的 Edit content 按钮提示","quotes":["Edit the formatted pages in a draft; students keep the current version until you publish."]},
+{"id":"F12","group":"老师 Files 与内容编辑","label":"文件审核窗口顶部的说明","where":"Files → Review index / Edit content 全屏窗口顶部","quotes":["Compare the typeset pages with the original PDF and correct them here. Students and the tutor only use what you confirm. New exercises get fresh IDs and carry no solutions."]},
+{"id":"F13","group":"老师 Files 与内容编辑","label":"编辑草稿的后续发布说明","where":"Files → 审核窗口编辑草稿状态行；不删未保存/未确认状态","quotes":["Save each changed page, confirm the review, then Publish from Files. Students keep the current published version until then. The original PDF is unchanged."]},
+{"id":"F14","group":"老师 Files 与内容编辑","label":"排除页面字段下的例子","where":"Files → Review index → Pages excluded from tutor answers 下","quotes":["Answer keys, cover pages or anything the tutor must not quote."]},
+{"id":"F15","group":"老师 Files 与内容编辑","label":"页面 AI 编辑的范围说明","where":"Files → 页内 Ask AI to edit this page 下；不删 AI 建议未应用标识","quotes":["… text only. Directory, exercise statements and exclusions stay as you set them on the left."]},
+{"id":"H01","group":"老师 Handout 与公告","label":"Handout 编辑器顶部的流程说明","where":"Handout → Edit handout 内的说明行；不删 Draft/Published/Unsaved 状态","quotes":["Students see the last published page.","This page is not published yet.","Edit here, save a draft, then publish page changes when ready."]},
+{"id":"H02","group":"老师 Handout 与公告","label":"空 Handout 的搭建引导","where":"Handout → 新页面/空编辑器","quotes":["Start with a section, such as a week or a topic. Chapters, text, tutor widgets and files go inside."]},
+{"id":"H03","group":"老师 Handout 与公告","label":"导师组件配置的长说明","where":"Handout → tutor widget 编辑表单；不删老师自己写的教学指令","quotes":["Define this assistant's teaching purpose and how it should respond. These instructions are visible to students and take effect after publishing. Course-source and academic-integrity rules still apply; each student's chat stays private."]},
+{"id":"H04","group":"老师 Handout 与公告","label":"选取 Handout 文件的说明","where":"Handout → 文件选择器顶部","quotes":["Pick a course file or upload a new one. Students only see files with a published version."]},
+{"id":"H05","group":"老师 Handout 与公告","label":"放置文件弹窗的草稿说明","where":"Files → Add to Handout 弹窗顶部和底部；建议保留一处草稿/正式发布区别","quotes":["Choose where students will find this file. This adds a link to your unsaved draft, not to the published page.","Then save the draft and choose Publish page changes when the page is ready for students."]},
+{"id":"H06","group":"老师 Handout 与公告","label":"Post update 顶部的介绍","where":"Handout → Post update 编辑器顶部","quotes":["One short announcement shown to every signed-in student above their Reasoning workspace. Publishing replaces the current one. Markdown is supported; HTML and images are not."]},
+{"id":"H07","group":"老师 Handout 与公告","label":"公告编辑器下的文件分享说明","where":"Handout → Post update → 资源链接工具下方","quotes":["File upload is not available here. To share a new document, host it elsewhere and paste its address, or link one of the existing course resources above."]},
+{"id":"C01","group":"账号与 Privacy 共用说明","label":"账号菜单内的私人话题解释","where":"右上角账号菜单 → My private tutor topics 下方；两端共用","quotes":["Your own study chats, not student data"]},
+{"id":"C02","group":"账号与 Privacy 共用说明","label":"登录卡片的私人聊天说明","where":"登录/注册等账号页的共用 Auth frame；不删除登录控件","quotes":["Your tutor conversations stay private. Only questions you deliberately post reach the class discussion."]},
+{"id":"C03","group":"账号与 Privacy 共用说明","label":"登录页的邮箱验证介绍","where":"Sign in → 创建账号链接附近","quotes":["We email a one-time code to your Andrew address."]},
+{"id":"C04","group":"账号与 Privacy 共用说明","label":"登录页的老师账号介绍","where":"Sign in → 创建账号链接附近；不修改账号角色规则","quotes":["Teacher accounts are set up by the course owner."]},
+{"id":"C05","group":"账号与 Privacy 共用说明","label":"注册页顶部的三步介绍","where":"Create student account → 标题下；保留验证码步骤和字段","quotes":["Three short steps: your Andrew ID, a six-digit code from your Andrew mail, then a password. New accounts are always student accounts."]},
+{"id":"C06","group":"账号与 Privacy 共用说明","label":"找回密码页的装饰性句子","where":"Forgot password → 说明区","quotes":["Suppose the password is lost. We construct a new one from a code only your inbox can witness."]},
+{"id":"C07","group":"账号与 Privacy 共用说明","label":"找回密码页的角色解释","where":"Forgot password → 输入账号阶段的说明区；不改恢复/激活规则","quotes":["Active students and active instructors can both recover access here. Recovery cannot activate accounts or change roles: a reserved, inactive teacher account is not activated by this flow. Teacher accounts are set up by the course owner."]},
+{"id":"C08","group":"账号与 Privacy 共用说明","label":"Privacy 顶部的双开关解释","where":"Privacy → Your sharing settings 下；不删两个实际开关","quotes":["Two independent switches. Changing one never changes the other."]},
+{"id":"C09","group":"账号与 Privacy 共用说明","label":"完整聊天共享卡片的长介绍","where":"Privacy → 完整聊天共享卡片顶部；保留选择标签与确认弹窗里的授权说明","quotes":["Let AI help instructors understand learning difficulties. Future questions and AI replies are stored for teaching analysis and weekly reports, not for instructors to browse. Earlier private messages are never added, and your existing choice stays unchanged."]},
+{"id":"C10","group":"账号与 Privacy 共用说明","label":"概念标签卡片的长介绍","where":"Privacy → concept-tag 共享卡片顶部；保留实际勾选、预览和确认机制","quotes":["On by default; you can turn it off at any time. Only these concept labels enter the tag aggregate. This setting is separate from full-chat sharing and never shares your words.","Sharing here is simulated only in this browser; nothing is sent to an instructor.","Online questions are separately sent to the AI service."]},
+{"id":"C11","group":"账号与 Privacy 共用说明","label":"概念标签预览后的排除项","where":"Privacy → Exact preview of what would be shared 下","quotes":["Not included by this setting: transcript, name, email, timestamps."]},
+{"id":"C12","group":"账号与 Privacy 共用说明","label":"概念标签开关下的撤回解释","where":"Privacy → Share your chat 标签开关下；保留关闭确认里的撤回说明","quotes":["Unchecking withdraws and deletes this browser's contribution."]}
+]
+</script>
+<script>
+const entries=JSON.parse(document.getElementById('audit-data').textContent);
+const selected=new Set(), groups=[...new Set(entries.map(e=>e.group))];
+const list=document.getElementById('list'),search=document.getElementById('search'),filter=document.getElementById('filter');
+const text=(tag,value,className)=>{const n=document.createElement(tag);n.textContent=value;if(className)n.className=className;return n};
+for(const group of groups){const o=document.createElement('option');o.value=group;o.textContent=group;filter.append(o)}
+function output(){const picked=entries.filter(e=>selected.has(e.id));document.getElementById('count').textContent=`已选 ${picked.length} / ${entries.length}`;document.getElementById('selection').value=picked.length?'请删除以下位置的说明文字，保留功能、错误提醒、授权和确认机制：\n\n'+picked.map(e=>`${e.id}｜${e.label}\n位置：${e.where}`).join('\n\n'):'尚未选择。请勾选需要去掉的说明。'}
+function render(){list.replaceChildren();let count=0;for(const group of groups){if(filter.value&&filter.value!==group)continue;const visible=entries.filter(e=>e.group===group&&(!search.value||[e.id,e.label,e.where,...e.quotes].join(' ').toLowerCase().includes(search.value.toLowerCase())));if(!visible.length)continue;list.append(text('h2',`${group} · ${visible.length}`));for(const entry of visible){count++;const row=document.createElement('article');row.className='row'+(selected.has(entry.id)?' selected':'');const label=document.createElement('label'),checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=selected.has(entry.id);checkbox.setAttribute('aria-label',`${entry.id} ${entry.label}`);checkbox.addEventListener('change',()=>{checkbox.checked?selected.add(entry.id):selected.delete(entry.id);row.classList.toggle('selected',checkbox.checked);output()});const body=document.createElement('div'),title=document.createElement('h3');title.append(text('span',entry.id,'id'),document.createTextNode(entry.label));body.append(title,text('div',entry.where,'where'));label.append(checkbox,body);row.append(label);for(const quote of entry.quotes)row.append(text('blockquote',quote));list.append(row)}}document.getElementById('empty').hidden=count!==0;output()}
+search.addEventListener('input',render);filter.addEventListener('change',render);document.getElementById('clear').addEventListener('click',()=>{selected.clear();render()});
+document.getElementById('copy').addEventListener('click',async()=>{if(!selected.size){document.getElementById('status').textContent='请先勾选需要去掉的说明。';return}const area=document.getElementById('selection');try{await navigator.clipboard.writeText(area.value);document.getElementById('status').textContent='已复制。请回到聊天粘贴。'}catch{area.focus();area.select();document.getElementById('status').textContent='浏览器未开放自动复制。已选中文本，请使用系统复制操作。'}});
+document.getElementById('download').addEventListener('click',()=>{if(!selected.size){document.getElementById('status').textContent='请先勾选需要去掉的说明。';return}const url=URL.createObjectURL(new Blob([document.getElementById('selection').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='coursebound-selected-copy.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+render();
+</script>
+</body>
+</html>

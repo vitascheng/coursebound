@@ -22,7 +22,6 @@ import { workspaceConversation } from '@/lib/conversation-identity';
 import { problemsHref } from '@/components/textbook-library';
 import { NewProblemTopicLink } from '@/components/new-problem-topic-link';
 import { isNewProblemId } from '@/lib/course-files';
-import { useFullChatSharing } from '@/lib/chat-sharing';
 
 function Prompts({ prompts, onPick, onRefresh, label }: { prompts: string[]; onPick: (p: string) => void; onRefresh?: () => void; label: string }) {
   return (
@@ -153,7 +152,6 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const create = useCreateTutorConversation();
-  const sharingActive = useFullChatSharing().active;
 
   const meta = useGetTutorConversation(chatId ?? '', {
     query: { queryKey: topicKeys.topic(actor, chatId ?? ''), enabled: !!chatId, retry: (n, e) => n < 1 && ![401, 403, 404].includes(statusOf(e) ?? 0), refetchOnWindowFocus: true },
@@ -224,8 +222,6 @@ function SavedWorkspace({ actor, renderPrompts, sectionOf, onTags, courseLabel }
           ) : null}>
           {topic && (
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              <span data-testid="status-topic-saved" className="inline-flex items-center gap-1 font-medium text-[hsl(var(--sage))]"><Lock className="h-3 w-3" />Saved to your account</span>
-              <span data-testid="text-topic-sharing-scope">{sharingActive ? 'Contributing to AI teaching analysis · original chats stay private.' : 'Not contributing to teaching analysis.'}</span>
               <span>{topic.exchangeCount} turn{topic.exchangeCount === 1 ? '' : 's'} · updated {ago(topic.updatedAt)}</span>
               {topic.kind === 'problem' && topic.problemId && (
                 isNewProblemId(topic.problemId) ? <NewProblemTopicLink problemId={topic.problemId} chatId={topic.id} /> : (

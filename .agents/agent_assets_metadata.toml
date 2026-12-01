@@ -28,3 +28,17 @@ mtime_ms = 1796109130447
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:33d004f0-ad94-432e-822a-434f2bc91639/b9cd9601-c679-4b3d-bc5f-9c6a34e2969d/9aeb6e85-f0d9-450d-93f8-a305e306a23f"
 storage_version_token = "1796109235750328"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "SMjm1h8W7NlW99Cs1gMDV"
+uri = "file://review-assets/interface-copy-checklist.html"
+type = "html"
+title = "师生界面提示文案勾选清单"
+description = "84处可选说明，按6类页面整理；含英文原文、出现位置、搜索与勾选，可复制已选编号。"
+logical_id = "f460d340-14e0-43f9-804c-9ae7760b668d"
+content_hash = "sha256:c53a3b402374cfff460ab084a65541dc02973442cb4a0e854f416500f884693b"
+size = 36135
+mtime_ms = 1796113025591
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:33d004f0-ad94-432e-822a-434f2bc91639/f460d340-14e0-43f9-804c-9ae7760b668d/8f2679ea-8fc0-49de-a6e8-711b77df5214"
+storage_version_token = "1796113104425156"
+content_type = "text/html"
