@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CourseBound Evidence-Index</title><style>
+@page { size:A4; margin:18mm 17mm 19mm; }
+* { box-sizing:border-box; }
+html { background:#faf9f5; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body { margin:0; color:#23332d; font:10.5pt/1.36 'DejaVu Sans',sans-serif; }
+h1,h2,h3 { color:#1a6152; break-after:avoid; }
+h1 { font:700 27pt/1.12 'DejaVu Serif',serif; margin:0 0 3mm; }
+h2 { font:700 20pt/1.2 'DejaVu Serif',serif; margin:4mm 0 4mm; }
+h3 { font-size:11.5pt; margin:4mm 0 2mm; }
+p { margin:0 0 3mm; orphans:3; widows:3; }
+ul { margin:2mm 0 4mm; padding-left:5mm; }
+li { margin:0 0 2.3mm; }
+strong { font-weight:700; }
+a { color:#1a6152; text-decoration:underline; overflow-wrap:anywhere; }
+code { font:9pt/1.4 'DejaVu Sans Mono',monospace; overflow-wrap:anywhere; }
+table { width:100%; border-collapse:collapse; margin:4mm 0 5mm; table-layout:fixed; font-size:9.2pt; line-height:1.38; }
+th { text-align:left; color:#faf9f5; background:#1a6152; font-weight:700; padding:2mm; }
+td { padding:2mm; border-bottom:.4pt solid #d8e1da; vertical-align:top; overflow-wrap:anywhere; }
+tr { break-inside:avoid; }
+tr:nth-child(even) td { background:#eef3ed; }
+.prototype-guide th:first-child { width:25%; }
+.pagebreak { break-before:page; }
+.running { position:fixed; bottom:-12mm; font-size:8pt; color:#657269; }
+.brand { display:none; }
+</style></head><body class=""><div class="brand">CourseBound / Final project submission</div><h1>CourseBound — Claim and Evidence Index</h1>
+<p>This evidence register accompanies the final presentation. It distinguishes implementation evidence, recorded verification, team-supplied information and proposed future evaluation. It is not a new classroom test run or a completed user study.</p>
+<h2>E01 — Course-grounded guidance</h2>
+<p><strong>Supported claim:</strong> The current mathematics tutor retrieves course evidence, requests one grounded next step and validates response structure and citation identifiers. This is one support mechanism within the broader interaction purpose.</p>
+<p><strong>Source:</strong> <code>artifacts/api-server/src/lib/guidance.ts</code>.</p>
+<p><strong>Important limit:</strong> This does not establish communication effectiveness or readiness for every subject. Citation checks do not prove mathematical correctness. Insufficient retrieval does not prove the course lacks a topic. Do not claim fine-tuning or vector-database retrieval without evidence.</p>
+<h2>E02 — Personal history and public course discussion are separate</h2>
+<p><strong>Supported claim:</strong> Saved personal topics belong to the student&#x27;s account. Class Q&amp;A stores only explicitly submitted public questions and human replies.</p>
+<p><strong>Sources:</strong> <code>artifacts/coursebound/src/pages/privacy.tsx</code>, <code>artifacts/coursebound/src/pages/classroom.tsx</code>.</p>
+<p><strong>Important limit:</strong> “Public” means visible to accounts signed in to this app, not a verified course roster. Private in-app access control does not imply zero external processing of online AI prompts.</p>
+<h2>E03 — Opted-in teaching analysis is not transcript access</h2>
+<p><strong>Supported claim:</strong> Teaching analysis uses explicitly authorized future question/AI-reply pairs. Instructors receive paraphrased learning insights, not a browseable original-chat archive.</p>
+<p><strong>Sources:</strong> <code>artifacts/api-server/src/lib/shared-chat-analysis.ts</code>, <code>artifacts/api-server/src/lib/analysis-privacy.ts</code>, <code>artifacts/coursebound/src/pages/privacy.tsx</code>.</p>
+<p><strong>Important limits:</strong> Voluntary contributions do not represent the whole class. Conversation/exchange counts are not unique student counts. Filtering cannot guarantee anonymity. Previously saved or downloaded reports cannot be recalled after withdrawal.</p>
+<h2>E04 — Instructor work is task-oriented and role-checked</h2>
+<p><strong>Supported claim:</strong> The teaching workspace opens with analysis chat, with report, recitation and quiz tools available separately. Application navigation does not grant instructor authorization.</p>
+<p><strong>Sources:</strong> <code>artifacts/coursebound/src/pages/instructor.tsx</code>, <code>artifacts/api-server/src/lib/classroom.test.ts</code>.</p>
+<p><strong>Important limit:</strong> A teacher-role label is an app permission, not evidence of institutional endorsement. The public instructor preview is fictional and read-only.</p>
+<h2>E05 — Recorded automated verification</h2>
+<p><strong>Recorded result:</strong> 17 relevant checks passed in the earlier classroom/moderation run: 13 API tests and 4 cache/confirmation/source-regression checks.</p>
+<p><strong>Sources:</strong> <code>artifacts/api-server/src/lib/classroom.test.ts</code>, <code>artifacts/coursebound/src/lib/classroom-moderation.test.ts</code>, the recorded verification result in the project conversation.</p>
+<p><strong>Scope:</strong> Anonymous/student access restrictions, server-derived roles, forged identity rejection, session rejection, posting and pagination, instructor-only deletion, cascade removal, unrelated-discussion preservation, concurrent replies, cache cancellation and account/topic confirmation binding.</p>
+<p><strong>Important limits:</strong> This is not the whole-project test count. The source-regression check is not a substitute for a browser journey. This index does not rerun the suite or claim a new result.</p>
+<h2>E06 — Recorded instructor browser verification</h2>
+<p><strong>Recorded result:</strong> With a genuine instructor sign-in, a uniquely named temporary public question and reply were created. Cancelling deletion preserved the question, reply and unsent reply draft. Confirming deletion returned to the list; after reload, both the removed question and its replies returned 404. The pre-existing discussion remained untouched.</p>
+<p><strong>Source:</strong> The recorded classroom moderation browser verification in the project conversation.</p>
+<p><strong>Important limits:</strong> This was functional verification, not a formal usability study or a learning-outcome experiment. Do not publish private account identifiers or unrelated classroom messages from verification screenshots. Screenshot availability and permitted crops must be checked before export.</p>
+<h2>E07 — Feedback-driven interface changes</h2>
+<p><strong>Supported feedback-to-change pairs:</strong></p>
+<ul>
+<li>Instructor complexity → a chat-first workspace and clearer task/navigation grouping.</li>
+<li>Different student/instructor visual styles → a shared hierarchy and consistent upper-right account placement.</li>
+<li>Repeated privacy navigation → Privacy remains under Help &amp; demo rather than duplicating the main navigation.</li>
+<li>Missing public-topic moderation → an instructor-only delete action with explicit confirmation.</li>
+</ul>
+<p><strong>Sources:</strong> Project feedback in the conversation; <code>artifacts/coursebound/src/pages/instructor.tsx</code>, <code>artifacts/coursebound/src/pages/classroom.tsx</code>, <code>.agents/memory/shared-interface-style.md</code>.</p>
+<p><strong>Important limit:</strong> Call these project/prototype feedback and iterations. No formal interview count, usability improvement percentage or classroom-wide research result has been supplied.</p>
+<h2>E08 — Known engineering limitation</h2>
+<p><strong>Recorded result:</strong> CourseBound frontend and API-specific typechecks passed in the recorded run, while the full workspace check was blocked by pre-existing QA-script dependency/relative-import errors.</p>
+<p><strong>Source:</strong> The recorded typecheck output; the unresolved imports in <code>scripts/src/qa-file-edit-draft.ts</code>.</p>
+<p><strong>Important limits:</strong> Do not claim every project check passes. This reporting task does not repair or conceal the legacy issue.</p>
+<h2>E09 — Team contributions</h2>
+<p><strong>Team-supplied facts:</strong></p>
+<ul>
+<li>Ray Zhu: overall project direction and planning; initial prototype.</li>
+<li>Vitas Cheng: practical prototype modification and implementation of the project plan.</li>
+</ul>
+<p><strong>Source:</strong> The team confirmation supplied for this reporting task.</p>
+<p><strong>Important limit:</strong> Do not infer detailed coding ownership, week-by-week work, hours, testing responsibility or speaking assignments from these broad roles.</p>
+<h2>E10 — Future evaluation, not established impact</h2>
+<p><strong>Proposed next work:</strong> Consented student/instructor sessions evaluating willingness to express questions, fidelity of intended meaning, teacher usefulness and understanding of consent. Cross-course adaptations require subject-specific content review and interaction trials. Mathematical accuracy remains relevant to the current example.</p>
+<p><strong>Status:</strong> Proposed. No participant numbers, learning-gain estimates or success rates have been supplied.</p>
+<p><strong>Important limit:</strong> Functional checks do not prove students feel heard, instructors understand them better, all students are represented, or learning outcomes improve.</p>
+<h2>E11 — Actual interface screenshots and access status</h2>
+<p><strong>Screenshot files:</strong> <code>reports/coursebound/assets/student-workspace.jpg</code>, <code>reports/coursebound/assets/materials.jpg</code>, <code>reports/coursebound/assets/instructor-preview.jpg</code>.</p>
+<p><strong>Scope:</strong> These are public development-preview interfaces captured for the reporting package, without private conversations or account identifiers. The instructor-preview warning remains visible; its samples are fictional and read-only. The screenshots are not live AI-answer evidence.</p>
+<p><strong>Access check:</strong> A deployment-status lookup found no active published production URL. The prototype guide labels the current address as a development preview with possible workspace-access requirements.</p>
+<h2>E12 — Reporting-file verification</h2>
+<p><strong>Recorded result for the earlier download set:</strong> Slides-specific validation and typecheck passed. PDF/PPTX contained 14 slides, with native text and 14 note pages in the PPTX. The product PDF was one page; companion PDF pagination and Word structure were checked.</p>
+<p><strong>Important limit:</strong> These are reporting-file checks, not additional application tests. After the communication-focused edit, earlier downloads are not the updated submission and need a requested refresh.</p>
+<h2>E13 — Intended purpose beyond the mathematics example</h2>
+<p><strong>User-supplied direction:</strong> The product should serve other courses too. Its emphasis is interaction: help students who do not want to communicate directly with teachers make their questions and ideas understood.</p>
+<p><strong>Evidence boundary:</strong> This establishes product intent, not completed multi-course support, measured student comfort, a sentiment-analysis feature or proven teacher responsiveness. Preserve student choice and the existing private/public/opted-in boundaries.</p><div class="running">CourseBound · Ray Zhu and Vitas Cheng · Evidence and prototype limits remain as stated</div></body></html>

@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CourseBound Production-Plan</title><style>
+@page { size:A4; margin:18mm 17mm 19mm; }
+* { box-sizing:border-box; }
+html { background:#faf9f5; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body { margin:0; color:#23332d; font:10.5pt/1.36 'DejaVu Sans',sans-serif; }
+h1,h2,h3 { color:#1a6152; break-after:avoid; }
+h1 { font:700 27pt/1.12 'DejaVu Serif',serif; margin:0 0 3mm; }
+h2 { font:700 20pt/1.2 'DejaVu Serif',serif; margin:4mm 0 4mm; }
+h3 { font-size:11.5pt; margin:4mm 0 2mm; }
+p { margin:0 0 3mm; orphans:3; widows:3; }
+ul { margin:2mm 0 4mm; padding-left:5mm; }
+li { margin:0 0 2.3mm; }
+strong { font-weight:700; }
+a { color:#1a6152; text-decoration:underline; overflow-wrap:anywhere; }
+code { font:9pt/1.4 'DejaVu Sans Mono',monospace; overflow-wrap:anywhere; }
+table { width:100%; border-collapse:collapse; margin:4mm 0 5mm; table-layout:fixed; font-size:9.2pt; line-height:1.38; }
+th { text-align:left; color:#faf9f5; background:#1a6152; font-weight:700; padding:2mm; }
+td { padding:2mm; border-bottom:.4pt solid #d8e1da; vertical-align:top; overflow-wrap:anywhere; }
+tr { break-inside:avoid; }
+tr:nth-child(even) td { background:#eef3ed; }
+.prototype-guide th:first-child { width:25%; }
+.pagebreak { break-before:page; }
+.running { position:fixed; bottom:-12mm; font-size:8pt; color:#657269; }
+.brand { display:none; }
+</style></head><body class=""><div class="brand">CourseBound / Final project submission</div><h1>CourseBound</h1>
+<h2>Project Production Plan</h2>
+<p><strong>Status:</strong> Retrospective production summary and proposed next validation. This document was prepared for the final submission; it is not an original, dated pre-production schedule.</p>
+<p><strong>Team:</strong> Ray Zhu and Vitas Cheng <strong>Demonstration context:</strong> MATH 128 Mathematical Concepts and Proofs <strong>Deadline:</strong> Not supplied <strong>Product state:</strong> Functional prototype; application changes frozen for this reporting task.</p>
+<h3>1. Purpose and intended users</h3>
+<p>The design premise is that some students hesitate to approach an instructor directly. Their questions, confusion or ideas can remain unspoken, while teachers see only those willing to participate openly. CourseBound aims to lower the pressure of expression and help teachers understand students beyond who speaks in class. These barriers are design assumptions, not findings from a completed user study.</p>
+<p>The intended users are students and instructors across course subjects, especially students who want to clarify a question before deciding how to communicate it. Private AI support, explicit public Class Q&amp;A and opted-in teaching insights form different parts of the interaction model. Teachers can reply publicly and use authorized insights to adjust teaching; they cannot browse private tutor histories.</p>
+<p>MATH 128 Mathematical Concepts and Proofs is the current implementation and demonstration context, not the intended subject boundary. Other courses require suitable sources, guidance rules and evaluation; plug-and-play multi-course configuration and validated cross-subject effectiveness are not claimed.</p>
+<h3>2. Scope and acceptance criteria</h3>
+<table><thead><tr><th>Included in the prototype</th><th>Evidence of an acceptable implementation</th></tr></thead><tbody>
+<tr><td>Course materials and private support</td><td>Learners can explore confusion and clarify questions with cited guidance or an explicit insufficient-evidence response.</td></tr>
+<tr><td>Personal study continuity</td><td>Signed-in personal topics remain account-owned; guest conversations remain session-only.</td></tr>
+<tr><td>Instructor tools</td><td>Verified instructors receive paraphrased insights from opted-in exchanges, supporting understanding without original private-chat access.</td></tr>
+<tr><td>Public Class Q&amp;A</td><td>Students explicitly submit questions in their chosen wording; human teachers can reply separately from private tutoring.</td></tr>
+<tr><td>Role-safe moderation</td><td>Only instructors can delete a public topic; confirmation describes removal of all replies.</td></tr>
+</tbody></table>
+<p>The project is not an unrestricted answer engine, automatic grading system, verified class roster or substitute for student–teacher communication. No proven reduction in communication pressure, representative class feedback, user study, production service commitment or fine-tuned model is implied.</p>
+<div class="pagebreak"></div>
+<h2>System design and decisions</h2>
+<h3>3. Architecture</h3>
+<p>The interface uses React and TypeScript. An Express API applies account and role checks. OpenAPI and generated Zod contracts coordinate requests and responses. PostgreSQL stores accounts, persistent personal topics and shared application records. The guidance service retrieves course evidence and calls Anthropic Claude, then checks response structure and citation identifiers.</p>
+<p>The private-support generation path is: <strong>interface → authenticated API where required → course context → model → response checks → source-linked interface</strong>. Explicit public posts go to human Q&amp;A. Separately opted-in exchanges can inform paraphrased teaching insights. These paths are not automatic stages through which every private question passes.</p>
+<h3>4. Why these decisions</h3>
+<table><thead><tr><th>Decision</th><th>Purpose and trade-off</th></tr></thead><tbody>
+<tr><td>Course-bounded evidence</td><td>Increases alignment with the available materials; retrieval gaps must be disclosed rather than treated as proof that the course lacks a topic.</td></tr>
+<tr><td>Private clarification before public expression</td><td>Gives students space to explore uncertainty before deciding what to communicate; whether this feels lower-pressure still needs evaluation.</td></tr>
+<tr><td>Math-specific next-step guidance</td><td>The current prototype prioritizes reasoning rather than completed assigned proofs. Other courses need appropriate pedagogical rules, not a copied mathematics prompt.</td></tr>
+<tr><td>Structured model output and citation checks</td><td>Makes output usable and traceable; it does not prove semantic or mathematical correctness.</td></tr>
+<tr><td>A shared visual language</td><td>Reduces unnecessary differences between student and teacher experiences without merging their permissions.</td></tr>
+<tr><td>Server-side authorization</td><td>Prevents a browser role field or hidden button from deciding who may perform instructor actions.</td></tr>
+</tbody></table>
+<h3>5. Three distinct data paths</h3>
+<ul>
+<li><strong>Personal study:</strong> Account-owned history for signed-in learners; not automatically posted publicly or made browseable by instructors.</li>
+<li><strong>Class Q&amp;A:</strong> Questions and human replies become visible to signed-in app accounts only after explicit submission. App sign-in is not proof of course enrollment.</li>
+<li><strong>Teaching analysis:</strong> Explicitly opted-in future question/AI-reply pairs support internal analysis. Instructors receive paraphrased insights, not access to original private chats.</li>
+</ul>
+<p>Withdrawal excludes contributed evidence from future analysis but cannot recall reports already saved or downloaded. Online prompts still reach an external AI service when teaching-analysis sharing is off; private in-app access does not mean zero external processing.</p>
+<div class="pagebreak"></div>
+<h2>Production process and ownership</h2>
+<h3>6. Confirmed responsibilities</h3>
+<table><thead><tr><th>Member</th><th>Team-confirmed responsibility</th></tr></thead><tbody>
+<tr><td>Ray Zhu</td><td>Project direction, overall planning and creation of the initial prototype.</td></tr>
+<tr><td>Vitas Cheng</td><td>Practical prototype modification, refinement and implementation of the project plan.</td></tr>
+</tbody></table>
+<p>More detailed coding ownership, hours and week-by-week contributions were not supplied. Individual reflections should document those from each member&#x27;s actual records, not infer them from these broad roles.</p>
+<h3>7. Retrospective milestones</h3>
+<p>The following is an organizational summary of observed work, not a claim that an original dated schedule was followed.</p>
+<table><thead><tr><th>Milestone</th><th>Output and evidence boundary</th></tr></thead><tbody>
+<tr><td>Frame the interaction goal</td><td>Help students express themselves and teachers understand; the current prototype demonstrates this through a mathematics course, not a measured prevalence estimate.</td></tr>
+<tr><td>Establish the prototype</td><td>Material browsing, private guidance, persistent topics, teaching tools and public Q&amp;A.</td></tr>
+<tr><td>Refine through feedback</td><td>A simpler teacher entry point, consistent cross-role presentation, less duplicated navigation and topic moderation.</td></tr>
+<tr><td>Verify selected flows</td><td>Recorded automated classroom/moderation checks and an authorized instructor browser journey.</td></tr>
+<tr><td>Document and communicate</td><td>English presentation, plan, demo guide, one-pager and reflection templates; positioning revised to foreground interaction beyond the math example.</td></tr>
+</tbody></table>
+<h3>8. Resources and dependencies</h3>
+<p>The prototype depends on course sources, a running web/API environment, a database, persistent file services for applicable material operations, and an external AI service for live generation. Offline Demo uses prewritten responses, not an offline language model.</p>
+<p>The team has not supplied verified cost, latency, concurrent-user capacity or weekly-hours measurements. Those should be measured in a future pilot instead of estimated and presented as achieved results.</p>
+<p>A deployment-status lookup during preparation found no active published production URL. Current prototype access is through the development preview and may require workspace access. This reporting task does not publish the application or create demonstration accounts.</p>
+<div class="pagebreak"></div>
+<h2>Feedback, testing and release boundaries</h2>
+<h3>9. Feedback-driven changes</h3>
+<table><thead><tr><th>Project feedback</th><th>Implemented response</th></tr></thead><tbody>
+<tr><td>Teacher tools felt too complex</td><td>A chat-first workspace with clearer task grouping and navigation.</td></tr>
+<tr><td>Student and teacher interfaces looked inconsistent</td><td>Shared hierarchy, typography treatment and upper-right account identity.</td></tr>
+<tr><td>Privacy navigation was duplicated</td><td>Privacy controls remain available through Help &amp; demo without the redundant main-navigation entry.</td></tr>
+<tr><td>Teachers could not remove a public topic</td><td>Instructor-only deletion, a permanent-deletion warning and removal of the topic&#x27;s replies.</td></tr>
+</tbody></table>
+<p>These are project/prototype feedback records. No formal usability-study participant count or quantified improvement has been supplied.</p>
+<h3>10. Recorded verification</h3>
+<p>The recorded relevant suite passed <strong>13 API tests and 4 cache/UI-safety regression checks</strong>. Coverage includes anonymous/student restrictions, server-derived roles, forged identity rejection, session rejection, posting and pagination, instructor-only deletion, cascade removal, unrelated-discussion preservation, concurrent replies and cache safety.</p>
+<p>A separate browser check used a genuine instructor sign-in and only a newly created temporary question and reply. Cancelling preserved the question and unsent draft. Confirming removed the topic and all replies; after reload both reads returned 404. Pre-existing discussion remained untouched.</p>
+<p>This is selected functional verification, not the whole project&#x27;s test count or proof that students feel heard, teachers understand them better or the model works across subjects. The full-workspace typecheck remains blocked by a pre-existing QA-script dependency/relative-import problem. It is disclosed, not fixed by this reporting task.</p>
+<h3>11. Reporting acceptance checklist</h3>
+<ul>
+<li>Preserve 14 slides and the 15-minute timing plan while aligning the English copy and notes with the requested communication-centered revision.</li>
+<li>Label fictional previews and distinguish screenshots from live model output.</li>
+<li>Include usable prototype access instructions without credentials or false public-access promises.</li>
+<li>Deliver the standalone promotional one-pager and editable reflection templates.</li>
+<li>Keep unknown dates, weekly experiences and performance measures explicitly unspecified.</li>
+<li>Preserve the current application, database, roles and publishing state.</li>
+</ul>
+<div class="pagebreak"></div>
+<h2>Responsible AI and next validation</h2>
+<h3>12. Risk register</h3>
+<table><thead><tr><th>Risk</th><th>Current response</th><th>Remaining limitation</th></tr></thead><tbody>
+<tr><td>Incorrect mathematics</td><td>Course context, citations, uncertainty disclosure and human review.</td><td>Valid citation IDs do not prove an argument correct.</td></tr>
+<tr><td>Misrepresented student intent</td><td>Students control public wording; teachers treat AI insights as partial evidence.</td><td>Paraphrasing may erase uncertainty, criticism or nuance.</td></tr>
+<tr><td>Assignment substitution</td><td>Private tutoring prioritizes hints and reasoning over finished assigned proofs.</td><td>Behaviour still needs adversarial and pedagogical review.</td></tr>
+<tr><td>Private-content exposure</td><td>Separate permissions, paraphrase-only analysis, input checks and output screening.</td><td>Free-text filtering cannot guarantee anonymity.</td></tr>
+<tr><td>Misleading classroom conclusions</td><td>Do not infer ability or whole-class prevalence from voluntary contributions.</td><td>The available evidence is self-selected and incomplete.</td></tr>
+<tr><td>Confusing simulation with live AI</td><td>Visible Offline Demo and fictional read-only preview labels.</td><td>Presenters must preserve those labels in screenshots and narration.</td></tr>
+<tr><td>Unauthorized or accidental changes</td><td>Server role checks and explicit destructive-action confirmation.</td><td>Irreversible moderation still requires careful human judgement.</td></tr>
+</tbody></table>
+<h3>13. Proposed next validation</h3>
+<p>The next stage should use consented, task-based sessions with students who may hesitate to contact teachers and with intended instructors. Evaluate whether students can express what they mean, distinguish private from shared actions, understand consent and choose whether to contribute without pressure. Ask students whether paraphrases preserve their meaning, and teachers whether the permitted information supports a useful response.</p>
+<p>Other-course trials should adapt both the materials and the guidance expectations, then check communication fit and subject-specific content quality. A mathematics review remains appropriate for the current prototype. No gain in participation, student confidence, teacher understanding or learning is claimed. Any trial needs recruitment, consent and data-handling rules; declining to share must remain valid.</p>
+<h3>14. Sources, authorship and submission integrity</h3>
+<p>Course sources include Clive Newstead&#x27;s An Infinite Descent into Pure Mathematics v0.7 and user-supplied Kuszmaul &amp; Mackey slides (Fall 2026). No slide-reuse licence or institutional endorsement is asserted. This package uses interface screenshots without private conversations or account identifiers.</p>
+<p>AI-assisted implementation and drafting should be described honestly in the members&#x27; reflections, alongside their own decisions and verification. The reflection files are templates, not completed records of work. The separate evidence index maps claims to implementation, recorded verification or team-supplied facts.</p><div class="running">CourseBound · Ray Zhu and Vitas Cheng · Evidence and prototype limits remain as stated</div></body></html>

@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-primary: var(--slide-primary);
+  --color-accent: var(--slide-accent);
+  --color-bg: var(--slide-bg);
+  --color-text: var(--slide-text);
+  --color-muted: var(--slide-muted);
+  --font-display: var(--font-display-family);
+  --font-body: var(--font-body-family);
+  --color-surface: var(--slide-surface);
+  --color-sage: var(--slide-sage);
+  --color-clay: var(--slide-clay);
+  --color-clay-ink: var(--slide-clay-ink);
+  --color-clay-light: var(--slide-clay-light);
+  --color-ink: var(--slide-ink);
+}
+
+:root {
+  --slide-primary: #1a6152;
+  --slide-accent: #b9653f;
+  --slide-bg: #faf8f2;
+  --slide-text: #1c2a27;
+  --slide-muted: #5d6b67;
+  --slide-surface: #e6eee8;
+  --slide-sage: #8fbfae;
+  --slide-clay: #b9653f;
+  --slide-clay-ink: #8a4526;
+  --slide-clay-light: #e6a07c;
+  --slide-ink: #12332c;
+  --font-display-family: 'Fraunces', Georgia, serif;
+  --font-body-family: 'DM Sans', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--slide-bg);
+  color: var(--slide-text);
+}
+
+.slide {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.slide-viewer {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}

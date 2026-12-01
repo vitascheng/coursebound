@@ -31,8 +31,18 @@ Do not invent these details. Reflection documents will be explicitly labelled te
 
 ## Working narrative
 
-CourseBound is a functional prototype for course-grounded mathematical reasoning support. It combines a private learning workspace, instructor teaching tools and a separate public course Q&A space. The presentation should explain why those boundaries exist, show concrete feedback-driven changes and distinguish implementation verification from unproven learning outcomes.
+CourseBound is an AI-supported student–teacher interaction platform. Its central purpose is to help students who hesitate to communicate directly with instructors express their questions, confusion and ideas, so teachers can understand and respond. Private support is a starting point, not the whole product.
+
+The intended interaction model extends across course subjects. MATH 128 is the current prototype and demonstration context, not the intended subject boundary. Applying the model to other courses requires appropriate materials, guidance rules and evaluation; no completed cross-course study or universal subject support is claimed.
+
+Students choose whether to post a question publicly or opt future exchanges into AI-mediated teaching analysis. Teachers receive those explicit posts or paraphrased, authorized insights—not permission to browse private tutor histories. Lower-pressure expression and better teacher understanding are design goals, not measured outcomes.
 
 ## Content review boundary
 
-The slide-by-slide copy must be approved before creating the slide artifact or its components. Source code and recorded verification can support the copy; planned evaluations must not be presented as completed studies.
+The team approved the earlier 14-slide structure, then explicitly requested a communication-centered, cross-course positioning revision. `approved-outline.md` now contains the editorial copy for that requested revision; it is not a claim that the team separately approved every new sentence verbatim. Preserve the 14-slide count, English language, 15-minute budget and existing visual direction.
+
+Implementation and recorded verification support functional claims. The student's willingness to contribute, preservation of intended meaning, usefulness to teachers and cross-course fit are proposed evaluation areas, not completed study results.
+
+## Download status after the positioning edit
+
+The online deck and reporting text/HTML sources are being updated. Previously exported PPTX, PDF, Word and ZIP files predate this change. Do not treat that earlier download set as the revised submission; refresh exports only when requested.

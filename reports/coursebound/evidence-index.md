@@ -1,14 +1,14 @@
 # CourseBound — Claim and Evidence Index
 
-This is a working evidence register for the final presentation. It distinguishes current implementation evidence, recorded verification, team-supplied information and proposed future evaluation. It is not a new test run or a completed user study.
+This evidence register accompanies the final presentation. It distinguishes implementation evidence, recorded verification, team-supplied information and proposed future evaluation. It is not a new classroom test run or a completed user study.
 
 ## E01 — Course-grounded guidance
 
-**Supported claim:** The private tutor retrieves course evidence, requests one grounded next step and validates response structure and citation identifiers.
+**Supported claim:** The current mathematics tutor retrieves course evidence, requests one grounded next step and validates response structure and citation identifiers. This is one support mechanism within the broader interaction purpose.
 
 **Source:** `artifacts/api-server/src/lib/guidance.ts`.
 
-**Important limit:** Source and citation checks do not establish that a mathematical argument is correct. Insufficient retrieval must be disclosed; it does not prove the whole course lacks a topic. Do not describe this implementation as fine-tuning or vector-database retrieval without separate evidence.
+**Important limit:** This does not establish communication effectiveness or readiness for every subject. Citation checks do not prove mathematical correctness. Insufficient retrieval does not prove the course lacks a topic. Do not claim fine-tuning or vector-database retrieval without evidence.
 
 ## E02 — Personal history and public course discussion are separate
 
@@ -86,8 +86,28 @@ This is a working evidence register for the final presentation. It distinguishes
 
 ## E10 — Future evaluation, not established impact
 
-**Proposed next work:** Task-based sessions with intended students and instructors; human review of mathematical accuracy; checks of consent/withdrawal comprehension; a pilot that evaluates reasoning support and possible over-reliance.
+**Proposed next work:** Consented student/instructor sessions evaluating willingness to express questions, fidelity of intended meaning, teacher usefulness and understanding of consent. Cross-course adaptations require subject-specific content review and interaction trials. Mathematical accuracy remains relevant to the current example.
 
 **Status:** Proposed. No participant numbers, learning-gain estimates or success rates have been supplied.
 
-**Important limit:** A functional prototype and passing targeted checks are not evidence that learning outcomes improved.
+**Important limit:** Functional checks do not prove students feel heard, instructors understand them better, all students are represented, or learning outcomes improve.
+
+## E11 — Actual interface screenshots and access status
+
+**Screenshot files:** `reports/coursebound/assets/student-workspace.jpg`, `reports/coursebound/assets/materials.jpg`, `reports/coursebound/assets/instructor-preview.jpg`.
+
+**Scope:** These are public development-preview interfaces captured for the reporting package, without private conversations or account identifiers. The instructor-preview warning remains visible; its samples are fictional and read-only. The screenshots are not live AI-answer evidence.
+
+**Access check:** A deployment-status lookup found no active published production URL. The prototype guide labels the current address as a development preview with possible workspace-access requirements.
+
+## E12 — Reporting-file verification
+
+**Recorded result for the earlier download set:** Slides-specific validation and typecheck passed. PDF/PPTX contained 14 slides, with native text and 14 note pages in the PPTX. The product PDF was one page; companion PDF pagination and Word structure were checked.
+
+**Important limit:** These are reporting-file checks, not additional application tests. After the communication-focused edit, earlier downloads are not the updated submission and need a requested refresh.
+
+## E13 — Intended purpose beyond the mathematics example
+
+**User-supplied direction:** The product should serve other courses too. Its emphasis is interaction: help students who do not want to communicate directly with teachers make their questions and ideas understood.
+
+**Evidence boundary:** This establishes product intent, not completed multi-course support, measured student comfort, a sentiment-analysis feature or proven teacher responsiveness. Preserve student choice and the existing private/public/opted-in boundaries.

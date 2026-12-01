@@ -18,6 +18,7 @@
 - [Authentication layout scope](auth-layout-scope.md) — Half-page portrait placement is approved; lower it only in full-page layouts and preserve its full vertical content.
 - [Class updates](class-updates-scope.md) — Announcements are real instructor-authored shared content, not browser-local layout previews or private AI messages.
 - [Full-chat sharing intent](full-chat-sharing-intent.md) — full context stays in the database for AI analysis; teachers get insights, never direct access to student transcripts.
+- [Product purpose](product-purpose.md) — center student expression and teacher understanding across subjects; MATH 128 is the current demo, not the intended scope limit.
 - [OpenAPI parameter generation](openapi-codegen-quirks.md) — path-plus-query detail parameters can collide across generated client and Zod exports.
 - [Personal tutor continuity](personal-tutor-history.md) — account-owned saved topics serve the learner; personal saving does not authorize teacher access.
 - [Schema migration safety](schema-migration-safety.md) — nullable uniqueness can trigger unsafe truncation prompts; a successful exit alone does not prove changes applied.

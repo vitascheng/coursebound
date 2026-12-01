@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/coursebound-presentation/"
+title = "CourseBound — Final Project Presentation"
+description = "An approved 14-slide, 15-minute English project presentation on course-grounded mathematical reasoning, feedback-driven iteration, system decisions and responsible AI. By Ray Zhu and Vitas Cheng."
+version = "1.0.0"
+id = "artifacts/coursebound-presentation"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/coursebound-presentation/" ]
+localPort = 26138
+
+[services.development]
+run = "pnpm --filter @workspace/coursebound-presentation run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/coursebound-presentation", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/coursebound-presentation/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26138"
+BASE_PATH = "/coursebound-presentation/"
