@@ -48,7 +48,8 @@ test('role destinations, offline warnings and returning online remain intact', (
   const [teacher, student] = nav.split('    : [');
   assert.match(teacher, /href: '\/files'/);
   assert.doesNotMatch(student, /href: '\/files'/);
-  assert.match(student, /href: '\/privacy'/);
+  assert.doesNotMatch(student, /href: '\/privacy'/);
+  assert.match(shell, /data-testid="link-nav-privacy".*onSelect=\{\(\) => setLocation\('\/privacy'\)\}/);
   assert.match(shell, /button-mode-offline/);
   assert.match(shell, /button-mode-online/);
   assert.match(shell, /banner-offline/);

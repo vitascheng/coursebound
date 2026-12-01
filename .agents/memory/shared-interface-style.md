@@ -14,3 +14,9 @@ Sign in and the signed-in account name belong at the upper right for both roles,
 **Why:** The creator explicitly asked to retain the account identity in that position while aligning the two interfaces.
 
 **How to apply:** Keep navigation from appearing to the right of the account. Do not hide the signed-in name on mobile or substitute an icon-only account trigger; retain password and logout actions in the account menu.
+
+Privacy belongs under Help & demo rather than in either role's primary navigation.
+
+**Why:** The creator explicitly requested removing the redundant student Privacy tab because the Help & demo entry already provides access.
+
+**How to apply:** Retain the Privacy page and its settings; simplify the entry points rather than removing the underlying privacy controls.

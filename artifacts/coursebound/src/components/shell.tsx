@@ -23,7 +23,6 @@ function getNav(isInstructor: boolean) {
         { href: '/', label: 'Workspace', icon: GraduationCap, id: 'workspace' },
         { href: '/materials', label: 'Handout', icon: BookOpen, id: 'materials' },
         { href: '/classroom', label: 'Class Q&A', icon: MessagesSquare, id: 'classroom' },
-        { href: '/privacy', label: 'Privacy', icon: ShieldCheck, id: 'privacy' },
       ];
 }
 

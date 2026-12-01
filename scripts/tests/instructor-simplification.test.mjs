@@ -4,13 +4,17 @@ import { test } from 'node:test';
 
 const read = (path) => readFileSync(new URL(`../../artifacts/coursebound/src/${path}`, import.meta.url), 'utf8');
 
-test('teacher navigation stays focused while privacy, account tools and recovery remain reachable', () => {
+test('both roles keep privacy in Help while the main navigation stays focused', () => {
   const shell = read('components/shell.tsx');
   const nav = shell.slice(shell.indexOf('function getNav'), shell.indexOf('function AccountButton'));
   const [teacher, student] = nav.split('    : [');
   assert.equal([...teacher.matchAll(/href:/g)].length, 4);
   assert.doesNotMatch(teacher, /label: 'Privacy'/);
-  assert.match(student, /label: 'Privacy'/);
+  assert.deepEqual([...student.matchAll(/href: '([^']+)'/g)].map((match) => match[1]), ['/', '/materials', '/classroom']);
+  assert.doesNotMatch(student, /label: 'Privacy'/);
+  const help = shell.slice(shell.indexOf('function HelpMenu'), shell.indexOf('function AccountMenu'));
+  assert.match(help, /data-testid="link-nav-privacy".*onSelect=\{\(\) => setLocation\('\/privacy'\)\}/);
+  assert.match(read('App.tsx'), /<Route path="\/privacy" component=\{PrivacyPage\}/);
   for (const id of ['button-help-menu', 'button-account-menu', 'link-own-tutor-topics', 'button-logout', 'banner-offline', 'banner-fallback']) assert.ok(shell.includes(id), id);
   assert.match(shell, /const teacher = isInstructor && mode === 'online'/);
 });
