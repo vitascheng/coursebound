@@ -44,3 +44,26 @@ test('Handout replaced obsolete location controls and leaves the old library clo
   assert.match(materials, /HandoutPage/);
   assert.doesNotMatch(materials, /<details[^>]+\bopen\b/);
 });
+
+test('Handout editing stays inline and keeps its local draft mounted during student preview', () => {
+  const base = new URL('../../artifacts/coursebound/src/components/', import.meta.url);
+  const page = readFileSync(new URL('handout/handout-page.tsx', base), 'utf8');
+  const editor = readFileSync(new URL('handout/handout-editor.tsx', base), 'utf8');
+  assert.doesNotMatch(page, /createPortal|document\.body|\.inert|role="dialog"|fixed inset-0/);
+  assert.match(page, /useState\(startInEdit\)/);
+  assert.match(page, /const editing = instructor && wantEdit/);
+  assert.match(page, /data-testid="panel-handout-editor" className=\{cn\(!editing && 'hidden'\)\}/);
+  assert.match(page, /\{!editing && <PublishedHandout actor=\{actor\} \/>/);
+  assert.match(page, /button-open-handout-editor/);
+  assert.match(page, /button-handout-mode-student/);
+  assert.match(editor, /style=\{\{ top: toolbarTop \}\} className="sticky/);
+  assert.match(editor, /button-preview-handout/);
+  assert.match(editor, /button-save-handout/);
+  assert.match(editor, /button-publish-handout/);
+});
+
+test('restoring inline Handout editing leaves Files review and content editing fullscreen', () => {
+  const review = readFileSync(new URL('../../artifacts/coursebound/src/components/instructor-file-review.tsx', import.meta.url), 'utf8');
+  assert.match(review, /<DialogContent fullscreen/);
+  assert.match(review, /editSourceVersionId \? 'Edit content' : 'Review index'/);
+});

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ResourceRow, type IndexProgress } from '@/components/instructor-files/resource-row';
-import { GroupedList, RemovedFiles, SearchBox, TriangleDisclosure } from '@/components/instructor-files/library';
+import { GroupedList, HelpPopover, RemovedFiles, SearchBox } from '@/components/instructor-files/library';
 import { filterCourseFiles } from '@/lib/course-file-library';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -198,22 +198,6 @@ function FileConsole({ actor }: { actor: string }) {
       {!m.storageConfigured && (
         <p role="status" data-testid="status-storage-missing" className="flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/5 p-3 text-xs text-accent"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />File storage is not configured on the server, so new uploads are unavailable. Publishing, layout and existing versions still work.</p>
       )}
-      <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
-        <TriangleDisclosure label="File requirements" testId="file-requirements">
-          <p>PDF, MP4/WebM video, PNG/JPEG, plain text or Word. PDFs are typeset page by page and reviewed by you before students see them. Place them in the Handout editor.</p>
-        </TriangleDisclosure>
-        <TriangleDisclosure label="How publishing works" testId="publishing-help">
-          <ol className="list-decimal space-y-0.5 pl-4">
-            <li>Upload. Bytes go straight to storage.</li>
-            <li>PDFs index in short resumable batches.</li>
-            <li>You check the directory, exercises and tutor exclusions against the original.</li>
-            <li>Publish. The previous version is archived, never overwritten.</li>
-             <li>To correct a live PDF, choose Edit content. Save and review the draft, then publish it; no re-upload or re-indexing is needed.</li>
-          </ol>
-          <p className="mt-2 flex items-center gap-1"><RefreshCw className="h-3 w-3" />Revision {m.revision} · refreshes every 30 s and on focus</p>
-        </TriangleDisclosure>
-      </div>
-
       <section aria-labelledby="resources-h" className="overflow-hidden rounded-xl border border-card-border bg-card shadow-md">
         <header className="paper-grid space-y-3 border-b border-border p-4 md:p-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -227,9 +211,27 @@ function FileConsole({ actor }: { actor: string }) {
             </div>
           </div>
           {uploadsActive > 0 && <p role="status" className="text-xs text-muted-foreground">An upload is in progress here. Finish it before leaving this page.</p>}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <SearchBox value={query} onChange={setQuery} />
-            <p className="text-[11px] text-muted-foreground" data-testid="text-search-scope">Searches file details and version metadata, not the text inside PDFs.</p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <SearchBox value={query} onChange={setQuery} />
+              <p className="text-[11px] text-muted-foreground" data-testid="text-search-scope">Searches file details and version metadata, not the text inside PDFs.</p>
+            </div>
+            <div role="group" aria-label="File library help" className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
+              <HelpPopover label="File requirements" testId="file-requirements">
+                <p>Upload PDF, MP4/WebM video, PNG/JPEG, plain text or Word files.</p>
+                <p>PDFs are typeset page by page. Review the formatted content before publishing, then place the file in the Handout editor.</p>
+              </HelpPopover>
+              <HelpPopover label="How publishing works" testId="publishing-help">
+                <ol className="list-decimal space-y-2 pl-4">
+                  <li><strong className="font-semibold text-foreground">Upload.</strong> The original goes directly to secure storage.</li>
+                  <li><strong className="font-semibold text-foreground">Prepare.</strong> PDFs are indexed in short, resumable batches.</li>
+                  <li><strong className="font-semibold text-foreground">Review.</strong> Check the pages, directory, exercises and tutor exclusions against the original.</li>
+                  <li><strong className="font-semibold text-foreground">Publish.</strong> Students receive this version. The previous one is archived, not overwritten.</li>
+                </ol>
+                <p className="border-t border-border pt-3"><strong className="font-semibold text-foreground">Editing a live PDF?</strong> Choose Edit content, save and review the draft, then publish it. No re-upload or re-indexing is needed.</p>
+                <p className="flex items-center gap-1 text-[11px]"><RefreshCw aria-hidden className="h-3 w-3" />Revision {m.revision} · refreshes every 30 s and on focus</p>
+              </HelpPopover>
+            </div>
           </div>
           {searching && <p role="status" aria-live="polite" className="text-xs text-muted-foreground" data-testid="text-search-count">{matches.length} of {visible.length} current files match</p>}
         </header>

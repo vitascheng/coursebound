@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import type { CourseFileResource, CourseFileVersion } from '@workspace/api-client-react';
-import { GroupedList, RemovedFiles, SearchBox, TriangleDisclosure } from './library';
+import { GroupedList, HelpPopover, RemovedFiles, SearchBox } from './library';
 import { ResourceRow } from './resource-row';
 
 const file = (id: string, category = 'Lecture notes'): CourseFileResource => ({
@@ -13,11 +13,12 @@ const file = (id: string, category = 'Lecture notes'): CourseFileResource => ({
 });
 const renderRow = (r: CourseFileResource) => createElement('li', { key: r.id }, r.title);
 
-test('instruction disclosures start collapsed and keep guidance out of the visible page', () => {
-  const html = renderToStaticMarkup(createElement(TriangleDisclosure, {
+test('contextual help starts closed and keeps guidance out of the page layout', () => {
+  const html = renderToStaticMarkup(createElement(HelpPopover, {
     label: 'File requirements', testId: 'file-requirements', children: 'Hidden guidance text',
   }));
   assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /aria-haspopup="dialog"/);
   assert.match(html, /File requirements/);
   assert.doesNotMatch(html, /Hidden guidance text/);
 });
@@ -30,15 +31,17 @@ test('search has an accessible name, controlled value and clear control', () => 
   assert.match(html, /aria-label="Clear search"/);
 });
 
-test('groups render category headings and file counts without invalid whitespace in control IDs', () => {
+test('categories start folded with headings and counts, not resource rows', () => {
   const html = renderToStaticMarkup(createElement(GroupedList, {
     resources: [file('Notes A'), file('Notes B'), file('Worksheet', 'Weekly / worksheets')], query: '', renderRow,
   }));
   assert.match(html, /aria-label="Lecture notes"/);
   assert.match(html, /aria-label="Weekly \/ worksheets"/);
-  assert.match(html, /Notes A/);
-  assert.match(html, /Notes B/);
-  assert.match(html, /Worksheet/);
+  assert.doesNotMatch(html, /Notes A|Notes B|Worksheet/);
+  assert.equal([...html.matchAll(/aria-expanded="false"/g)].length, 2);
+  assert.doesNotMatch(html, /<ul/);
+  assert.match(html, />2<\/span>/);
+  assert.match(html, />1<\/span>/);
   for (const match of html.matchAll(/aria-controls="([^"]+)"/g)) assert.doesNotMatch(match[1], /\s/);
 });
 
@@ -70,11 +73,11 @@ const live: CourseFileVersion = {
   error: null, viewHref: '/materials?file=live', contentUrl: '/api/course-files/versions/live/content',
   downloadUrl: '/api/course-files/versions/live/download', createdAt: '2026-11-17T10:00:00Z',
 };
-const row = (versions: CourseFileVersion[], editingId: string | null = null) => renderToStaticMarkup(createElement(Router, { ssrPath: '/files' }, createElement(ResourceRow, {
+const row = (versions: CourseFileVersion[], editingId: string | null = null) => renderToStaticMarkup(createElement(Router, { ssrPath: '/files', children: createElement(ResourceRow, {
   r: { ...file('file'), activeVersionId: 'live', versions }, storage: false, progress: {}, editingId,
   onEdit: () => undefined, onUpload: () => undefined, onRename: () => undefined, onDelete: () => undefined,
   onIndex: () => undefined, onReview: () => undefined, onPublish: () => undefined,
-})));
+}) }));
 
 test('published uploaded PDFs offer content editing independently of new-upload storage', () => {
   const html = row([live]);
@@ -94,4 +97,12 @@ test('editing drafts have visible continuation and review controls, and opening 
   const busy = row([live], live.id);
   assert.match(busy, /disabled=""[^>]*data-testid="button-edit-content-file"/);
   assert.match(busy, /Opening draft/);
+});
+
+test('folded categories retain progress notices without revealing file rows', () => {
+  const resource = { ...file('Unreviewed PDF'), versions: [{ ...live, status: 'needs_review' as const, publishedAt: null }] };
+  const html = renderToStaticMarkup(createElement(GroupedList, { resources: [resource], query: '', renderRow }));
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /1 in progress/);
+  assert.doesNotMatch(html, /Unreviewed PDF/);
 });

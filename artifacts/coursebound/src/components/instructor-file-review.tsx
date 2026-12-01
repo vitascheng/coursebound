@@ -47,10 +47,12 @@ export function ReviewDialog({ actor, versionId, onClose, onDone }: { actor: str
   const [editor, setEditor] = useState<PageEditorState>(CLEAN);
   const [editorKey, setEditorKey] = useState(0);
   const [guard, setGuard] = useState<Guard | null>(null);
+  const pagePane = useRef<HTMLDivElement>(null);
   const init = useRef<string | null>(null);
   const baseline = useRef('');
   const reviewRevision = useRef<number | null>(null);
   const review = useReviewCourseFileIndex();
+  useEffect(() => { pagePane.current?.scrollTo({ top: 0 }); }, [page]);
 
   // Initialise once per version; background refetches and page saves never overwrite index edits.
   useEffect(() => {
@@ -152,17 +154,19 @@ export function ReviewDialog({ actor, versionId, onClose, onDone }: { actor: str
   return (
     <>
     <Dialog open onOpenChange={(o) => { if (!o) requestClose(); }}>
-      <DialogContent className="max-h-[94dvh] max-w-[min(96vw,84rem)] overflow-y-auto bg-card">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-primary">{v?.editSourceVersionId ? 'Edit content' : 'Review index'}{v ? ` · ${v.title} v${v.number}` : ''}</DialogTitle>
-          <DialogDescription>Compare the typeset pages with the original PDF and correct them here. Students and the tutor only use what you confirm. New exercises get fresh IDs and carry no solutions.</DialogDescription>
-          {v?.editSourceVersionId && <p role="status" data-testid="status-editing-draft" className="rounded-md border border-accent/30 bg-accent/5 px-3 py-2 text-xs text-muted-foreground">Editing draft v{v.number}. Save each changed page, confirm the review, then Publish from Files. Students keep the current published version until then. The original PDF is unchanged.</p>}
+      <DialogContent fullscreen data-testid="dialog-file-review" className="bg-card">
+        <DialogHeader className="shrink-0 border-b border-border px-4 py-3 pr-12 text-left sm:px-6 sm:pr-14">
+          <DialogTitle className="line-clamp-2 font-display text-lg text-primary sm:text-xl">{v?.editSourceVersionId ? 'Edit content' : 'Review index'}{v ? ` · ${v.title} v${v.number}` : ''}</DialogTitle>
+          <DialogDescription className="max-w-5xl text-xs">Compare the typeset pages with the original PDF and correct them here. Students and the tutor only use what you confirm. New exercises get fresh IDs and carry no solutions.</DialogDescription>
         </DialogHeader>
         {vq.isLoading || !v ? (
-          vq.isError ? <p className="text-sm text-destructive">{conflictText(vq.error)} <button type="button" data-testid="button-review-retry" className="underline" onClick={() => void vq.refetch()}>Retry</button></p> : <div className="h-64 animate-pulse rounded-lg bg-secondary" />
+          <div className="min-h-0 flex-1 overflow-y-auto p-6">
+            {vq.isError ? <p className="text-sm text-destructive">{conflictText(vq.error)} <button type="button" data-testid="button-review-retry" className="underline" onClick={() => void vq.refetch()}>Retry</button></p> : <div className="h-64 animate-pulse rounded-lg bg-secondary" />}
+          </div>
         ) : (
-          <fieldset disabled={review.isPending} className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <div className="min-w-0 space-y-5">
+          <fieldset disabled={review.isPending} data-testid="review-workspace" className="m-0 grid min-h-0 min-w-0 flex-1 grid-cols-1 overflow-y-auto border-0 p-0 lg:grid-cols-[minmax(20rem,0.34fr)_minmax(0,1fr)] lg:overflow-hidden">
+            <div data-testid="review-index-pane" className="min-w-0 space-y-6 border-b border-border p-4 sm:p-6 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:border-b-0 lg:border-r">
+              {v.editSourceVersionId && <p role="status" data-testid="status-editing-draft" className="rounded-md border border-accent/30 bg-accent/5 px-3 py-2 text-xs text-muted-foreground">Editing draft v{v.number}. Save each changed page, confirm the review, then Publish from Files. Students keep the current published version until then. The original PDF is unchanged.</p>}
               {indexDirty && <p data-testid="status-index-dirty" className="rounded-md bg-accent/10 px-2 py-1 text-[11px] font-semibold text-accent">Directory or exercise edits not yet confirmed</p>}
               <fieldset>
                 <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Directory · {pageCount} pages</legend>
@@ -181,7 +185,7 @@ export function ReviewDialog({ actor, versionId, onClose, onDone }: { actor: str
 
               <fieldset>
                 <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Exercises · {problems.length}</legend>
-                <ol className="mt-2 max-h-80 space-y-2 overflow-y-auto pr-1">
+                <ol className="mt-2 space-y-2">
                   {problems.map((p, i) => (
                     <li key={i} className="rounded-lg border border-border bg-background/60 p-2">
                       <div className="flex gap-1.5">
@@ -202,21 +206,28 @@ export function ReviewDialog({ actor, versionId, onClose, onDone }: { actor: str
                 <input value={excluded} data-testid="input-excluded-pages" onChange={(e) => { setExcluded(e.target.value); setVerified(false); }} placeholder="e.g. 1, 2, 148" className="mt-1 w-full rounded border border-input bg-background px-2 py-1 text-sm" />
                 <span className="text-[11px] text-muted-foreground">Answer keys, cover pages or anything the tutor must not quote.</span>
               </label>
+              <div className="space-y-3 border-t border-border pt-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Before confirming</p>
+                <label className="flex items-start gap-2 text-xs leading-relaxed"><input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} data-testid="checkbox-verified-original" className="mt-1 shrink-0" />I compared the formatted pages, directory and exercises with the original PDF and they match.</label>
+                <label className="flex items-start gap-2 text-xs leading-relaxed"><input type="checkbox" checked={noLegacy} onChange={(e) => setNoLegacy(e.target.checked)} data-testid="checkbox-no-legacy" className="mt-1 shrink-0" />These exercises are new. No old problem IDs or old reference solutions are reused for them.</label>
+              </div>
             </div>
 
-            <div className="min-w-0 rounded-xl border border-border bg-background/60 p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <button type="button" aria-label="Previous page" data-testid="button-page-prev" onClick={() => goPage(page - 1)} disabled={page <= 1 || editor.busy} className="inline-flex items-center rounded border border-border px-2 py-1 text-xs disabled:opacity-30"><ChevronLeft className="h-3.5 w-3.5" /></button>
-                <label className="flex items-center gap-1 font-mono text-xs">Page
-                  <select value={page} disabled={editor.busy} onChange={(e) => goPage(Number(e.target.value))} aria-label="Jump to page" data-testid="select-review-page" className="rounded border border-input bg-background px-1 py-0.5">
-                    {Array.from({ length: pageCount }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
-                  </select>
-                  / {pageCount}{excludedPages.includes(page) ? ' · excluded' : ''}
-                </label>
-                <button type="button" aria-label="Next page" data-testid="button-page-next" onClick={() => goPage(page + 1)} disabled={page >= pageCount || editor.busy} className="inline-flex items-center rounded border border-border px-2 py-1 text-xs disabled:opacity-30"><ChevronRight className="h-3.5 w-3.5" /></button>
+            <div className="flex min-h-0 min-w-0 flex-col bg-background/40">
+              <div data-testid="review-page-navigation" className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 sm:px-6">
+                <div className="flex items-center gap-3">
+                  <button type="button" aria-label="Previous page" data-testid="button-page-prev" onClick={() => goPage(page - 1)} disabled={page <= 1 || editor.busy} className="inline-flex items-center rounded border border-border px-2 py-1 text-xs disabled:opacity-30"><ChevronLeft className="h-3.5 w-3.5" /></button>
+                  <label className="flex items-center gap-1 font-mono text-xs">Page
+                    <select value={page} disabled={editor.busy} onChange={(e) => goPage(Number(e.target.value))} aria-label="Jump to page" data-testid="select-review-page" className="rounded border border-input bg-background px-1 py-0.5">
+                      {Array.from({ length: pageCount }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+                    </select>
+                    / {pageCount}{excludedPages.includes(page) ? ' · excluded' : ''}
+                  </label>
+                  <button type="button" aria-label="Next page" data-testid="button-page-next" onClick={() => goPage(page + 1)} disabled={page >= pageCount || editor.busy} className="inline-flex items-center rounded border border-border px-2 py-1 text-xs disabled:opacity-30"><ChevronRight className="h-3.5 w-3.5" /></button>
+                </div>
+                {v.downloadUrl && <a href={v.downloadUrl} target="_blank" rel="noreferrer" data-testid="link-review-original" className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline"><Download className="h-3 w-3" />Original PDF · page {page}</a>}
               </div>
-              {v.downloadUrl && <a href={v.downloadUrl} target="_blank" rel="noreferrer" data-testid="link-review-original" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary underline"><Download className="h-3 w-3" />Open the original PDF to compare (page {page})</a>}
-              <div className="mt-3 rounded-lg bg-card p-3">
+              <div ref={pagePane} data-testid="review-page-pane" className="min-w-0 p-4 sm:p-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
                 {pq.isLoading ? <div className="h-40 animate-pulse rounded bg-secondary" data-testid="status-page-loading" /> : pq.data ? (
                   <>
                     {!pq.data.ready && <p data-testid="status-page-not-ready" className="mb-2 rounded bg-accent/10 px-2 py-1 text-[11px] text-accent">Typesetting failed or incomplete for this page.{locked ? '' : ' Correct it below.'}</p>}
@@ -229,19 +240,18 @@ export function ReviewDialog({ actor, versionId, onClose, onDone }: { actor: str
             </div>
           </fieldset>
         )}
-        {v && (
-          <div className="space-y-2 border-t border-border pt-3">
-            {problem && <p className="text-xs text-destructive" data-testid="error-review-validation">{problem}</p>}
-            {pageBlock && <p className="text-xs text-accent" data-testid="status-review-blocked">{pageBlock}</p>}
-            <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} data-testid="checkbox-verified-original" className="mt-1" />I compared the formatted pages, directory and exercises with the original PDF and they match.</label>
-            <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={noLegacy} onChange={(e) => setNoLegacy(e.target.checked)} data-testid="checkbox-no-legacy" className="mt-1" />These exercises are new. No old problem IDs or old reference solutions are reused for them.</label>
+        <div data-testid="review-footer" className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+          <div className="min-w-0 basis-full space-y-1 sm:basis-0 sm:grow">
+            {v && problem && <p className="text-xs text-destructive" data-testid="error-review-validation">{problem}</p>}
+            {v && pageBlock && <p className="text-xs text-accent" data-testid="status-review-blocked">{pageBlock}</p>}
+            {v && !problem && !pageBlock && <p className="text-xs text-muted-foreground">{verified && noLegacy ? 'Review checks complete. This saves the review, not publication.' : 'Complete both review checks in the directory panel, then confirm.'}</p>}
             {err && <p role="alert" data-testid="error-review" className="flex items-start gap-1.5 rounded-md bg-destructive/10 p-2 text-xs text-destructive"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{err}{err.includes('Reload') && <button type="button" data-testid="button-review-reload-latest" onClick={reloadAll} className="ml-1 font-semibold underline">Reload latest</button>}</p>}
           </div>
-        )}
-        <DialogFooter>
-          <button type="button" onClick={requestClose} data-testid="button-close-review" className="rounded-md border border-border px-3 py-2 text-sm font-semibold">Close</button>
-          <button type="button" onClick={() => void submit()} disabled={!canSubmit} data-testid="button-submit-review" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">{review.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}Confirm review</button>
-        </DialogFooter>
+          <DialogFooter className="ml-auto shrink-0 flex-row gap-2 sm:space-x-0">
+            <button type="button" onClick={requestClose} data-testid="button-close-review" className="rounded-md border border-border px-3 py-2 text-sm font-semibold">Close</button>
+            <button type="button" onClick={() => void submit()} disabled={!canSubmit} data-testid="button-submit-review" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">{review.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}Confirm review</button>
+          </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
     <AlertDialog open={!!guard} onOpenChange={(o) => { if (!o) setGuard(null); }}>

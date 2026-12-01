@@ -40,7 +40,6 @@ function ClassroomBoard({ scope, instructor, title, locked, checking, onRetry }:
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          {instructor && <p className="text-[11px] uppercase tracking-[0.2em] text-accent">Verified professor</p>}
           <h1 data-testid="text-classroom-title" className="font-display text-3xl font-semibold text-primary md:text-4xl">{title}</h1>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
             {instructor

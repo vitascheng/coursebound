@@ -14,11 +14,17 @@ Editing a course page, saving its shared faculty draft, and publishing its stude
 
 **How to apply:** Keep a saved draft separate from the live page; validate referenced files before publication. Preserve local edits on conflict, require explicit discard/reload choices, and move a section/chapter with its descendants. AI widgets reuse private account-owned tutor conversations, not a teacher-readable shared transcript.
 
-Publishing is never a finalization or edit lock. Instructors must be able to return to editing a published Handout repeatedly, and authoring should occupy the full viewport rather than a narrow library column.
+Publishing is never a finalization or edit lock. Instructors must be able to return to editing a published Handout repeatedly. Edit Handout uses the original inline page layout with the normal navigation and a compact rounded toolbar, not a full-screen overlay.
 
-**Why:** The creator explicitly requested continued editing after publication and full-screen authoring because the embedded editor was too small.
+**Why:** The creator explicitly requested continued editing after publication. They clarified that full-screen editing concerned Files, then explicitly asked to restore the earlier Handout layout because they disliked the full-screen version.
 
 **How to apply:** Keep an obvious instructor edit entry on the live page, keep edits separate from the student-visible version until republished, and preserve unfinished edits while previewing the live page. Do not let publication status or delayed role verification permanently select a read-only authoring mode.
+
+Full-screen authoring refers to Files → Review index and Edit content. Both entry points should open directly into a viewport-filling editor, with space for the page, preview and directory, not a small centered popup or an extra expand action.
+
+**Why:** The creator corrected a misinterpretation that had applied full-screen work to Edit Handout; they specifically want smoother scrolling while reviewing and editing file content.
+
+**How to apply:** Keep page navigation and save/review actions reachable while scrolling. Preserve unsaved-work guards and separate draft/live versions. Do not change Handout when fulfilling this Files layout request.
 
 AI widgets are for instructor-defined educational uses, not a fixed chapter-Q&A template. Each widget needs an editable name and purpose/instructions.
 
@@ -38,8 +44,8 @@ File management belongs in the instructor's main navigation alongside Workspace 
 
 **How to apply:** Keep file preparation and publication available independently; Handout authoring remains on Handout, with no new Files entry in student navigation.
 
-The instructor's Files library should be searchable and grouped by teaching category. Upload is a compact action, while format requirements and publishing instructions stay collapsed behind a triangle until requested.
+The instructor's Files library should be searchable and grouped by teaching category, with every category folded on initial entry. Upload is a compact action. Requirements and publishing help belong in compact contextual overlays, not expanding blocks above the list.
 
-**Why:** The creator found the expanded “Resources and versions” list and large upload/instruction blocks too cluttered, especially as the number of files grows.
+**Why:** The creator found the expanded “Resources and versions” list too cluttered, provided an all-folded reference, and objected that opening the help blocks suddenly occupied too much page space.
 
-**How to apply:** Keep finding files and scanning categories primary without changing stored categories, Handout order, or source-version safeguards; keep guidance accessible without expanding it by default.
+**How to apply:** Keep finding files and scanning categories primary without changing stored categories, Handout order, or source-version safeguards. Search temporarily reveals matching groups; clearing search restores manual choices. Opening help must not push the list down.

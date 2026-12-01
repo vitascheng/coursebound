@@ -39,3 +39,24 @@ test('AI warnings survive application and saving without auto-confirming review'
   assert.match(review, /setVerified\(false\); setNoLegacy\(false\)/);
   assert.doesNotMatch(editor, /useReviewCourseFileIndex|usePublishCourseFileVersion/);
 });
+
+test('Files review and content editing open directly in an opt-in fullscreen dialog', () => {
+  const review = source('instructor-file-review');
+  const dialog = source('ui/dialog');
+  assert.match(review, /<DialogContent fullscreen data-testid="dialog-file-review"/);
+  assert.doesNotMatch(review, /max-h-\[94dvh\]|max-w-\[min\(96vw,84rem\)\]/);
+  assert.match(dialog, /fullscreen = false/);
+  assert.match(dialog, /inset-0 flex h-dvh w-full max-w-none flex-col overflow-hidden/);
+  assert.match(review, /editSourceVersionId \? 'Edit content' : 'Review index'/);
+});
+
+test('fullscreen review reserves independent desktop scrolling and persistent page and review controls', () => {
+  const review = source('instructor-file-review');
+  for (const id of ['review-workspace', 'review-index-pane', 'review-page-pane', 'review-page-navigation', 'review-footer']) {
+    assert.ok(review.includes(id), id);
+  }
+  assert.match(review, /lg:overflow-y-auto lg:overscroll-contain/);
+  assert.match(review, /pagePane\.current\?\.scrollTo\(\{ top: 0 \}\)/);
+  assert.doesNotMatch(review, /max-h-80/);
+  assert.match(review, /data-testid="review-footer" className="flex shrink-0/);
+});

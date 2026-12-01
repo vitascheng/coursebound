@@ -1,21 +1,35 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import type { CourseFileResource } from '@workspace/api-client-react';
-import { Archive, Search, Triangle, X } from 'lucide-react';
+import { Archive, ChevronDown, Search, Triangle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { filterCourseFiles, groupCourseFiles } from '@/lib/course-file-library';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
-/** Disclosure styled like the Course update triangle. Closed by default. */
-export function TriangleDisclosure({ label, children, testId }: { label: string; children: ReactNode; testId: string }) {
+/** Contextual help is portalled over the page, never inserted into the file list. */
+export function HelpPopover({ label, children, testId }: { label: string; children: ReactNode; testId: string }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <div>
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} data-testid={`button-toggle-${testId}`}
-        className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs font-semibold text-primary/80 hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <Triangle aria-hidden className={cn('h-2.5 w-2.5 fill-current transition-transform', open ? '' : 'rotate-180')} />{label}
-      </button>
-      {open && <div id={id} data-testid={`panel-${testId}`} className="mt-1 rounded-lg border border-dashed border-border bg-card/70 p-3 text-xs text-muted-foreground">{children}</div>}
-    </div>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button type="button" data-testid={`button-toggle-${testId}`}
+          className="inline-flex items-center gap-1 rounded-md py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {label}<ChevronDown aria-hidden className={cn('h-3 w-3 transition-transform', open && 'rotate-180')} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent aria-labelledby={id} align="end" side="bottom" sideOffset={10} collisionPadding={16}
+        data-testid={`panel-${testId}`}
+        className="max-h-[var(--radix-popover-content-available-height)] w-[22rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border-border bg-card p-0 text-foreground shadow-xl">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <h3 id={id} className="font-display text-base font-semibold text-primary">{label}</h3>
+          <button type="button" onClick={() => setOpen(false)} aria-label={`Close ${label.toLowerCase()}`}
+            className="grid h-6 w-6 shrink-0 place-items-center rounded text-muted-foreground hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <X aria-hidden className="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <div className="space-y-3 px-4 py-3 text-xs leading-relaxed text-muted-foreground">{children}</div>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -31,23 +45,23 @@ export function SearchBox({ value, onChange }: { value: string; onChange: (v: st
   );
 }
 
-/** Category groups; any active search forces matching groups open. */
+/** Categories start folded. Search temporarily reveals matches without changing manual choices. */
 export function GroupedList({ resources, query, renderRow }: { resources: CourseFileResource[]; query: string; renderRow: (r: CourseFileResource) => ReactNode }) {
   const groups = useMemo(() => groupCourseFiles(resources), [resources]);
-  const [closed, setClosed] = useState<Set<string>>(new Set());
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const prefix = useId();
   const searching = query.trim().length > 0;
   return (
     <div className="divide-y divide-border">
       {groups.map((g) => {
-        const open = searching || !closed.has(g.key);
+        const open = searching || expanded.has(g.key);
         const attention = g.resources.filter((r) => r.versions.some((v) => ['uploaded', 'indexing', 'needs_review', 'ready', 'failed', 'pending_upload'].includes(v.status))).length;
         const id = `${prefix}-group-${encodeURIComponent(g.key)}`;
         return (
           <section key={g.key} aria-label={g.label} data-testid={`group-files-${g.key}`}>
             <h3>
               <button type="button" aria-expanded={open} aria-controls={id} disabled={searching}
-                onClick={() => setClosed((s) => { const n = new Set(s); if (n.has(g.key)) n.delete(g.key); else n.add(g.key); return n; })}
+                onClick={() => setExpanded((s) => { const n = new Set(s); if (n.has(g.key)) n.delete(g.key); else n.add(g.key); return n; })}
                 data-testid={`button-group-${g.key}`}
                 className="flex w-full items-center gap-2 bg-secondary/50 px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default md:px-5">
                 <Triangle aria-hidden className={cn('h-2 w-2 fill-current transition-transform', open ? 'rotate-180' : 'rotate-90')} />

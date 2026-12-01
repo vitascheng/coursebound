@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -30,6 +30,7 @@ export function CourseFilePageEditor({ actor, version, page, onState, onChanged,
   /** Asks the parent to reload the latest version/page, with its own discard confirmation. */
   onReloadLatest: () => void;
 }) {
+  const formId = useId();
   const locked = version.status === 'published' || version.status === 'archived' || version.status === 'indexing' || version.status === 'pending_upload';
   const [aiChecks, setAiChecks] = useState<string[]>([]);
   const [baseline, setBaseline] = useState(page.markdown);
@@ -140,12 +141,19 @@ export function CourseFilePageEditor({ actor, version, page, onState, onChanged,
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div data-testid="page-editor-toolbar" className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card py-2">
+        <div className="flex flex-wrap items-center gap-2">
         <span data-testid="status-page-editor" role="status" aria-live="polite"
           className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
             dirty || proposal ? 'bg-accent/15 text-accent' : savedAt ? 'bg-[hsl(var(--sage))]/15 text-[hsl(var(--sage))]' : 'bg-secondary text-muted-foreground')}>
           {status}{!dirty && !busy && !proposal && ` · rev ${version.revision}`}
         </span>
+        <button type="submit" form={formId} disabled={!dirty || busy || !!proposal} data-testid="button-save-page" aria-label={`Save page ${page.page}`}
+          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-40">
+          {save.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}Save page {page.page}
+        </button>
+        <button type="button" onClick={revert} disabled={!dirty || busy} data-testid="button-revert-page" className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:border-primary disabled:opacity-40"><RotateCcw className="h-3 w-3" />Revert to saved</button>
+        </div>
         <div role="radiogroup" aria-label="Editor layout" className="flex gap-0.5 rounded-md border border-border bg-background p-0.5">
           {([['edit', 'Edit', PencilLine], ['split', 'Both', null], ['preview', 'Preview', Eye]] as const).map(([k, label, Icon]) => (
             <button key={k} type="button" role="radio" aria-checked={view === k} data-testid={`radio-editor-view-${k}`} onClick={() => setView(k)}
@@ -157,16 +165,16 @@ export function CourseFilePageEditor({ actor, version, page, onState, onChanged,
       </div>
 
       <Form {...form}>
-        <form onSubmit={(e) => { e.preventDefault(); void onSave(); }} className={cn('grid gap-3', view === 'split' && 'xl:grid-cols-2')}>
+        <form id={formId} onSubmit={(e) => { e.preventDefault(); void onSave(); }} className={cn('grid gap-3', view === 'split' && 'xl:grid-cols-2')}>
           <div className={cn(view === 'preview' && 'hidden')}>
             <FormField control={form.control} name="markdown" render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Page {page.page} · Markdown and LaTeX</FormLabel>
                 <FormControl>
-                  <textarea {...field} spellCheck={false} rows={18} maxLength={60000} readOnly={save.isPending}
+                  <textarea {...field} spellCheck={false} rows={24} maxLength={60000} readOnly={save.isPending}
                     onChange={(e) => { field.onChange(e); setSaveErr(null); changedRef.current(); }}
                     data-testid="input-page-markdown" aria-label={`Typeset content for page ${page.page}`}
-                    className="min-h-[18rem] w-full resize-y rounded-lg border border-input bg-background px-3 py-2 font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-ring" />
+                    className="h-[clamp(24rem,58dvh,56rem)] min-h-[24rem] w-full resize-y rounded-lg border border-input bg-background px-4 py-3 font-mono text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-ring" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -174,19 +182,14 @@ export function CourseFilePageEditor({ actor, version, page, onState, onChanged,
           </div>
           <div className={cn(view === 'edit' && 'hidden')}>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Rendered preview</p>
-            <div data-testid="preview-page-draft" className="mt-2 max-h-[28rem] min-h-[18rem] overflow-y-auto rounded-lg border border-dashed border-border bg-card p-3">
+            <div data-testid="preview-page-draft" className="mt-2 h-[clamp(24rem,58dvh,56rem)] min-h-[24rem] overflow-y-auto rounded-lg border border-dashed border-border bg-card p-4">
               {draft.trim() ? <MathMarkdown source={draft} compact /> : <p className="text-xs text-muted-foreground">Nothing to preview.</p>}
             </div>
           </div>
-          <div className={cn('flex flex-wrap items-center gap-2', view === 'split' && 'xl:col-span-2')}>
-            <button type="submit" disabled={!dirty || busy || !!proposal} data-testid="button-save-page" aria-label={`Save page ${page.page}`}
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-40">
-              {save.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}Save page {page.page}
-            </button>
-            <button type="button" onClick={revert} disabled={!dirty || busy} data-testid="button-revert-page" className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:border-primary disabled:opacity-40"><RotateCcw className="h-3 w-3" />Revert to saved</button>
+          {(proposal || savedAt) && <div className={cn('flex flex-wrap items-center gap-2', view === 'split' && 'xl:col-span-2')}>
             {proposal && <span className="text-[11px] text-accent">Apply or discard the AI suggestion before saving.</span>}
             {savedAt && !dirty && <span data-testid="status-page-saved" className="inline-flex items-center gap-1 text-[11px] text-[hsl(var(--sage))]"><Check className="h-3 w-3" />Saved as revision {version.revision}. Review must be confirmed again.</span>}
-          </div>
+          </div>}
         </form>
       </Form>
 

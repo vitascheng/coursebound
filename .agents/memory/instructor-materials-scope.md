@@ -20,6 +20,12 @@ The Instructor workspace should prioritize conversation, with reporting and file
 
 **How to apply:** Preserve that hierarchy in future redesigns. Do not put all reporting, file-management and recitation content back onto the initial screen.
 
+First-time teachers should be able to recognize how to complete their core teaching tasks without first learning the entire feature structure.
+
+**Why:** The creator reported feedback that the instructor interface is too complex and asked for a simpler, more refined experience focused on fast first use.
+
+**How to apply:** Evaluate navigation, labels, visible actions and next-step guidance by teacher tasks. Do not equate simplicity with hiding all controls or deleting safeguards; keep common actions discoverable and disclose secondary tools when relevant.
+
 Teacher top-level navigation should have a single Workspace home entry, not separate Instructor and Workspace entries pointing to the same role-specific homepage.
 
 **Why:** The creator identified the two entries as duplicates and explicitly asked to retain only Workspace.

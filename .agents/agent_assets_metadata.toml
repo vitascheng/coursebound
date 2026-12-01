@@ -1,0 +1,30 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "BPg7uRkOGXmobR0sMx1I7"
+uri = "file://research/notes.md"
+type = "text"
+title = "老师端简化研究记录"
+description = "研究范围、现状诊断和待验证问题；本轮不改应用界面。"
+logical_id = "eca7b469-ae48-46dc-86d2-1d4e72a5a366"
+content_hash = "sha256:3e42d9814318151e34a548b3a4332baba924cf7a88ac2096c47fed3c96dc7ba1"
+size = 2951
+mtime_ms = 1796108230868
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:33d004f0-ad94-432e-822a-434f2bc91639/eca7b469-ae48-46dc-86d2-1d4e72a5a366/886502c4-e507-42cb-be99-dc71f16b6254"
+storage_version_token = "1796108262103429"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "0Go8rjhEXKvkkYbmwPGfr"
+uri = "file://research/coursebound-instructor-simplification.md"
+type = "text"
+title = "CourseBound 老师端简化研究与改版方案"
+description = "13个平台、26份来源；包含现状诊断、推荐导航、关键流程、视觉规范、实施优先级和验收方法。等待审批，尚未改动界面。"
+logical_id = "b9cd9601-c679-4b3d-bc5f-9c6a34e2969d"
+content_hash = "sha256:ad7dc52e844ccfa8d3bb662e27fd323dd77ce67c5c064b736d8f5d1f16f8eea4"
+size = 32342
+mtime_ms = 1796109130447
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:33d004f0-ad94-432e-822a-434f2bc91639/b9cd9601-c679-4b3d-bc5f-9c6a34e2969d/9aeb6e85-f0d9-450d-93f8-a305e306a23f"
+storage_version_token = "1796109235750328"
+content_type = "text/markdown"

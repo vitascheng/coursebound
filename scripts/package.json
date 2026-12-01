@@ -9,6 +9,7 @@
     "test:material-layout": "tsx --test ./tests/student-material-layout.test.mjs",
     "test:course-files": "tsx --test --test-concurrency=1 --test-timeout=30000 ../artifacts/api-server/src/lib/course-file-cleanup.test.ts ../artifacts/api-server/src/lib/course-files.test.ts ../artifacts/api-server/src/lib/course-storage-cancellation.test.ts ../artifacts/api-server/src/lib/course-upload-lease.test.ts",
     "test:file-library": "tsx --tsconfig ../artifacts/coursebound/tsconfig.test.json --test ../artifacts/coursebound/src/lib/course-file-library.test.ts ../artifacts/coursebound/src/components/instructor-files/library.test.tsx",
+    "test:file-editor": "TSX_TSCONFIG_PATH=../artifacts/coursebound/tsconfig.test.json node --import ./tests/register-css-stub.mjs --import tsx --test ../artifacts/coursebound/src/components/course-file-page-editor.test.tsx ./tests/course-file-review-editing.test.mjs",
     "test:instructor-pdf": "tsx --test ./tests/instructor-pdf.test.mjs",
     "test:supplementary": "tsx --test ./tests/supplementary-materials.test.mjs",
     "restore:supplementary": "tsx ./src/restore-supplementary-pdfs.ts",

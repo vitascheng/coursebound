@@ -7,7 +7,7 @@ import {
   type HandoutDocument, type HandoutEditor as EditorPayload, type HandoutNode, type HandoutNodeCollection, type CourseFileResource,
 } from '@workspace/api-client-react';
 import {
-  AlertTriangle, ArrowLeft, ArrowDown, ArrowUp, BookOpen, CheckCircle2, ChevronDown, CircleDot, CloudUpload, FileText, FolderInput, GripVertical, Heading1,
+  AlertTriangle, ArrowDown, ArrowUp, BookOpen, CheckCircle2, ChevronDown, CircleDot, CloudUpload, FileText, FolderInput, GripVertical, Heading1,
   Heading2, Library, Loader2, MessageCircleQuestion, MoreHorizontal, Pencil, Plus, RotateCcw, Save, Send, Trash2, Type,
 } from 'lucide-react';
 import {
@@ -45,6 +45,16 @@ export function HandoutEditor({ actor, onStudentView }: { actor: string; onStude
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<'save' | 'publish' | null>(null);
   const busyRef = useRef(false);
+  const [toolbarTop, setToolbarTop] = useState(128);
+  useEffect(() => {
+    const header = document.querySelector('header');
+    if (!header) return;
+    const sync = () => setToolbarTop(header.getBoundingClientRect().height + 8);
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   const dirty = !!loaded && !!doc && !sameDoc(doc, loaded.draft);
 
   const adopt = useCallback((p: EditorPayload) => { setLoaded(p); setDoc(p.draft); qc.setQueryData(key, p); }, [qc, key]);
@@ -164,10 +174,7 @@ export function HandoutEditor({ actor, onStudentView }: { actor: string; onStude
 
   return (
     <div data-testid="section-handout-editor" className="space-y-4">
-      <div className="sticky top-0 z-20 -mx-3 flex flex-wrap items-center gap-2 border-b border-card-border bg-card/95 px-3 py-2.5 shadow-sm backdrop-blur sm:-mx-6 sm:px-6">
-        <button type="button" onClick={onStudentView} data-testid="button-exit-editor" className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition hover:border-primary hover:text-primary">
-          <ArrowLeft className="h-3.5 w-3.5" />Back to published Handout
-        </button>
+      <div style={{ top: toolbarTop }} className="sticky z-20 flex flex-wrap items-center gap-2 rounded-xl border border-card-border bg-card/95 p-2.5 shadow-md backdrop-blur">
         <span data-testid="status-handout" className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider transition-colors', status.cls)}>
           <CircleDot className="h-3 w-3" />{status.label}
         </span>
@@ -223,6 +230,7 @@ export function HandoutEditor({ actor, onStudentView }: { actor: string; onStude
 
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => add('section', null)} data-testid="button-add-section" className="inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-primary/40 px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary hover:bg-primary/5"><Plus className="h-4 w-4" />Add section</button>
+        <button type="button" onClick={onStudentView} data-testid="button-preview-handout" className="ml-auto text-xs font-semibold text-muted-foreground underline hover:text-primary">Preview the published Handout</button>
       </div>
       </fieldset>
 

@@ -1,0 +1,291 @@
+{
+  "researchDate": "2026-12-01",
+  "sources": [
+    {
+      "key": "course-publish-01-thinkific-builder",
+      "title": "How to Add Content and Configure Your Course in the New Course Builder – Thinkific",
+      "url": "https://support.thinkific.com/hc/en-us/articles/37783573725463-How-to-Add-Content-and-Configure-Your-Course-in-the-New-Course-Builder",
+      "fetchedAt": "2026-12-01T06:57:53.043Z",
+      "evidencePath": "research/sources/course-publish-01-thinkific-builder.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "course-publish-02-teachable-sections-lessons",
+      "title": "Sections and Lessons | Teachable Help Center",
+      "url": "https://support.teachable.com/en/articles/11682453-sections-and-lessons",
+      "fetchedAt": "2026-12-01T06:57:57.183Z",
+      "evidencePath": "research/sources/course-publish-02-teachable-sections-lessons.md",
+      "publishedDate": "Not stated / search date not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "course-publish-03-podia-create",
+      "title": "Creating an online course | Podia Help Center",
+      "url": "https://help.podia.com/en/articles/11370361-creating-an-online-course",
+      "fetchedAt": "2026-12-01T06:57:59.674Z",
+      "evidencePath": "research/sources/course-publish-03-podia-create.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "course-publish-04-openlearn-quickstart",
+      "title": "OLCreate: Quick-start guide | Planning your course | OLCreate",
+      "url": "https://www.open.edu/openlearncreate/mod/book/view.php?chapterid=37083&id=234459",
+      "fetchedAt": "2026-12-01T06:58:04.129Z",
+      "evidencePath": "research/sources/course-publish-04-openlearn-quickstart.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 1,
+      "evidenceKind": "fetched-page",
+      "caveat": "Standards or institutional guidance; not a CourseBound usability test"
+    },
+    {
+      "key": "course-publish-05-teachable-preview",
+      "title": "Preview Your School and Products | Teachable Help Center",
+      "url": "https://support.teachable.com/en/articles/11682499-preview-your-school-and-products",
+      "fetchedAt": "2026-12-01T06:58:11.610Z",
+      "evidencePath": "research/sources/course-publish-05-teachable-preview.md",
+      "publishedDate": "Not stated / search date not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "discussion-flow-01-ed-discussion-faculty",
+      "title": "Ed Discussion for Faculty | Wharton Knowledge Base",
+      "url": "https://support.wharton.upenn.edu/help/ed-discussion-for-faculty",
+      "fetchedAt": "2026-12-01T06:58:04.008Z",
+      "evidencePath": "research/sources/discussion-flow-01-ed-discussion-faculty.md",
+      "publishedDate": "2026-11-19 (updated)",
+      "tier": 1,
+      "evidenceKind": "fetched-page",
+      "caveat": "Standards or institutional guidance; not a CourseBound usability test"
+    },
+    {
+      "key": "discussion-flow-03-circle-navigation",
+      "title": "Navigating Circle on desktop | Circle Knowledge Base",
+      "url": "https://help.circle.so/p/basics/getting-started/navigating-circle-on-desktop?locale=en",
+      "fetchedAt": "2026-12-01T06:58:13.741Z",
+      "evidencePath": "research/sources/discussion-flow-03-circle-navigation.md",
+      "publishedDate": "2026-09 (updated)",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "discussion-flow-04-piazza-instructor-guide",
+      "title": "Piazza Guide for Instructors - EdTech",
+      "url": "https://education.med.ubc.ca/technology-resources/education-tools/piazza-guide-for-instructors",
+      "fetchedAt": "2026-12-01T06:58:21.944Z",
+      "evidencePath": "research/sources/discussion-flow-04-piazza-instructor-guide.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 1,
+      "evidenceKind": "fetched-page",
+      "caveat": "Standards or institutional guidance; not a CourseBound usability test"
+    },
+    {
+      "key": "discussion-flow-05-discourse-new-users",
+      "title": "Understanding Discourse for new users - Documentation / Using Discourse - Discourse Meta",
+      "url": "https://meta.discourse.org/t/understanding-discourse-for-new-users/96331?tl=en",
+      "fetchedAt": "2026-12-01T06:58:27.245Z",
+      "evidencePath": "research/sources/discussion-flow-05-discourse-new-users.md",
+      "publishedDate": "2018-09-07 (original; later edits)",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "gapfill-onboarding-01-carbon-empty-states",
+      "title": "Empty states | Carbon Design System",
+      "url": "https://www.carbondesignsystem.com/building-blocks/core/patterns/empty-states",
+      "fetchedAt": "2026-12-01T07:01:12.811Z",
+      "evidencePath": "research/sources/gapfill-onboarding-01-carbon-empty-states.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "gapfill-onboarding-02-nng-contextual-help",
+      "title": "Onboarding Tutorials vs. Contextual Help - NN/G",
+      "url": "https://www.nngroup.com/articles/onboarding-tutorials",
+      "fetchedAt": "2026-12-01T07:01:16.347Z",
+      "evidencePath": "research/sources/gapfill-onboarding-02-nng-contextual-help.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 2,
+      "evidenceKind": "fetched-page",
+      "caveat": "Practitioner UX guidance; not a CourseBound usability test"
+    },
+    {
+      "key": "gapfill-publication-01-ghost-publishing",
+      "title": "Publishing and scheduling",
+      "url": "https://ghost.org/help/publishing-content",
+      "fetchedAt": "2026-12-01T07:01:47.456Z",
+      "evidencePath": "research/sources/gapfill-publication-01-ghost-publishing.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "gapfill-publication-02-canvas-publish-items",
+      "title": "How do I publish or unpublish a module as an instructor? - Instructure Community",
+      "url": "https://community.instructure.com/en/en/kb/articles/660890-how-do-i-publish-or-unpublish-a-module-as-an-instructor",
+      "fetchedAt": "2026-12-01T07:02:04.691Z",
+      "evidencePath": "research/sources/gapfill-publication-02-canvas-publish-items.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "lms-flow-01-google-classroom-materials",
+      "title": "Add materials to the Classwork page - Computer - Classroom  Help",
+      "url": "https://support.google.com/edu/classroom/answer/9123621?hl=en&ref_topic=11599384&co=GENIE.Platform%3DDesktop",
+      "fetchedAt": "2026-12-01T06:57:55.890Z",
+      "evidencePath": "research/sources/lms-flow-01-google-classroom-materials.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "lms-flow-02-canvas-penn-organizing",
+      "title": "Organizing Your Course – Canvas Info @ Penn",
+      "url": "https://infocanvas.upenn.edu/instructors/organizing-your-course",
+      "fetchedAt": "2026-12-01T06:58:05.822Z",
+      "evidencePath": "research/sources/lms-flow-02-canvas-penn-organizing.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 1,
+      "evidenceKind": "fetched-page",
+      "caveat": "Standards or institutional guidance; not a CourseBound usability test"
+    },
+    {
+      "key": "lms-flow-04-boston-college-module-design",
+      "title": "Mapping Your Course with Modules – CDIL Digital Learning Design Toolkit",
+      "url": "https://cdil.bc.edu/resources/canvas/canvas-design/module-design-creating-a-course-roadmap",
+      "fetchedAt": "2026-12-01T06:58:17.625Z",
+      "evidencePath": "research/sources/lms-flow-04-boston-college-module-design.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 1,
+      "evidenceKind": "fetched-page",
+      "caveat": "Standards or institutional guidance; not a CourseBound usability test"
+    },
+    {
+      "key": "lms-flow-05-warwick-moodle-editing",
+      "title": "Structuring and editing your course",
+      "url": "https://warwick.ac.uk/services/digitallearning/support/guides/moodle-guides/mdl-51/",
+      "fetchedAt": "2026-12-01T06:58:26.921Z",
+      "evidencePath": "research/sources/lms-flow-05-warwick-moodle-editing.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 1,
+      "evidenceKind": "fetched-page",
+      "caveat": "Standards or institutional guidance; not a CourseBound usability test"
+    },
+    {
+      "key": "lms-flow-06-google-classroom-topics",
+      "title": "Add topics to the Classwork page - Computer - Classroom  Help",
+      "url": "https://support.google.com/edu/classroom/answer/9093681?co=GENIE.Platform%3DDesktop&hl=en",
+      "fetchedAt": "2026-12-01T06:58:32.538Z",
+      "evidencePath": "research/sources/lms-flow-06-google-classroom-topics.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "publishing-ui-03-wordpress-editor",
+      "title": "WordPress Block Editor | Documentation",
+      "url": "https://wordpress.org/documentation/article/wordpress-block-editor/",
+      "fetchedAt": "2026-12-01T06:58:07.052Z",
+      "evidencePath": "research/sources/publishing-ui-03-wordpress-editor.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "publishing-ui-04-notion-sharing",
+      "title": "Share your Notion pages | Notion Help",
+      "url": "https://www.notion.com/help/share-your-work",
+      "fetchedAt": "2026-12-01T06:58:14.988Z",
+      "evidencePath": "research/sources/publishing-ui-04-notion-sharing.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "publishing-ui-05-ghost-settings",
+      "title": "Preparing posts for publishing",
+      "url": "https://ghost.org/help/post-settings",
+      "fetchedAt": "2026-12-01T06:58:18.315Z",
+      "evidencePath": "research/sources/publishing-ui-05-ghost-settings.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "publishing-ui-06-notion-sharing-guide",
+      "title": "Understanding Notion’s sharing settings",
+      "url": "https://www.notion.com/help/guides/understanding-notions-sharing-settings",
+      "fetchedAt": "2026-12-01T06:58:26.136Z",
+      "evidencePath": "research/sources/publishing-ui-06-notion-sharing-guide.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "publishing-ui-07-wordpress-ui-handbook",
+      "title": "User Interface – Block Editor Handbook | Developer.WordPress.org",
+      "url": "https://developer.wordpress.org/block-editor/explanations/user-interface",
+      "fetchedAt": "2026-12-01T06:58:30.419Z",
+      "evidencePath": "research/sources/publishing-ui-07-wordpress-ui-handbook.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 3,
+      "evidenceKind": "fetched-page",
+      "caveat": "First-party product/design documentation, not independent usability evidence"
+    },
+    {
+      "key": "ux-evidence-01-nng-progressive-disclosure",
+      "title": "Progressive Disclosure - NN/G",
+      "url": "https://www.nngroup.com/articles/progressive-disclosure/?lm=checkboxes-vs-radio-buttons&pt=article",
+      "fetchedAt": "2026-12-01T06:58:02.220Z",
+      "evidencePath": "research/sources/ux-evidence-01-nng-progressive-disclosure.md",
+      "publishedDate": "2006-12-03",
+      "tier": 2,
+      "evidenceKind": "fetched-page",
+      "caveat": "Practitioner UX guidance; not a CourseBound usability test"
+    },
+    {
+      "key": "ux-evidence-02-govuk-task-list",
+      "title": "Complete multiple tasks – GOV.UK Design System",
+      "url": "https://design-system.service.gov.uk/patterns/complete-multiple-tasks/",
+      "fetchedAt": "2026-12-01T06:58:05.562Z",
+      "evidencePath": "research/sources/ux-evidence-02-govuk-task-list.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 1,
+      "evidenceKind": "fetched-page",
+      "caveat": "Standards or institutional guidance; not a CourseBound usability test"
+    },
+    {
+      "key": "ux-evidence-03-w3c-labels-instructions",
+      "title": "Understanding Success Criterion 3.3.2: Labels or Instructions | WAI | W3C",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html",
+      "fetchedAt": "2026-12-01T06:58:08.155Z",
+      "evidencePath": "research/sources/ux-evidence-03-w3c-labels-instructions.md",
+      "publishedDate": "Not stated / not independently verified",
+      "tier": 1,
+      "evidenceKind": "fetched-page",
+      "caveat": "Standards or institutional guidance; not a CourseBound usability test"
+    }
+  ]
+}
