@@ -2747,6 +2747,16 @@ export const GetClassroomThreadResponse = zod.object({
 })
 
 
+/**
+ * Instructor-only permanent removal of a public classroom question and all its replies. Does not affect private tutor conversations.
+ */
+export const DeleteClassroomThreadParams = zod.object({
+  "threadId": zod.coerce.string().uuid()
+})
+
+export const DeleteClassroomThreadResponse = zod.void()
+
+
 export const GetClassroomRepliesParams = zod.object({
   "threadId": zod.coerce.string().uuid()
 })

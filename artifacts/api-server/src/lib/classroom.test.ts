@@ -112,3 +112,56 @@ test('safe return URLs, stable cursors and bounded action limits', () => {
   const key = randomUUID();
   assert.equal(permitClassroomAction(key, 2, 0), true); assert.equal(permitClassroomAction(key, 2, 1), true); assert.equal(permitClassroomAction(key, 2, 2), false);
 });
+
+test('deleting discussions rejects anonymous users, students, forged roles and cross-site requests', async () => {
+  const topic = await client.post('/api/classroom/threads').auth(student, { type: 'bearer' }).send(post('Moderation permission fixture')).expect(201);
+  const path = `/api/classroom/threads/${topic.body.id}`;
+  await client.delete(path).expect(401);
+  await client.delete(path).auth(student, { type: 'bearer' }).send({ role: 'instructor', authorRole: 'instructor' }).expect(403);
+  await client.delete(path).auth(peer, { type: 'bearer' }).expect(403);
+  await client.delete(path).auth(teacher, { type: 'bearer' }).set('Origin', 'https://attacker.invalid').expect(403);
+  await client.delete(path).auth(teacher, { type: 'bearer' }).set('Sec-Fetch-Site', 'cross-site').expect(403);
+  await client.delete('/api/classroom/threads/not-a-uuid').auth(teacher, { type: 'bearer' }).expect(400);
+  assert.equal((await client.get(path).auth(peer, { type: 'bearer' }).expect(200)).body.body, topic.body.body);
+});
+
+test('revoked instructor permission blocks deletion even with an existing teacher session', async () => {
+  await db.update(usersTable).set({ role: 'student' }).where(eq(usersTable.id, teacherId));
+  try {
+    await client.delete(`/api/classroom/threads/${threadId}`).auth(teacher, { type: 'bearer' }).expect(403);
+    await client.get(`/api/classroom/threads/${threadId}`).auth(peer, { type: 'bearer' }).expect(200);
+  } finally {
+    await db.update(usersTable).set({ role: 'instructor' }).where(eq(usersTable.id, teacherId));
+  }
+});
+
+test('teachers delete a public topic and every reply without touching another discussion', async () => {
+  const target = await client.post('/api/classroom/threads').auth(student, { type: 'bearer' }).send(post('Delete this fixture and its replies')).expect(201);
+  const other = await client.post('/api/classroom/threads').auth(peer, { type: 'bearer' }).send(post('Keep this separate fixture')).expect(201);
+  const path = `/api/classroom/threads/${target.body.id}`;
+  const first = await client.post(`${path}/replies`).auth(student, { type: 'bearer' }).send(post('Student reply fixture')).expect(201);
+  const second = await client.post(`${path}/replies`).auth(teacher, { type: 'bearer' }).send(post('Teacher reply fixture')).expect(201);
+  const keepReply = await client.post(`/api/classroom/threads/${other.body.id}/replies`).auth(peer, { type: 'bearer' }).send(post('Keep this reply')).expect(201);
+  await client.delete(path).auth(teacher, { type: 'bearer' }).expect(204);
+  await client.get(path).auth(peer, { type: 'bearer' }).expect(404);
+  await client.get(`${path}/replies`).auth(student, { type: 'bearer' }).expect(404);
+  await client.post(`${path}/replies`).auth(student, { type: 'bearer' }).send(post('Too late to reply')).expect(404);
+  assert.equal((await db.select().from(replies).where(eq(replies.id, first.body.id))).length, 0);
+  assert.equal((await db.select().from(replies).where(eq(replies.id, second.body.id))).length, 0);
+  assert.equal((await db.select().from(replies).where(eq(replies.id, keepReply.body.id))).length, 1);
+  assert.ok(!(await client.get('/api/classroom/threads').auth(peer, { type: 'bearer' }).expect(200)).body.items.some((row: { id: string }) => row.id === target.body.id));
+  await client.get(`/api/classroom/threads/${other.body.id}`).auth(student, { type: 'bearer' }).expect(200);
+  await client.delete(path).auth(teacher, { type: 'bearer' }).expect(404);
+});
+
+test('a reply racing with moderation either commits before removal or returns question not found', async () => {
+  const target = await client.post('/api/classroom/threads').auth(student, { type: 'bearer' }).send(post('Concurrent moderation fixture')).expect(201);
+  const path = `/api/classroom/threads/${target.body.id}`;
+  const [reply, deletion] = await Promise.all([
+    client.post(`${path}/replies`).auth(peer, { type: 'bearer' }).send(post('Concurrent reply fixture')),
+    client.delete(path).auth(teacher, { type: 'bearer' }),
+  ]);
+  assert.equal(deletion.status, 204);
+  assert.ok(reply.status === 201 || reply.status === 404, `Unexpected reply response: ${reply.status}`);
+  assert.equal((await db.select().from(replies).where(eq(replies.threadId, target.body.id))).length, 0);
+});

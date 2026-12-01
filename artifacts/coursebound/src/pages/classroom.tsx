@@ -34,7 +34,11 @@ function ClassroomBoard({ scope, instructor, title, locked, checking, onRetry }:
   const selected = rawSelected && UUID_RE.test(rawSelected) ? rawSelected.toLowerCase() : null;
   const invalidSelection = rawSelected !== null && selected === null;
   const selectedRef = useRef<string | null>(rawSelected); selectedRef.current = rawSelected;
+  const scopeRef = useRef(scope); scopeRef.current = scope;
   const select = (id: string | null) => setLocation(id ? `/classroom?thread=${encodeURIComponent(id)}` : '/classroom');
+  const onDeleted = (id: string, actor: string) => {
+    if (scopeRef.current === actor && selectedRef.current?.toLowerCase() === id) select(null);
+  };
 
   return (
     <div className="space-y-6">
@@ -75,7 +79,7 @@ function ClassroomBoard({ scope, instructor, title, locked, checking, onRetry }:
           ) : selected ? (
             <>
               <button data-testid="button-back-to-list" onClick={() => select(null)} className="mb-3 inline-flex items-center gap-1 text-xs font-semibold text-primary lg:hidden"><ArrowLeft className="h-3.5 w-3.5" />All questions</button>
-              <ThreadView key={selected} threadId={selected} scope={scope} active={!locked} instructor={instructor} />
+              <ThreadView key={`${scope}:${selected}`} threadId={selected} scope={scope} active={!locked} instructor={instructor} onDeleted={onDeleted} />
             </>
           ) : (
             <div data-testid="empty-selection" className="flex min-h-[18rem] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 p-8 text-center">

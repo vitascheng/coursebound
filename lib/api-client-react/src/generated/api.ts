@@ -4963,6 +4963,77 @@ export function useGetClassroomThread<TData = Awaited<ReturnType<typeof getClass
 
 
 
+export const getDeleteClassroomThreadUrl = (threadId: string,) => {
+
+
+
+
+  return `/api/classroom/threads/${threadId}`
+}
+
+/**
+ * Instructor-only permanent removal of a public classroom question and all its replies. Does not affect private tutor conversations.
+ */
+export const deleteClassroomThread = async (threadId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteClassroomThreadUrl(threadId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteClassroomThreadMutationKey = () => ['deleteClassroomThread'] as const;
+
+export const getDeleteClassroomThreadMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteClassroomThread>>, TError,DeleteClassroomThreadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteClassroomThread>>, TError,DeleteClassroomThreadMutationVariables, TContext> => {
+
+const mutationKey = getDeleteClassroomThreadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteClassroomThread>>, DeleteClassroomThreadMutationVariables> = (props) => {
+          const {threadId} = props ?? {};
+
+          return  deleteClassroomThread(threadId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteClassroomThreadMutationResult = NonNullable<Awaited<ReturnType<typeof deleteClassroomThread>>>
+
+    export type DeleteClassroomThreadMutationError = ErrorType<void>
+    export type DeleteClassroomThreadMutationVariables = {threadId: string}
+
+    export const useDeleteClassroomThread = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteClassroomThread>>, TError,DeleteClassroomThreadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteClassroomThread>>,
+        TError,
+        DeleteClassroomThreadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteClassroomThreadMutationOptions(options), queryClient);
+    }
+
 export const getGetClassroomRepliesUrl = (threadId: string,
     params?: GetClassroomRepliesParams,) => {
   const normalizedParams = new URLSearchParams();

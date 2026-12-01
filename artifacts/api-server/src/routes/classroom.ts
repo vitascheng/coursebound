@@ -4,10 +4,11 @@ import {
   GetClassroomThreadsQueryParams, GetClassroomThreadsResponse, GetClassroomThreadParams, GetClassroomThreadResponse,
   GetClassroomRepliesParams, GetClassroomRepliesQueryParams, GetClassroomRepliesResponse,
   CreateClassroomReplyParams, CreateClassroomReplyBody, CreateClassroomReplyResponse, RewriteClassroomQuestionBody,
+  DeleteClassroomThreadParams,
 } from '@workspace/api-zod';
 import { db, classroomThreadsTable as threads, classroomRepliesTable as replies } from '@workspace/db';
 import { and, count, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
-import { displayName, requireLogin } from '../lib/classroom-access';
+import { displayName, requireInstructor, requireLogin } from '../lib/classroom-access';
 import { decodeCursor, encodeCursor, permitClassroomAction, type PageCursor } from '../lib/classroom-helpers';
 import { rewriteQuestion } from '../lib/classroom-rewrite';
 
@@ -58,6 +59,14 @@ router.get('/classroom/threads/:threadId', async (req, res) => {
   if (!row) { res.status(404).json({ error: 'Question not found.' }); return; }
   res.json(GetClassroomThreadResponse.parse((await publicThreads([row]))[0]));
 });
+router.delete('/classroom/threads/:threadId', requireInstructor, async (req, res): Promise<void> => {
+  const params = DeleteClassroomThreadParams.safeParse(req.params);
+  if (!params.success) { res.status(400).json({ error: 'Invalid question ID.' }); return; }
+  // The existing foreign key deletes all replies atomically with their public question.
+  const [removed] = await db.delete(threads).where(eq(threads.id, params.data.threadId)).returning({ id: threads.id });
+  if (!removed) { res.status(404).json({ error: 'Question not found.' }); return; }
+  res.status(204).end();
+});
 router.post('/classroom/threads', async (req, res) => {
   const parsed = CreateClassroomThreadBody.safeParse(trimmedBody(req.body));
   if (!parsed.success) { res.status(400).json({ error: 'Write a question of 3–8,000 characters and include a valid submission ID.' }); return; }
@@ -90,16 +99,22 @@ router.post('/classroom/threads/:threadId/replies', async (req, res) => {
   const params = CreateClassroomReplyParams.safeParse(req.params), parsed = CreateClassroomReplyBody.safeParse(trimmedBody(req.body));
   if (!params.success || !parsed.success) { res.status(400).json({ error: 'Write a reply of 1–8,000 characters and include valid question and submission IDs.' }); return; }
   const user = req.user!, input = parsed.data;
-  const [thread] = await db.select({ id: threads.id }).from(threads).where(eq(threads.id, params.data.threadId));
-  if (!thread) { res.status(404).json({ error: 'Question not found.' }); return; }
-  let [row] = await db.select().from(replies).where(and(eq(replies.authorId, user.id), eq(replies.clientRequestId, input.clientRequestId)));
-  if (!row) {
-    if (!permitClassroomAction(`post:${user.id}`, 20)) { res.status(429).json({ error: 'Please wait a minute before posting again.' }); return; }
-    [row] = await db.insert(replies).values({ ...input, threadId: thread.id, authorId: user.id, authorName: displayName(user), authorRole: user.role }).onConflictDoNothing().returning();
-    if (!row) [row] = await db.select().from(replies).where(and(eq(replies.authorId, user.id), eq(replies.clientRequestId, input.clientRequestId)));
-  }
-  if (!row || row.threadId !== thread.id || row.body !== input.body) { res.status(409).json({ error: 'That submission ID belongs to a different reply. Please start a new submission.' }); return; }
-  res.status(201).json(CreateClassroomReplyResponse.parse(publicReply(row)));
+  const outcome = await db.transaction(async (tx) => {
+    // A concurrent teacher deletion waits for this submission, or wins first and returns 404.
+    // Without the parent lock a successful existence check could become a foreign-key error.
+    const [thread] = await tx.select({ id: threads.id }).from(threads).where(eq(threads.id, params.data.threadId)).for('key share');
+    if (!thread) return { status: 404, error: 'Question not found.' } as const;
+    let [row] = await tx.select().from(replies).where(and(eq(replies.authorId, user.id), eq(replies.clientRequestId, input.clientRequestId)));
+    if (!row) {
+      if (!permitClassroomAction(`post:${user.id}`, 20)) return { status: 429, error: 'Please wait a minute before posting again.' } as const;
+      [row] = await tx.insert(replies).values({ ...input, threadId: thread.id, authorId: user.id, authorName: displayName(user), authorRole: user.role }).onConflictDoNothing().returning();
+      if (!row) [row] = await tx.select().from(replies).where(and(eq(replies.authorId, user.id), eq(replies.clientRequestId, input.clientRequestId)));
+    }
+    if (!row || row.threadId !== thread.id || row.body !== input.body) return { status: 409, error: 'That submission ID belongs to a different reply. Please start a new submission.' } as const;
+    return { status: 201, row } as const;
+  });
+  if ('error' in outcome) { res.status(outcome.status).json({ error: outcome.error }); return; }
+  res.status(201).json(CreateClassroomReplyResponse.parse(publicReply(outcome.row)));
 });
 let rewriting = 0;
 router.post('/classroom/rewrite', async (req, res) => {

@@ -10,6 +10,7 @@ import {
 } from '@workspace/api-client-react';
 import { MathMarkdown, MathText } from '@/components/math-markdown';
 import { ReplyComposer } from '@/components/classroom/composer';
+import { DeleteClassroomThreadDialog } from '@/components/classroom/delete-thread-dialog';
 import { cn } from '@/lib/utils';
 
 const POLL = 20000;
@@ -148,8 +149,9 @@ function OlderReplies({ threadId, cursor, scope, active }: { threadId: string; c
   );
 }
 
-export function ThreadView({ threadId, scope, active, instructor = false }: { threadId: string; scope: string; active: boolean; instructor?: boolean }) {
+export function ThreadView({ threadId, scope, active, instructor = false, onDeleted }: { threadId: string; scope: string; active: boolean; instructor?: boolean; onDeleted: (threadId: string, actor: string) => void }) {
   const [more, setMore] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const t = useGetClassroomThread(threadId, { query: { queryKey: [...getGetClassroomThreadQueryKey(threadId), scope], enabled: active, refetchInterval: active ? POLL : false, refetchOnWindowFocus: active ? 'always' : false } });
   const r = useGetClassroomReplies(threadId, undefined, { query: { queryKey: [...getGetClassroomRepliesQueryKey(threadId), scope], enabled: active, refetchInterval: active ? POLL : false, refetchOnWindowFocus: active ? 'always' : false } });
 
@@ -164,6 +166,7 @@ export function ThreadView({ threadId, scope, active, instructor = false }: { th
       <header className="rounded-xl border border-card-border bg-card p-5 shadow-sm">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span className="font-semibold text-foreground">{th.authorName}</span><RoleBadge role={th.authorRole} /><span>asked {when(th.createdAt)}</span>
+          {instructor && <DeleteClassroomThreadDialog thread={th} actor={scope} active={active} open={deleteOpen} onOpenChange={setDeleteOpen} onDeleted={onDeleted} />}
         </div>
         <div data-testid="text-thread-body" className="mt-2"><MathMarkdown source={normalizeDisplayMath(th.body)} /></div>
       </header>
@@ -181,7 +184,7 @@ export function ThreadView({ threadId, scope, active, instructor = false }: { th
           </ol>
         )}
       </section>
-      <ReplyComposer key={threadId} threadId={threadId} locked={!active} instructor={instructor} />
+      <ReplyComposer key={threadId} threadId={threadId} locked={!active || deleteOpen} instructor={instructor} />
     </article>
   );
 }

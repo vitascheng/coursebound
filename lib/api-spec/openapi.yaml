@@ -830,6 +830,17 @@ paths:
               schema: { $ref: "#/components/schemas/ClassroomThread" }
         "401": { description: Login required }
         "404": { description: Question not found }
+    delete:
+      operationId: deleteClassroomThread
+      description: Instructor-only permanent removal of a public classroom question and all its replies. Does not affect private tutor conversations.
+      parameters:
+        - { name: threadId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Question and all replies deleted }
+        "400": { description: Invalid question ID }
+        "401": { description: Login required }
+        "403": { description: Verified instructor access and same-origin request required }
+        "404": { description: Question already removed or not found }
   /classroom/threads/{threadId}/replies:
     get:
       operationId: getClassroomReplies

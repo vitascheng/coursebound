@@ -43,3 +43,9 @@ AI assistance in the classroom composer is an optional wording and mathematical-
 **Why:** The creator wants students to express difficult-to-type formulas and questions clearly while retaining control of what is shared.
 
 **How to apply:** Preserve the original draft when requesting a rewrite, visibly separate the suggestion from the student's draft, and never treat an AI rewrite request or acceptance as permission to publish.
+
+Instructors may moderate individual public classroom topics by deleting the question and all its replies, with explicit confirmation. Students do not have this moderation permission.
+
+**Why:** The creator specifically requested teacher deletion of a Student Q&A topic. “Topic” here means the class-visible discussion, not anyone's private tutor history.
+
+**How to apply:** Keep server-verified instructor authorization and clear irreversible-deletion confirmation. Cancelling must preserve the question and unsent reply. Moderation must not grant access to or delete another account's private learning conversations.
